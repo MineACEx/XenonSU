@@ -18,6 +18,22 @@ on:
         default: ''
         type: string
   workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'package name of manager'
+        required: false
+        default: 'com.spectrum.xenon'
+        type: string
+      expected_size:
+        description: 'expected signature size (hex, e.g. 0x057b)'
+        required: false
+        default: '0x057b'
+        type: string
+      expected_hash:
+        description: 'expected signature SHA-256'
+        required: false
+        default: '5c3d61c12f34b573cb9ac7f1abf77d63c56957145b7ba83f1013d84e7231450e'
+        type: string
 jobs:
   build-lkm:
     strategy:
