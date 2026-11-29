@@ -13,7 +13,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-[文件](https://mineacex.github.io/XenonSU/zh-TW/) · [下載](https://github.com/MineACEx/XenonSU/releases) · [社群](https://mineacex.github.io/XenonSU/zh-TW/community)
+[文件](https://xenonsu.cn/zh/docs) · [下載](https://xenonsu.cn/zh/download) · [社群](https://xenonsu.cn/zh/docs/community)
 
 </div>
 
@@ -84,7 +84,7 @@ root 由核心模組授予，不靠改系統分割槽。磁碟上不留修改痕
 4. 刷入修補後的檔案並重啟。
 
 完整步驟——包括 LKM 的幾種失敗情形，以及主頁顯示「未安裝」時該怎麼辦——見
-[文件](https://mineacex.github.io/XenonSU/zh-TW/guide/installation)。
+[文件](https://xenonsu.cn/zh/docs/guide/installation)。
 
 ## 從原始碼構建
 
@@ -99,7 +99,7 @@ cd manager
 
 APK 輸出在 `manager/app/build/outputs/apk/release/`。
 
-開工前有兩個坑值得先知道，[構建文件](https://mineacex.github.io/XenonSU/zh-TW/guide/build) 裡都有：
+開工前有兩個坑值得先知道，[構建文件](https://xenonsu.cn/zh/docs/guide/build) 裡都有：
 
 - `userspace/ksud/bin/.gitignore` 排除了 `**/*.ko`，所以剛 clone 下來時八個預編譯核心模組一個
   都沒有。要在 Rust 構建 **之前** 放進去，並且從乾淨狀態重建——`rust-embed` 用了壓縮，增量構建

@@ -13,7 +13,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-[Documentation](https://mineacex.github.io/XenonSU/) · [Download](https://github.com/MineACEx/XenonSU/releases) · [Community](https://mineacex.github.io/XenonSU/community)
+[Documentation](https://xenonsu.cn/en/docs) · [Download](https://xenonsu.cn/en/download) · [Community](https://xenonsu.cn/en/docs/community)
 
 </div>
 
@@ -87,7 +87,7 @@ on every page.
 4. Flash the patched file and reboot.
 
 Full instructions, including the LKM failure modes and what to do when the home card says *not
-installed*, are in the [documentation](https://mineacex.github.io/XenonSU/guide/installation).
+installed*, are in the [documentation](https://xenonsu.cn/en/docs/guide/installation).
 
 ## Build from source
 
@@ -103,7 +103,7 @@ cd manager
 The APK lands in `manager/app/build/outputs/apk/release/`.
 
 Two traps worth knowing before you start, both covered in
-[the build guide](https://mineacex.github.io/XenonSU/guide/build):
+[the build guide](https://xenonsu.cn/en/docs/guide/build):
 
 - `userspace/ksud/bin/.gitignore` excludes `**/*.ko`, so a fresh clone carries none of the eight
   prebuilt kernel modules. Add them **before** the Rust build, and rebuild from clean —
