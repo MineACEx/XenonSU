@@ -10,7 +10,21 @@
 `major * 10000 + minor * 100 + patch` なので、`v1.0.0` は `10000` になります。
 
 <div class="pill-row">
-<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest">最新の APK を入手</a>
+<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">APK をダウンロード</a>
+<a class="pill VPButton alt" href="https://github.com/MineACEx/XenonSU/releases">すべてのリリース</a>
+</div>
+
+下のリンクは固定です。常に最新版を指すので、バージョンが変わっても書き換える必要はありません。
+
+### GitHub が遅い、または開けない場合
+
+どれも同じファイルを指すミラーです。開けたものを使ってください。プロキシは不要です。
+
+<div class="pill-row">
+<a class="pill VPButton alt" href="https://gh.catmak.name/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">ミラー 1</a>
+<a class="pill VPButton alt" href="https://gh-proxy.com/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">ミラー 2</a>
+<a class="pill VPButton alt" href="https://ghfast.top/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">ミラー 3</a>
+</div>
 <a class="pill VPButton alt" href="https://github.com/MineACEx/XenonSU/releases">すべてのリリース</a>
 </div>
 
@@ -29,7 +43,6 @@
 
 </div>
 
-</div>
 
 ## 書き込む前に
 

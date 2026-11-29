@@ -9,9 +9,22 @@
 The manager APK. Version scheme is `vMAJOR.MINOR.PATCH`; the version code is
 `major * 10000 + minor * 100 + patch`, so `v1.0.0` is `10000`.
 
+The download link below is stable: it always resolves to the newest release, so it never has to
+change between versions.
+
 <div class="pill-row">
-<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest">Get the latest APK</a>
+<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">Download APK</a>
 <a class="pill VPButton alt" href="https://github.com/MineACEx/XenonSU/releases">All releases</a>
+</div>
+
+### If GitHub is slow or blocked
+
+These mirror the same file. Pick whichever loads for you — none of them need a proxy.
+
+<div class="pill-row">
+<a class="pill VPButton alt" href="https://gh.catmak.name/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">Mirror 1</a>
+<a class="pill VPButton alt" href="https://gh-proxy.com/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">Mirror 2</a>
+<a class="pill VPButton alt" href="https://ghfast.top/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">Mirror 3</a>
 </div>
 
 </div>

@@ -9,8 +9,20 @@
 管理器 APK。版本号规则为 `v主.次.修`，版本代码是 `主 * 10000 + 次 * 100 + 修`，所以 `v1.0.0` 对应 `10000`。
 
 <div class="pill-row">
-<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest">获取最新 APK</a>
+<a class="pill VPButton brand" href="https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">下载 APK</a>
 <a class="pill VPButton alt" href="https://github.com/MineACEx/XenonSU/releases">全部版本</a>
+</div>
+
+下面这个链接是固定的：它永远指向最新版本，换版本也不用改。
+
+### GitHub 慢或者打不开
+
+下面几个镜像指向同一个文件，哪个能打开用哪个，都不需要代理。
+
+<div class="pill-row">
+<a class="pill VPButton alt" href="https://gh.catmak.name/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">镜像 1</a>
+<a class="pill VPButton alt" href="https://gh-proxy.com/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">镜像 2</a>
+<a class="pill VPButton alt" href="https://ghfast.top/https://github.com/MineACEx/XenonSU/releases/latest/download/XenonSU-release.apk">镜像 3</a>
 </div>
 
 </div>
