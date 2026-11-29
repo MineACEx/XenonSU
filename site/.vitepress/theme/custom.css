@@ -337,6 +337,39 @@
  * nothing here may force a horizontal scrollbar.
  */
 html,
+/* ------------------------------------------------------------------ touch behaviour */
+
+/*
+ * Mobile browsers paint a translucent blue box over whatever element receives a tap. It is the
+ * platform's default "I registered your touch" affordance, drawn on top of the app's own feedback,
+ * and it reads as a rendering bug on a page that already animates its own presses.
+ *
+ * Setting the highlight to transparent removes it everywhere without disabling the click itself.
+ * `touch-action: manipulation` is kept separate: it only drops the 300ms double-tap delay, which
+ * is why taps feel immediate afterwards.
+ *
+ * Text selection is left alone — a docs site needs it for copying commands.
+ */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+summary,
+.pill,
+.VPButton,
+.card,
+.step-card,
+.download-card,
+.VPFeature,
+.VPSidebarItem,
+.VPNavBarTitle,
+.VPLink {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 body {
   overflow-x: hidden;
 }
@@ -398,6 +431,15 @@ body {
     width: auto;
     white-space: nowrap;
   }
+
+  /*
+   * VitePress keeps a 24px gutter on .content at desktop widths and relies on the sidebar's own
+   * padding on mobile, where the sidebar is an overlay — so the gutter collapses to zero and every
+   * heading, paragraph and fenced block sits flush against the viewport edge.
+   *
+   * Restoring it here is the whole fix: one padding on the container, and the fence inside it then
+   * inherits the breathing room without any per-element margins.
+   */
 }
 
 
@@ -551,4 +593,47 @@ body {
 
 .dark .feature-icon {
   background: color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent);
+}
+
+/* ------------------------------------------------------------------ mobile reading gutter */
+
+/*
+ * VitePress only applies its content padding from 960px up — below that the sidebar becomes an
+ * overlay and the gutter collapses to zero, so headings, paragraphs and fenced blocks sit flush
+ * against the viewport edge.
+ *
+ * The breakpoint is 959px rather than 640px on purpose: 641-959px (large phones in landscape,
+ * small tablets) hits the same collapsed layout and needs the same gutter. Above 960px VitePress
+ * already provides `padding: 0 32px 128px`, so this block stops there and does not fight it.
+ */
+@media (max-width: 959px) {
+  .VPDoc .content-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .VPDoc .content {
+    padding-left: 20px;
+    padding-right: 20px;
+
+  /*
+   * A fenced block is wider than the text column as soon as a line runs long. Left alone it widens
+   * the page instead of scrolling itself, which is what made the command blocks overhang the edge.
+   * Contain the scroll to the block, and let inline code wrap rather than stretch its line box.
+   */
+  .vp-doc div[class*='language-'] {
+    margin-left: 0;
+    margin-right: 0;
+    overflow-x: auto;
+  }
+
+  .vp-doc div[class*='language-'] pre {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vp-doc :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+  }
 }
