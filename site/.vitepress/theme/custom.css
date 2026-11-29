@@ -607,14 +607,11 @@ body {
  * already provides `padding: 0 32px 128px`, so this block stops there and does not fight it.
  */
 @media (max-width: 959px) {
-  .VPDoc .content-container {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
+  .VPDoc .content-container,
   .VPDoc .content {
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
 
   /*
    * A fenced block is wider than the text column as soon as a line runs long. Left alone it widens
@@ -634,6 +631,5 @@ body {
 
   .vp-doc :not(pre) > code {
     overflow-wrap: anywhere;
-  }
   }
 }
