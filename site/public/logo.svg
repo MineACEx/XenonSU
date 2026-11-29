@@ -5,8 +5,10 @@
       <stop offset="1" stop-color="#7C4DFF"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" rx="230" ry="230" fill="#FFFFFF"/>
-  <g transform="translate(-388,-388) scale(2.25)">
+  <!-- No backing plate: the mark is drawn on transparency so it sits on light and dark alike.
+       The art keeps its 0..1024 box but is scaled up to fill it, so the hero shows the mark
+       itself rather than a plate with a smaller logo inside. -->
+  <g transform="translate(-94,-94) scale(2.47)">
     <rect x="259" y="259" width="282" height="282" fill="none" stroke="url(#g)" stroke-width="18"/>
     <rect x="257" y="257" width="150" height="150" fill="url(#g)"/>
     <rect x="393" y="393" width="150" height="150" fill="url(#g)"/>

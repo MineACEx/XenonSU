@@ -91,11 +91,19 @@
   transform: translateY(-2px);
 }
 
-/* Hero: the XenonSU mark, sized like the app's own about screen. */
+/* Hero: the XenonSU mark, sized like the app's own about screen.
+ *
+ * The SVG carries no backing plate — it is the glyph on transparency — so it is drawn larger than
+ * a logo-in-a-rounded-square would be. VitePress also renders a .image-bg pseudo-element behind
+ * the image; it is neutralised below so nothing reintroduces a plate on either colour scheme. */
 .VPHero .VPImage {
-  max-width: 168px;
-  max-height: 168px;
+  max-width: 224px;
+  max-height: 224px;
   filter: drop-shadow(0 18px 40px rgba(91, 110, 245, 0.28));
+}
+
+.VPHero .image-bg {
+  display: none;
 }
 
 .VPHero .name,

@@ -7,6 +7,13 @@ App Profile semantics are upstream KernelSU's. The manager application is rebuil
 want the upstream UI, use upstream KernelSU; if you want this UI with the same root behaviour, use
 XenonSU.
 
+## Why is there no "grant root?" popup?
+
+Because the kernel decides, not a userspace daemon. On Magisk a request reaches a process that can
+draw a dialog; on KernelSU the `su` call is checked against an allowlist inside the kernel itself,
+so there is no point in the path where a dialog could appear. You add an app to the list in the
+manager and it has root from then on. See [Superuser](/guide/superuser).
+
 ## Does it work with modules written for KernelSU?
 
 Yes. A module is a ZIP with `module.prop` and scripts; nothing about that changes.

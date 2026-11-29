@@ -31,7 +31,7 @@ hero:
 <div class="card feature-card">
 <img class="feature-icon" src="/icons/theme.svg" alt="" />
 <h3>整套 ColorOS 17</h3>
-<p>每個介面都用 COUI 構建，那是 ColorOS 17 設計語言的 Compose Multiplatform 移植。卡片使用 G2 連續曲率圓角，頂欄對滑過其下的內容做模糊，控制元件用系統自己的彈簧回應按壓。</p>
+<p>每個介面都用 COUI 構建，那是 ColorOS 17 設計語言的 Compose Multiplatform 移植。卡片使用 G2 連續曲率圓角，欄體帶凝光視效——光是跟著滾動走的，不是一塊固定透明的色塊。控制元件用系統自己的彈簧回應按壓。</p>
 </div>
 
 <div class="card feature-card">

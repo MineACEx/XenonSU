@@ -31,7 +31,7 @@ hero:
 <div class="card feature-card">
 <img class="feature-icon" src="/icons/theme.svg" alt="" />
 <h3>ColorOS 17 throughout</h3>
-<p>Every screen is built with COUI, the Compose Multiplatform port of the ColorOS 17 design language. Cards use G2 continuous-curvature corners, bars frost what scrolls under them, and controls answer a press with the system's own spring.</p>
+<p>Every screen is built with COUI, the Compose Multiplatform port of the ColorOS 17 design language. Cards use G2 continuous-curvature corners, and the bars carry radiance — light that follows the scroll instead of a fixed translucent slab. Controls answer a press with the system's own spring.</p>
 </div>
 
 <div class="card feature-card">
