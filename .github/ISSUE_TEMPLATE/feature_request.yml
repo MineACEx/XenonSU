@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest a change to the manager, the docs or the build
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: Describe the situation, not the solution yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Manager UI
+        - Installation / LKM
+        - Modules
+        - Appearance / theming
+        - Documentation
+        - Build
+        - Other
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        Note: the kernel side and the module format are upstream KernelSU's and are kept unchanged
+        on purpose. Requests that change root behaviour belong upstream; requests about how the
+        manager looks and feels belong here.

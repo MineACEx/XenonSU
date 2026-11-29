@@ -1,0 +1,546 @@
+/*
+ * XenonSU site theme — ColorOS 17 (COUI) visual language on top of VitePress.
+ */
+
+:root {
+  /* ColorOS 17 palette: a light, slightly cool surface with the spectrum accent the app uses. */
+  --vp-c-brand-1: #5b6ef5;
+  --vp-c-brand-2: #4fc3f7;
+  --vp-c-brand-3: #7c4dff;
+  --vp-c-brand-soft: rgba(91, 110, 245, 0.12);
+
+  --vp-c-bg: #f7f8fc;
+  --vp-c-bg-alt: #eef0f8;
+  --vp-c-bg-soft: #ffffff;
+  --vp-c-bg-elv: #ffffff;
+
+  --vp-c-divider: rgba(20, 24, 45, 0.08);
+  --vp-c-gutter: rgba(20, 24, 45, 0.08);
+  --vp-c-text-1: #141a2c;
+  --vp-c-text-2: rgba(20, 26, 44, 0.68);
+  --vp-c-text-3: rgba(20, 26, 44, 0.44);
+
+  /* COUI round-corner steps. 28dp is coui_round_corner_xxxl. */
+  --radius-card: 28px;
+  --corner-sq: squircle;
+
+  --vp-font-family-base: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+.dark {
+  --vp-c-brand-1: #8fa0ff;
+  --vp-c-brand-2: #6fd0ff;
+  --vp-c-brand-3: #a98cff;
+
+  --vp-c-bg: #0e1017;
+  --vp-c-bg-alt: #141824;
+  --vp-c-bg-soft: #191d2b;
+  --vp-c-bg-elv: #1d2231;
+
+  --vp-c-divider: rgba(255, 255, 255, 0.08);
+  --vp-c-text-1: #eef1fa;
+  --vp-c-text-2: rgba(238, 241, 250, 0.68);
+  --vp-c-text-3: rgba(238, 241, 250, 0.42);
+}
+
+/*
+ * G2 continuous-curvature corners.
+ *
+ * border-radius alone is only G1: the corner is a circular arc, so curvature jumps from 0 on the
+ * straight edge to 1/r on the arc — that discontinuity is the visible kink. corner-shape: squircle
+ * swaps the arc for a superellipse (|x/a|^n + |y/b|^n = 1), whose curvature falls to 0 at the axis
+ * points and peaks at 45deg, joining the edge with no jump. n = 4 is the G2 balance point, the one
+ * iOS 26 and ColorOS 流体云 use.
+ *
+ * Only rect cards can use it; a pill's end is a single half-arc cap, which still needs a
+ * superellipse clip-path (see app.js). Engines without corner-shape ignore the line and keep the
+ * arc, which is the correct fallback.
+ */
+/*
+ * Specificity note: VitePress ships .VPFeature as ".VPFeature[data-v-xxxx]", which is (0,2,0) —
+ * one class plus one attribute. A plain ".VPFeature" is (0,1,0) and loses, so the built-in
+ * border-radius: 12px won every time and the corners stayed circular. Every rule below therefore
+ * matches or beats (0,2,0); the .vp-doc ancestors push the content rules to (0,2,1) and up.
+ */
+.VPFeature,
+.VPFeature[class],
+.VPHome .card,
+.custom-block,
+.step-card,
+.faq-item,
+.download-card,
+.vp-doc table,
+.vp-doc table[class],
+.vp-doc div[class*='language-'],
+.vp-doc div[class*='language-'][class] {
+  border-radius: var(--radius-card) !important;
+  corner-shape: var(--corner-sq);
+}
+
+/* COUI draws cards as a soft surface with a hairline, not as a shadowed material. */
+.VPFeature {
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  transition: border-color 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.VPFeature:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+/* Hero: the XenonSU mark, sized like the app's own about screen. */
+.VPHero .VPImage {
+  max-width: 168px;
+  max-height: 168px;
+  filter: drop-shadow(0 18px 40px rgba(91, 110, 245, 0.28));
+}
+
+.VPHero .name,
+.VPHero .text {
+  letter-spacing: -0.02em;
+}
+
+.VPHero .tagline {
+  color: var(--vp-c-text-2);
+}
+
+/* Buttons: COUI capsules. The superellipse cap is applied by app.js; the radius is the fallback. */
+.VPButton {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.VPButton:active {
+  transform: scale(0.97);
+}
+
+.VPButton.brand {
+  background: linear-gradient(135deg, #4fc3f7, #7c4dff);
+  border-color: transparent;
+}
+
+/* Content spacing: generous, but never empty. */
+.vp-doc h2 {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPFeature,
+  .VPButton {
+    transition: none;
+  }
+}
+
+
+/* ---------------------------------------------------------------- layout blocks used by the pages */
+
+.card-grid,
+.download-grid {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .card-grid,
+  .download-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .download-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.download-card,
+.step-card {
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  padding: 24px;
+  /* The G2 corner rule above already covers these two class names. */
+}
+
+.download-card h2,
+.step-card h3 {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
+}
+
+.step-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+/* Capsule row. app.js replaces the radius with a real superellipse where it can. */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease;
+}
+
+.pill:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+.pill.muted {
+  color: var(--vp-c-text-3);
+  background: var(--vp-c-bg-alt);
+  cursor: default;
+}
+
+.pill.muted:hover {
+  transform: none;
+}
+
+/* The "coming soon" chips are not links, so VitePress should not underline them. */
+.pill-fallback {
+  text-decoration: none;
+}
+
+/* Tables: COUI uses a quiet divider, not a boxed grid. */
+.vp-doc table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc th {
+  background: var(--vp-c-bg-alt);
+  border: none;
+  font-weight: 600;
+}
+
+.vp-doc td {
+  border: none;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc tr {
+  background: transparent !important;
+}
+
+
+/* -------------------------------------------------------------------- download page corrections */
+
+/*
+ * A gradient brand button needs its own text colour. VitePress paints .VPButton.brand with
+ * --vp-c-brand-1 as the background and expects white type, but our gradient replaced the background
+ * only, so the label kept the dark brand colour and vanished into the violet end.
+ */
+.VPButton.brand,
+.pill.VPButton.brand {
+  background: linear-gradient(135deg, #4fc3f7, #7c4dff);
+  border-color: transparent;
+  color: #ffffff !important;
+}
+
+.VPButton.brand:hover,
+.pill.VPButton.brand:hover {
+  color: #ffffff !important;
+  opacity: 0.92;
+}
+
+/* The alt pill inside a card sits on a card surface, so it needs a visible edge. */
+.pill.VPButton.alt {
+  background: var(--vp-c-bg-alt);
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-1) !important;
+}
+
+/*
+ * .download-grid only ever holds two cards. The base rule asked for three columns on wide screens,
+ * which left an empty third track and squeezed the real ones.
+ */
+@media (min-width: 960px) {
+  .download-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+/* Long commands must not force the code block wider than the column. */
+.vp-doc div[class*='language-'] pre {
+  overflow-x: auto;
+}
+
+/*
+ * Inline code inside a table cell wraps instead of overflowing: the KMI row has a long token and
+ * was pushing the table past the card's edge.
+ */
+.vp-doc table code {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.vp-doc table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.vp-doc table td:first-child {
+  width: 38%;
+}
+
+
+/* ---------------------------------------------------------------------- mobile overflow guard */
+
+/*
+ * The hero heading and the tagline are single long lines at wide viewports. VitePress lets them
+ * wrap, but long unbroken words (and the 6-char brand name at 40px) can exceed a 390px screen, so
+ * nothing here may force a horizontal scrollbar.
+ */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.VPHero .name,
+.VPHero .text,
+.VPHero .tagline {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .VPHero .name {
+    font-size: 2.25rem;
+    line-height: 1.15;
+  }
+
+  .VPHero .text {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .VPHero .tagline {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    padding: 0 4px;
+  }
+
+  .VPHero .actions {
+    gap: 8px;
+  }
+
+  .VPButton,
+  .pill {
+    font-size: 0.82rem;
+    padding: 8px 16px;
+  }
+
+  /* Cards go edge to edge minus the page gutter; one column only. */
+  .card-grid,
+  .download-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .download-card,
+  .step-card {
+    padding: 18px;
+  }
+
+  /* Tables scroll inside their own box rather than pushing the page wide. */
+  .vp-doc table {
+    display: block;
+    overflow-x: auto;
+    table-layout: auto;
+  }
+
+  .vp-doc table td:first-child {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+
+/* ------------------------------------------------------------------ frosted navigation bar */
+
+/*
+ * ColorOS 17 renders its top bars as a frosted band: the content scrolls underneath and is blurred
+ * where it passes behind the bar, with the band fading in as you scroll.
+ *
+ * VitePress paints .VPNav with a flat --vp-c-bg, which reads as an opaque slab. Two pieces are
+ * needed here:
+ *   - backdrop-filter blurs whatever is behind the bar;
+ *   - a translucent fill, because a fully opaque background would hide the blur entirely.
+ *
+ * The .VPNavBar sub-bar (the second row on doc pages) is handled separately: it sits directly
+ * under the main bar and must not double up the blur.
+ */
+.VPNav {
+  background: transparent !important;
+}
+
+.VPNavBar {
+  background: transparent !important;
+}
+
+.VPNavBar .content {
+  background: transparent;
+}
+
+/* One frosted layer for the whole nav, including the title and links row. */
+.VPNavBar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  background: color-mix(in srgb, var(--vp-c-bg) 72%, transparent);
+  border-bottom: 1px solid transparent;
+  transition: background 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The hairline only appears once the page has scrolled, so a bar over the hero stays clean. */
+.VPNavBar.has-sidebar::before,
+.VPNavBar.top:not(.home)::before {
+  border-bottom-color: var(--vp-c-divider);
+}
+
+/* Browsers without backdrop-filter get the solid bar back rather than a transparent one. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .VPNavBar::before {
+    background: var(--vp-c-bg);
+  }
+}
+
+/* The local nav (the second row above doc pages) shares the same band. */
+.VPLocalNav {
+  background: color-mix(in srgb, var(--vp-c-bg) 78%, transparent) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+/* Mobile flyout menu: also a frosted panel, matching the bar it drops from. */
+.VPNavScreen {
+  background: color-mix(in srgb, var(--vp-c-bg) 86%, transparent) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .VPNavBar::before,
+  .VPLocalNav,
+  .VPNavScreen {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--vp-c-bg) !important;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------- feature cards */
+
+.feature-grid {
+  display: grid;
+  gap: 16px;
+  margin: 28px 0 8px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  padding: 24px;
+  /* The G2 rule at the top of this file already matches .card. */
+  transition: border-color 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.feature-card h3 {
+  margin: 14px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.feature-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.feature-card code {
+  font-size: 0.82em;
+}
+
+/*
+ * The icon is a stroke SVG that inherits currentColor, so it is tinted by the brand colour here
+ * rather than carrying a palette of its own. It sits on a soft tinted plate, the way ColorOS 17
+ * draws a leading glyph in a list row.
+ */
+.feature-icon {
+  width: 26px;
+  height: 26px;
+  padding: 9px;
+  box-sizing: content-box;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+
+.dark .feature-icon {
+  background: color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent);
+}

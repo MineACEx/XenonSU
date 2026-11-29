@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in the manager or an installation went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: check the [FAQ](https://mineacex.github.io/XenonSU/guide/faq), and make sure
+        your manager and kernel versions match — a mismatch is the most common cause of the home
+        card reading "not installed".
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what actually occurred.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Install
+        2. Select init_boot.img
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: manager-version
+    attributes:
+      label: Manager version
+      description: Settings -> About, e.g. v1.0.0 (10000)
+      placeholder: v1.0.0 (10000)
+    validations:
+      required: true
+
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel version and KMI
+      description: Output of `adb shell uname -r`
+      placeholder: 6.6.30-android15-8-g...-4k
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and ROM
+      placeholder: Redmi K90 (annibale), HyperOS 3, Android 16
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        `adb logcat` around the failure, filtered to the manager if possible:
+        `adb logcat -s KsuCli:* XenonSU:* AndroidRuntime:E`
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I am not pasting a boot image, a keystore, or a full unfiltered logcat
+          required: true

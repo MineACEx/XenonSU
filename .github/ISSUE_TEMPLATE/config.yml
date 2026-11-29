@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://mineacex.github.io/XenonSU/
+    about: Installation, LKM mode, modules, appearance and the build guide.
+  - name: Telegram
+    url: https://t.me/XenonSU_Chat
+    about: Release announcements and general chat.

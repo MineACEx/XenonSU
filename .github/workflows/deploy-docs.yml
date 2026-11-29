@@ -1,0 +1,51 @@
+name: Deploy documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # The site is a VitePress project at site/, not at site/docs, so the build runs in site/.
+      # base is '/XenonSU/' in config.mjs because GitHub Pages serves this repository from a
+      # subpath; a custom domain would need both that and a CNAME.
+      - name: Build
+        run: npx vitepress build .
+
+      - name: Add .nojekyll
+        run: touch .vitepress/dist/.nojekyll
+
+      - name: Publish
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site/.vitepress/dist
+          publish_branch: gh-pages
+          force_orphan: false

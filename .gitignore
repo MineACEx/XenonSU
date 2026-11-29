@@ -17,3 +17,8 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Documentation site
+site/node_modules/
+site/.vitepress/dist/
+site/.vitepress/cache/
