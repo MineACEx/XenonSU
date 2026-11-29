@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mono: neutral plate, gradient mark. The plate is a drawable with a -night variant, so the
+     background follows the system theme while the mark keeps its colours in both. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_plate" />
+    <foreground android:drawable="@drawable/ic_mark_mono" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>

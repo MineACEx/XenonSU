@@ -1,0 +1,6 @@
+# ninja log v5
+16	884	8176347953836941	CMakeFiles/kernelsu.dir/ksu.cc.o	d2ac21b9c7a68276
+2	1300	8176347958045826	CMakeFiles/kernelsu.dir/jni.cc.o	f6de6d7fa0aad309
+1302	1942	8176347964354291	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/arm64-v8a/libkernelsu.so	8a504887dda7e6fb
+30	3327	8176347978243707	CMakeFiles/adbroot.dir/adbroot.cc.o	12db9ee51fe3f81f
+3328	3791	8176347982835850	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/arm64-v8a/libadbroot.so	ef7b0ed2dfb21dbc

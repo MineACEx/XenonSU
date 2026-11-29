@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XenonSU launcher background: a smooth diagonal gradient instead of KernelSU's flat white.
+     Light mode runs from a cool cyan-blue at the top left to an indigo-violet at the bottom
+     right, the spectrum the Xenon name refers to. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#FF4FC3F7"
+        android:centerColor="#FF5B7CFA"
+        android:endColor="#FF7C4DFF"
+        android:type="linear" />
+</shape>

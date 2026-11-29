@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Always dark. The dark-mode aliases point here so the plate cannot fall back to white when a
+     launcher resolves the icon without the night qualifier. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FF121216" />
+</shape>

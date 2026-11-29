@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 雾霭: the same gradient held in a near-black range for dark mode. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#FF1E2229"
+        android:centerColor="#FF191D24"
+        android:endColor="#FF15181E"
+        android:type="linear" />
+</shape>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QQ — Tabler "brand-qq", same outline set as the website mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,9.748a14.72,14.72 0 0,0 11.995,-0.052C18.27,0.46 6.891,-1.56 6,9.748M18,10c0.984,2.762 1.949,4.765 2,7.153c0.014,0.688 -0.664,1.346 -1.184,0.303Q18.296,16.412 17,16m0,0c0.031,1.831 0.147,3.102 -1,4m-8,0c-1.099,-0.87 -0.914,-2.24 -1,-4m-1,-6c-0.783,2.338 -1.742,4.12 -1.968,6.43c-0.217,2.227 0.716,1.644 1.16,0.917Q5.636,16.618 7,16m8.898,-3l-0.476,-2M8,20l-1.5,1c-0.5,0.5 -0.5,1 0.5,1h10c1,0 1,-0.5 0.5,-1L16,20"
+        android:strokeWidth="2" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.75,7a1,1 0 1,0 2,0a1,1 0 1,0 -2,0m-3.5,0a1,1 0 1,0 2,0a1,1 0 1,0 -2,0"
+        android:strokeWidth="2" android:strokeColor="#FFFFFFFF" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

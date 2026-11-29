@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XenonSU launcher background for dark mode: the same diagonal gradient, held in a very
+     dark range so the app sits next to the other icons of a dark home screen instead of
+     glowing beside them. The hue still shifts from blue to violet. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#FF1C2233"
+        android:centerColor="#FF161B28"
+        android:endColor="#FF12151F"
+        android:type="linear" />
+</shape>

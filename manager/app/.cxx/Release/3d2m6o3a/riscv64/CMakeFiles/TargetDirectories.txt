@@ -1,0 +1,4 @@
+D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/.cxx/Release/3d2m6o3a/riscv64/CMakeFiles/kernelsu.dir
+D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/.cxx/Release/3d2m6o3a/riscv64/CMakeFiles/adbroot.dir
+D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/.cxx/Release/3d2m6o3a/riscv64/CMakeFiles/edit_cache.dir
+D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/.cxx/Release/3d2m6o3a/riscv64/CMakeFiles/rebuild_cache.dir

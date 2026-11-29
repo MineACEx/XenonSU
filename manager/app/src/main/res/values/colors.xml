@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+    <!-- In-app painters (About, Module) draw this mark on a page background, so it keeps
+         KernelSU's original dark brown. The launcher plate is a gradient, which needs a light
+         mark instead; that one is ic_launcher_foreground_on_plate. -->
+    <color name="ic_launcher_foreground">#FF1E110D</color>
+    <color name="ic_launcher_foreground_on_plate">#FFFFFFFF</color>
+    <!-- Splash: a light window behind a white halo around the mark. -->
+    <color name="ic_splash_window">#FFFFFFFF</color>
+    <color name="ic_splash_background">#FFF5F5F5</color>
+</resources>

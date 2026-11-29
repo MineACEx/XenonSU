@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A slightly cooler white on the near-black plate, so the mark does not glare. -->
+    <color name="ic_launcher_foreground_on_plate">#FFE8ECF5</color>
+    <!-- Splash in dark mode: a near-black window and halo, matching the dark launcher plate. -->
+    <color name="ic_splash_window">#FF0E1017</color>
+    <color name="ic_splash_background">#FF1A1A1E</color>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash mark: the same gradient used by the launcher icon, instead of KernelSU's dark
+     brown one. The animated variant that played on the old logo is gone with it, so the splash
+     shows a still mark; the 500ms duration below is what the theme already declared. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.135"
+        android:scaleY="0.135">
+        <path
+            android:pathData="M 259 259 H 541 V 541 H 259 V 259 Z"
+            android:strokeWidth="18">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FF4FC3F7"
+                    android:endColor="#FF7C4DFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 257 257 H 407 V 407 H 257 V 257 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FF4FC3F7"
+                    android:endColor="#FF7C4DFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 393 393 H 543 V 543 H 393 V 393 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FF4FC3F7"
+                    android:endColor="#FF7C4DFF" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

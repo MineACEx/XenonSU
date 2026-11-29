@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit dark-scheme mark for the about page, which is always dark.
+
+     The -night qualifier cannot be used there: it resolves against the system uiMode, not against
+     the in-page dark scheme. Geometry is the launcher mark untouched; only the gradient differs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.135"
+        android:scaleY="0.135">
+        <path
+            android:pathData="M 259 259 H 541 V 541 H 259 V 259 Z"
+            android:strokeWidth="18">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FFFFC98A"
+                    android:endColor="#FFCB9CFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 257 257 H 407 V 407 H 257 V 257 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FFFFC98A"
+                    android:endColor="#FFCB9CFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 393 393 H 543 V 543 H 393 V 393 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="259" android:startY="259"
+                    android:endX="541" android:endY="541"
+                    android:startColor="#FFFFC98A"
+                    android:endColor="#FFCB9CFF" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

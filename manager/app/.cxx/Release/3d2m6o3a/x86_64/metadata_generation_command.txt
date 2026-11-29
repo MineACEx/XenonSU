@@ -1,0 +1,26 @@
+                        -HD:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\src\main\cpp
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=33
+-DANDROID_PLATFORM=android-33
+-DANDROID_ABI=x86_64
+-DCMAKE_ANDROID_ARCH_ABI=x86_64
+-DANDROID_NDK=D:\AndroidSDK\ndk\29.0.14206865
+-DCMAKE_ANDROID_NDK=D:\AndroidSDK\ndk\29.0.14206865
+-DCMAKE_TOOLCHAIN_FILE=D:\AndroidSDK\ndk\29.0.14206865\build\cmake\android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=D:\AndroidSDK\cmake\3.22.1\bin\ninja.exe
+-DCMAKE_C_FLAGS=-Wall -Qunused-arguments -fvisibility=hidden -fvisibility-inlines-hidden -fno-exceptions -fno-stack-protector -fomit-frame-pointer -Wno-builtin-macro-redefined -Wno-unused-value -D__FILE__=__FILE_NAME__ -std=c2x -flto -ffunction-sections -fdata-sections -Wl,--gc-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,--exclude-libs,ALL
+-DCMAKE_CXX_FLAGS=-Wall -Qunused-arguments -fvisibility=hidden -fvisibility-inlines-hidden -fno-exceptions -fno-stack-protector -fomit-frame-pointer -Wno-builtin-macro-redefined -Wno-unused-value -D__FILE__=__FILE_NAME__ -fno-rtti -std=c++2b -flto -ffunction-sections -fdata-sections -Wl,--gc-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,--exclude-libs,ALL
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=D:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\build\intermediates\cxx\Release\3d2m6o3a\obj\x86_64
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=D:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\build\intermediates\cxx\Release\3d2m6o3a\obj\x86_64
+-DCMAKE_FIND_ROOT_PATH=D:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\.cxx\Release\3d2m6o3a\prefab\x86_64\prefab
+-BD:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\.cxx\Release\3d2m6o3a\x86_64
+-GNinja
+-DANDROID_STL=none
+-DDEBUG_SYMBOLS_PATH=D:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\build/symbols
+-DCMAKE_BUILD_TYPE=Release
+-DCMAKE_CXX_FLAGS_RELEASE=-Oz -DNDEBUG
+-DCMAKE_C_FLAGS_RELEASE=-Oz -DNDEBUG
+-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,--icf=all -s -Wl,--hash-style=sysv -Wl,-z,norelro
+                        Build command args: []
+                        Version: 2

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pure black plate, used by the dark-mode alias of the Ink colour: on an OLED launcher a true
+     #000000 plate is what "ink" should look like, not the near-black used elsewhere. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FF000000" />
+</shape>
