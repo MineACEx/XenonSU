@@ -162,17 +162,20 @@ $(warning -- KernelSU: Git not detected, make sure git is installed in your PATH
 endif
 
 
-# Calculate version if git version is available
-ifdef KSU_GIT_VERSION_VALID
-# ksu_version: major * 10000 + git version + 200 for historical reasons
-$(eval KSU_VERSION=$(shell expr 30000 + $(KSU_GIT_VERSION)))
-$(info -- KernelSU version: $(KSU_VERSION))
+# XenonSU pins its kernel version to the manager's versionCode instead of deriving it from the
+# git commit count. Two reasons:
+#   1. The DDK build containers ship no .git, so the upstream path always fell through to
+#      KSU_VERSION=16, which the manager then displayed as "16-0" next to a "kernel update
+#      required" banner on a perfectly matched pair.
+#   2. The manager shows the kernel version beside its own versionCode, so the two numbers have to
+#      be the same sequence to be readable at all.
+# Bumping rule is the manager's: major * 10000 + minor * 100 + patch (manager/build.gradle.kts).
+# Override on the make command line to ship a different number (e.g. KSU_VERSION_OVERRIDE=10100).
+KSU_VERSION_OVERRIDE ?= 10000
+
+$(eval KSU_VERSION=$(KSU_VERSION_OVERRIDE))
+$(info -- XenonSU version: $(KSU_VERSION))
 ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
-else
-# If there is no .git directory, use default version
-$(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
-ccflags-y += -DKSU_VERSION=16
-endif
 
 KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 $(info -- KSU_NEW_DCACHE_FLUSH: $(KSU_NEW_DCACHE_FLUSH))
