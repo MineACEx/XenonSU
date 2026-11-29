@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="259" y1="259" x2="541" y2="541">
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="250" y1="250" x2="550" y2="550">
       <stop offset="0" stop-color="#4FC3F7"/>
       <stop offset="1" stop-color="#7C4DFF"/>
     </linearGradient>
   </defs>
-  <!-- No backing plate: the mark is drawn on transparency so it sits on light and dark alike.
-       The art keeps its 0..1024 box but is scaled up to fill it, so the hero shows the mark
-       itself rather than a plate with a smaller logo inside. -->
-  <g transform="translate(-94,-94) scale(2.47)">
+  <!-- No backing plate: the mark is drawn on transparency so it reads on light and dark alike.
+       The artwork itself only spans 250..550 of the 1024 box (the three squares plus the 18-unit
+       stroke), so it is scaled to fill 96% of the box and centred. Scaling without both the
+       matching translate and this span correction left part of the mark outside the viewBox,
+       which is why it appeared clipped and undersized. -->
+  <g transform="translate(-798.72,-798.72) scale(3.2768)">
     <rect x="259" y="259" width="282" height="282" fill="none" stroke="url(#g)" stroke-width="18"/>
     <rect x="257" y="257" width="150" height="150" fill="url(#g)"/>
     <rect x="393" y="393" width="150" height="150" fill="url(#g)"/>
