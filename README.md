@@ -58,6 +58,18 @@ on every page.
 </td></tr>
 </table>
 
+## Screens
+
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" width="31%" alt="Home" />
+  &nbsp;
+  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="Settings" />
+  &nbsp;
+  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="Appearance" />
+</p>
+
+<p align="center"><sub>Home · Settings · Appearance — captured on a Redmi K90 running HyperOS</sub></p>
+
 ## Requirements
 
 | | |

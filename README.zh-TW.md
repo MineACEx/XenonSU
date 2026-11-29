@@ -55,6 +55,18 @@ root 由核心模組授予，不靠改系統分割槽。磁碟上不留修改痕
 </td></tr>
 </table>
 
+## 介面
+
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" width="31%" alt="主頁" />
+  &nbsp;
+  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="設定" />
+  &nbsp;
+  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="主題設定" />
+</p>
+
+<p align="center"><sub>主頁 · 設定 · 主題設定 —— 取自紅米 K90，HyperOS</sub></p>
+
 ## 環境要求
 
 | | |

@@ -55,6 +55,18 @@ root 由内核模块授予，不靠改系统分区。磁盘上不留修改痕迹
 </td></tr>
 </table>
 
+## 界面
+
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" width="31%" alt="主页" />
+  &nbsp;
+  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="设置" />
+  &nbsp;
+  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="主题设置" />
+</p>
+
+<p align="center"><sub>主页 · 设置 · 主题设置 —— 取自红米 K90，HyperOS</sub></p>
+
 ## 环境要求
 
 | | |
