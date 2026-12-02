@@ -1,0 +1,572 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-nav",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-squircle",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "androidx.navigationevent",
+          "module": "navigationevent-compose",
+          "version": {
+            "requires": "1.1.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.11.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.androidx.lifecycle",
+          "module": "lifecycle-runtime",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.androidx.lifecycle",
+          "module": "lifecycle-runtime-compose",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.androidx.lifecycle",
+          "module": "lifecycle-viewmodel",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.androidx.lifecycle",
+          "module": "lifecycle-viewmodel-compose",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-collections-immutable",
+          "version": {
+            "requires": "0.5.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-nav-metadata-2.1.0-betaxenon.jar",
+          "url": "coui-nav-2.1.0-betaxenon.jar",
+          "size": 25884,
+          "sha512": "3cbde60123ea23c2f0f4c2eb88af0dee483df0b201a619cfa74ce11f588e50748cfed049681aa659b451884e932c381322b0e72c5a20850fdd289b3a0a237f8e",
+          "sha256": "2f54da21c056a3dc015e437576a2df369aa035345d3929776fe348b4c070c440",
+          "sha1": "2ac6cab94dbc76aae9ab27670ecc3bd78371a6da",
+          "md5": "7432eca4d7c6492f6d914ca1ee52c7d5"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "coui-nav-kotlin-2.1.0-betaxenon-sources.jar",
+          "url": "coui-nav-2.1.0-betaxenon-sources.jar",
+          "size": 73889,
+          "sha512": "e55ddff2b8b1963e1ed2443e096760dc6ab0352b5028c6be24687bf1d36a39f4821a599292c05d65162c3f673049b9f298097740ce81b717506d2fc2534f82da",
+          "sha256": "a05673af2d2e584a432674c66f1ce8087e122a8f240e41e3dae09f0a73283a67",
+          "sha1": "79064d881aaa1a617d3b95d337fcfca4494b8a65",
+          "md5": "7d88ec9cdef533ae3c1359ae4f22824c"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-android/2.1.0-betaxenon/coui-nav-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-android/2.1.0-betaxenon/coui-nav-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-android/2.1.0-betaxenon/coui-nav-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-desktop/2.1.0-betaxenon/coui-nav-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-desktop/2.1.0-betaxenon/coui-nav-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-nav-desktop/2.1.0-betaxenon/coui-nav-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iosarm64/2.1.0-betaxenon/coui-nav-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iosarm64/2.1.0-betaxenon/coui-nav-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iosarm64/2.1.0-betaxenon/coui-nav-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iosarm64/2.1.0-betaxenon/coui-nav-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iossimulatorarm64/2.1.0-betaxenon/coui-nav-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iossimulatorarm64/2.1.0-betaxenon/coui-nav-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iossimulatorarm64/2.1.0-betaxenon/coui-nav-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-iossimulatorarm64/2.1.0-betaxenon/coui-nav-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-js/2.1.0-betaxenon/coui-nav-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-js/2.1.0-betaxenon/coui-nav-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-js/2.1.0-betaxenon/coui-nav-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-js/2.1.0-betaxenon/coui-nav-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-macosarm64/2.1.0-betaxenon/coui-nav-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-macosarm64/2.1.0-betaxenon/coui-nav-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-macosarm64/2.1.0-betaxenon/coui-nav-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-nav-macosarm64/2.1.0-betaxenon/coui-nav-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-wasm-js/2.1.0-betaxenon/coui-nav-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-wasm-js/2.1.0-betaxenon/coui-nav-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-wasm-js/2.1.0-betaxenon/coui-nav-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-nav-wasm-js/2.1.0-betaxenon/coui-nav-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-nav-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    }
+  ]
+}

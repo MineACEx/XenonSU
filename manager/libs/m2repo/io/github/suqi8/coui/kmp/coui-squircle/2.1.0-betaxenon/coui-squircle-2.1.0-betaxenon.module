@@ -1,0 +1,523 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-squircle",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-shader",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.11.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-squircle-metadata-2.1.0-betaxenon.jar",
+          "url": "coui-squircle-2.1.0-betaxenon.jar",
+          "size": 10388,
+          "sha512": "59bf53bb4be6627fad92c5149e5ac86c4de1a5137da31219ece235d38b6584bd43614939dd7603ba87253c9948368c594a079674d38a08ef96731079c96fd1ba",
+          "sha256": "946789cbdab43233a44292eb6c61d77380f82441afb9e02d69dd02f74f88b371",
+          "sha1": "41631f019a5970c05fa388ce80a8eb722f3d797a",
+          "md5": "ead4f22728b5f0da9171372c17f48524"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "coui-squircle-kotlin-2.1.0-betaxenon-sources.jar",
+          "url": "coui-squircle-2.1.0-betaxenon-sources.jar",
+          "size": 23002,
+          "sha512": "2a1b70c3df22c8d9e96186745565d87d40f4d42b223d1ffa0608e0305c4b4f577031fea0dee290c83eec6ca85f2dc5fa44ceeb51eefc565004c5cf26f25ac6c9",
+          "sha256": "a46241858dc9bd68acb2f59c5a1293dc67cd31dca0afc01f19764929c4079e25",
+          "sha1": "1467d6a3d5e580d88763a5c6e3d7509a101a1d2b",
+          "md5": "ef02369944a52b3d8284d1eca3730b8d"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-android/2.1.0-betaxenon/coui-squircle-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-android/2.1.0-betaxenon/coui-squircle-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-android/2.1.0-betaxenon/coui-squircle-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-desktop/2.1.0-betaxenon/coui-squircle-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-desktop/2.1.0-betaxenon/coui-squircle-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-desktop/2.1.0-betaxenon/coui-squircle-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iosarm64/2.1.0-betaxenon/coui-squircle-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iosarm64/2.1.0-betaxenon/coui-squircle-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iosarm64/2.1.0-betaxenon/coui-squircle-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iosarm64/2.1.0-betaxenon/coui-squircle-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iossimulatorarm64/2.1.0-betaxenon/coui-squircle-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iossimulatorarm64/2.1.0-betaxenon/coui-squircle-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iossimulatorarm64/2.1.0-betaxenon/coui-squircle-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-iossimulatorarm64/2.1.0-betaxenon/coui-squircle-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-js/2.1.0-betaxenon/coui-squircle-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-js/2.1.0-betaxenon/coui-squircle-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-js/2.1.0-betaxenon/coui-squircle-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-js/2.1.0-betaxenon/coui-squircle-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-macosarm64/2.1.0-betaxenon/coui-squircle-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-macosarm64/2.1.0-betaxenon/coui-squircle-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-macosarm64/2.1.0-betaxenon/coui-squircle-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-macosarm64/2.1.0-betaxenon/coui-squircle-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-wasm-js/2.1.0-betaxenon/coui-squircle-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-wasm-js/2.1.0-betaxenon/coui-squircle-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-wasm-js/2.1.0-betaxenon/coui-squircle-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-squircle-wasm-js/2.1.0-betaxenon/coui-squircle-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-squircle-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    }
+  ]
+}

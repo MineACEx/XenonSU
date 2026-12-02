@@ -1,0 +1,551 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-ui",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-core",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-squircle",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.11.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "androidx.navigationevent",
+          "module": "navigationevent-compose",
+          "version": {
+            "requires": "1.1.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3-window-size-class",
+          "version": {
+            "requires": "1.9.0"
+          }
+        },
+        {
+          "group": "com.materialkolor",
+          "module": "material-color-utilities",
+          "version": {
+            "requires": "5.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-ui-metadata-2.1.0-betaxenon.jar",
+          "url": "coui-ui-2.1.0-betaxenon.jar",
+          "size": 330309,
+          "sha512": "21b7edd528bf74fc4af17003eebdbb21e2ff6b1ac53858746f629ed6979df6981e98fefeaca2aea27c74598928059c5570aab950bba246f7bfa5063634d08206",
+          "sha256": "110d83deaf8b2ca0f308ee2d9a7a7015cae0e708fb0041588b75a4a65d202c5b",
+          "sha1": "13f858979c9044147592de9b25d4c1f20eb62805",
+          "md5": "5791c02ac0e1bada1731c1c2762801da"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "coui-ui-kotlin-2.1.0-betaxenon-sources.jar",
+          "url": "coui-ui-2.1.0-betaxenon-sources.jar",
+          "size": 1108546,
+          "sha512": "82935ca6ace91880cfab18d6fad9c69dd9892e8c944f92e43ac5d3d36e48fa91d8f3ad0fee140acb94fc7eefb63e841029cb21e8526b705de97154c1a7021531",
+          "sha256": "a085bd34105c7dbe6fb6257a6f24a3ae18980cdb1744832eca1e3d10e97a7c4c",
+          "sha1": "a31c9f6f3febbdc3d6d259c9d5b17cea82dedf67",
+          "md5": "20f902ee945038b929b5b2d1062421ef"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-android/2.1.0-betaxenon/coui-ui-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-android/2.1.0-betaxenon/coui-ui-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-android/2.1.0-betaxenon/coui-ui-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-desktop/2.1.0-betaxenon/coui-ui-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-desktop/2.1.0-betaxenon/coui-ui-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-ui-desktop/2.1.0-betaxenon/coui-ui-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iosarm64/2.1.0-betaxenon/coui-ui-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iosarm64/2.1.0-betaxenon/coui-ui-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iosarm64/2.1.0-betaxenon/coui-ui-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iosarm64/2.1.0-betaxenon/coui-ui-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iossimulatorarm64/2.1.0-betaxenon/coui-ui-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iossimulatorarm64/2.1.0-betaxenon/coui-ui-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iossimulatorarm64/2.1.0-betaxenon/coui-ui-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-iossimulatorarm64/2.1.0-betaxenon/coui-ui-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-js/2.1.0-betaxenon/coui-ui-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-js/2.1.0-betaxenon/coui-ui-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-js/2.1.0-betaxenon/coui-ui-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-js/2.1.0-betaxenon/coui-ui-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-macosarm64/2.1.0-betaxenon/coui-ui-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-macosarm64/2.1.0-betaxenon/coui-ui-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-macosarm64/2.1.0-betaxenon/coui-ui-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-ui-macosarm64/2.1.0-betaxenon/coui-ui-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-wasm-js/2.1.0-betaxenon/coui-ui-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-wasm-js/2.1.0-betaxenon/coui-ui-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-wasm-js/2.1.0-betaxenon/coui-ui-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-ui-wasm-js/2.1.0-betaxenon/coui-ui-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-ui-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    }
+  ]
+}

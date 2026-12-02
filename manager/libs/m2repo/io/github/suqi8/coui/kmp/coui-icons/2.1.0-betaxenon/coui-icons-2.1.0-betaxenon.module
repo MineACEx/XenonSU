@@ -1,0 +1,516 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-icons",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-core",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-icons-metadata-2.1.0-betaxenon.jar",
+          "url": "coui-icons-2.1.0-betaxenon.jar",
+          "size": 81397,
+          "sha512": "c901e028ef46fbd94f26fec3c6157fbc322847d7c6c75adaf9df32ff7dc8861aacabefff87a11349ec2b6aca4d677f3f99796e3d2473ef2c3a5ac28f968cad99",
+          "sha256": "a717dc2d0e8904c39704abaaf9c9354891f6946e7d9897a5a8b832e0d698747e",
+          "sha1": "5027cef66cc58177701a65d72ac47bc09ac51997",
+          "md5": "5f20895a501213a5cfc3a01d5b119328"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "coui-icons-kotlin-2.1.0-betaxenon-sources.jar",
+          "url": "coui-icons-2.1.0-betaxenon-sources.jar",
+          "size": 190885,
+          "sha512": "97f4937f2764a8223682607e997052266aebfb550392ec4c0cba4bc0377655928bd4e68cc27e7f19a45c5a6900acce4a4ed5aceece8afd07305218466028e165",
+          "sha256": "7b00b3a4bd6cd0865748f0006823df6000db03f5d9f33401432c73c58f329dc5",
+          "sha1": "d7e44b88340df4bc2206ab34ad8388c543f55861",
+          "md5": "963ad609b32a5f98ef12eb1cfe0e4903"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-android/2.1.0-betaxenon/coui-icons-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-android/2.1.0-betaxenon/coui-icons-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-android/2.1.0-betaxenon/coui-icons-android-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-android",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-desktop/2.1.0-betaxenon/coui-icons-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-desktop/2.1.0-betaxenon/coui-icons-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "desktopSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../coui-icons-desktop/2.1.0-betaxenon/coui-icons-desktop-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-desktop",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iosarm64/2.1.0-betaxenon/coui-icons-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iosarm64/2.1.0-betaxenon/coui-icons-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iosarm64/2.1.0-betaxenon/coui-icons-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iosarm64/2.1.0-betaxenon/coui-icons-iosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iossimulatorarm64/2.1.0-betaxenon/coui-icons-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iossimulatorarm64/2.1.0-betaxenon/coui-icons-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iossimulatorarm64/2.1.0-betaxenon/coui-icons-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-iossimulatorarm64/2.1.0-betaxenon/coui-icons-iossimulatorarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-iossimulatorarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-js/2.1.0-betaxenon/coui-icons-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-js/2.1.0-betaxenon/coui-icons-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-js/2.1.0-betaxenon/coui-icons-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "jsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-js/2.1.0-betaxenon/coui-icons-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-macosarm64/2.1.0-betaxenon/coui-icons-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-macosarm64/2.1.0-betaxenon/coui-icons-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-macosarm64/2.1.0-betaxenon/coui-icons-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "macosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../coui-icons-macosarm64/2.1.0-betaxenon/coui-icons-macosarm64-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-macosarm64",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-wasm-js/2.1.0-betaxenon/coui-icons-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-wasm-js/2.1.0-betaxenon/coui-icons-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-wasm-js/2.1.0-betaxenon/coui-icons-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    },
+    {
+      "name": "wasmJsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../coui-icons-wasm-js/2.1.0-betaxenon/coui-icons-wasm-js-2.1.0-betaxenon.module",
+        "group": "io.github.suqi8.coui.kmp",
+        "module": "coui-icons-wasm-js",
+        "version": "2.1.0-betaxenon"
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../coui-shader/2.1.0-betaxenon/coui-shader-2.1.0-betaxenon.module",
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-shader",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-shader.aar",
+          "url": "coui-shader-android-2.1.0-betaxenon.aar",
+          "size": 6054,
+          "sha512": "1e56e6c837b9c954b99845008e277d99ee8b6000216b48f2ea5aaa36ad6e6cd4585168e77567329f9b51ddfe9bdeac1706e63a95547920dd7b77237136074043",
+          "sha256": "562e9bd8d78446d08d62211b36f903938404c96265316dab5554a430665b42b0",
+          "sha1": "cdadbce85d91da93e6d69979c07d1b0443bbcb0d",
+          "md5": "0126acce69e90fde210ddcfe97393ef8"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.11.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-shader.aar",
+          "url": "coui-shader-android-2.1.0-betaxenon.aar",
+          "size": 6054,
+          "sha512": "1e56e6c837b9c954b99845008e277d99ee8b6000216b48f2ea5aaa36ad6e6cd4585168e77567329f9b51ddfe9bdeac1706e63a95547920dd7b77237136074043",
+          "sha256": "562e9bd8d78446d08d62211b36f903938404c96265316dab5554a430665b42b0",
+          "sha1": "cdadbce85d91da93e6d69979c07d1b0443bbcb0d",
+          "md5": "0126acce69e90fde210ddcfe97393ef8"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "coui-shader-android-2.1.0-betaxenon-sources.jar",
+          "url": "coui-shader-android-2.1.0-betaxenon-sources.jar",
+          "size": 5255,
+          "sha512": "4d71ab1b73ef1e8ab3ad133d05236923b58a3fcb4ea39d440cce2b8cd7544db996fcb2c9a2b5c2da0389de98bd9d58c58376005bd98446a95b7d25d4dc8be2b3",
+          "sha256": "80a7aaa2a500357423cfa42c3aa37cc483b40fdf643e435fe8ad5de1598845b3",
+          "sha1": "f50dffc3c656bccb0db0d8762dedd27a0843d6bc",
+          "md5": "08b54f681c8788bf6fbfbaf2ae819e93"
+        }
+      ]
+    }
+  ]
+}

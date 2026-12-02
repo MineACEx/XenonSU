@@ -1,0 +1,123 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../coui-blur/2.1.0-betaxenon/coui-blur-2.1.0-betaxenon.module",
+    "group": "io.github.suqi8.coui.kmp",
+    "module": "coui-blur",
+    "version": "2.1.0-betaxenon",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-shader",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-blur.aar",
+          "url": "coui-blur-android-2.1.0-betaxenon.aar",
+          "size": 219720,
+          "sha512": "424c2ffa7b041aa0775522157d677860e15ffbbda5dc9b92a58c0b9667349f42efbdf429bf4b1aab1452f55116fa4b73d6975f81d4cd4f8d20dbcd6f013cfd29",
+          "sha256": "f0dd294d46f5d87883080877e59211beb099fa9fcd974934e6deb1fd7c10f896",
+          "sha1": "53e4c1a153c805c570fac7961e1cebab5fbb96d9",
+          "md5": "65e54bd539e903d27647b526578c8e89"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.suqi8.coui.kmp",
+          "module": "coui-shader",
+          "version": {
+            "requires": "2.1.0-betaxenon"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.11.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "coui-blur.aar",
+          "url": "coui-blur-android-2.1.0-betaxenon.aar",
+          "size": 219720,
+          "sha512": "424c2ffa7b041aa0775522157d677860e15ffbbda5dc9b92a58c0b9667349f42efbdf429bf4b1aab1452f55116fa4b73d6975f81d4cd4f8d20dbcd6f013cfd29",
+          "sha256": "f0dd294d46f5d87883080877e59211beb099fa9fcd974934e6deb1fd7c10f896",
+          "sha1": "53e4c1a153c805c570fac7961e1cebab5fbb96d9",
+          "md5": "65e54bd539e903d27647b526578c8e89"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "coui-blur-android-2.1.0-betaxenon-sources.jar",
+          "url": "coui-blur-android-2.1.0-betaxenon-sources.jar",
+          "size": 83992,
+          "sha512": "b8a0e15fed0e06baafa979f275770854e83bfd8388c382f47080cdd9cd84303bdb469b89d9ac21723b378e39dbe17cfe44fc5110c19e8384691b8c5853a9cae9",
+          "sha256": "c2c793010339405a097be05053c4beeaef988172472255a3f8c411a480be562a",
+          "sha1": "340361c26d9147b276383e331f84a4c23487a11b",
+          "md5": "2fc5f17245da5a783dbde3bd3cf12479"
+        }
+      ]
+    }
+  ]
+}
