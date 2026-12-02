@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.rounded.Rule
 import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -34,8 +35,11 @@ import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LayersClear
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
@@ -47,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
@@ -159,6 +164,33 @@ fun SettingPagerCoui(
                                 onCheckedChange = actions.onSetCheckModuleUpdate
                             )
                         }
+                    }
+
+                    // The lab sits above 界面风格 as its own card, as asked: it is a
+                    // feature area, not a setting, and the row beside the other switches
+                    // buried it among the toggles.
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        val aiLab = stringResource(id = R.string.settings_ai_lab)
+                        ArrowPreference(
+                            title = aiLab,
+                            // The one-line summary every other entry in this page carries. Without
+                            // it the card was a bare label and read as a header rather than as a
+                            // tappable row.
+                            summary = stringResource(id = R.string.lab_lab_summary),
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Science,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = aiLab,
+                                    tint = colorScheme.labelPrimary,
+                                )
+                            },
+                            onClick = actions.onOpenLabSettings,
+                        )
                     }
 
                     Card(
@@ -436,6 +468,28 @@ fun SettingPagerCoui(
                                 checked = uiState.isLateLoadMode || uiState.useSoftReboot,
                                 onCheckedChange = actions.onSetUseSoftReboot
                             )
+                            CardRowDivider()
+                            // Downloads from GitHub are served by a public mirror that takes the
+                            // whole URL as a suffix, so the original link is passed through
+                            // untouched. Off by default: a mirror sees every request it serves.
+                            SwitchPreference(
+                                title = stringResource(id = R.string.settings_github_mirror),
+                                summary = stringResource(id = R.string.settings_github_mirror_summary),
+                                startAction = {
+                                    // The GitHub mark rather than a generic download arrow: this
+                                    // switch is specific to GitHub, and the octocat says so at a
+                                    // glance. Solid, not the outline set, so it carries the same
+                                    // weight as the rounded Material icons beside it.
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_github_solid),
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = stringResource(id = R.string.settings_github_mirror),
+                                        tint = colorScheme.labelPrimary,
+                                    )
+                                },
+                                checked = uiState.githubMirror,
+                                onCheckedChange = actions.onSetGithubMirror,
+                            )
                         }
 
                         Card(
@@ -521,7 +575,41 @@ fun SettingPagerCoui(
 
                     Card(
                         modifier = Modifier
-                            .padding(vertical = 12.dp)
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        val backup = stringResource(id = R.string.settings_backup)
+                        ArrowPreference(
+                            title = backup,
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Save,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = backup,
+                                    tint = colorScheme.labelPrimary,
+                                )
+                            },
+                            onClick = actions.onOpenBackup,
+                        )
+                        CardRowDivider()
+                        ArrowPreference(
+                            title = stringResource(id = R.string.partition_backup_title),
+                            // No summary: the page itself explains where the images go.
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Memory,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = null,
+                                    tint = colorScheme.labelPrimary,
+                                )
+                            },
+                            onClick = actions.onOpenPartitionBackup,
+                        )
+                    }
+
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
                             .fillMaxWidth(),
                     ) {
                         ArrowPreference(

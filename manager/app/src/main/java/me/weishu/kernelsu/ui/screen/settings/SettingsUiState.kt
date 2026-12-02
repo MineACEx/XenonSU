@@ -67,7 +67,9 @@ data class SettingsUiState(
     val autoJailbreak: Boolean = false,
 
     // Soft Reboot
-    val useSoftReboot: Boolean = false
+    val useSoftReboot: Boolean = false,
+    /** Route GitHub downloads through a public mirror. */
+    val githubMirror: Boolean = false,
 )
 
 @Immutable
@@ -88,6 +90,10 @@ data class SettingsScreenActions(
     val onSetLauncherIcon: (String) -> Unit,
     val onSetAccentFollowsIcon: (Boolean) -> Unit,
     val onSetAutoJailbreak: (Boolean) -> Unit,
+    val onSetGithubMirror: (Boolean) -> Unit,
     val onSetUseSoftReboot: (Boolean) -> Unit,
+    val onOpenLabSettings: () -> Unit,
+    val onOpenBackup: () -> Unit,
+    val onOpenPartitionBackup: () -> Unit,
     val onOpenAbout: () -> Unit,
 )

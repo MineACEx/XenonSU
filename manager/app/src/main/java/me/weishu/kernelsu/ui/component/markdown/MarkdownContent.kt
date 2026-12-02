@@ -30,7 +30,10 @@ fun MarkdownContent(
     restrictedBaseUrl: String? = null,
 ) {
     val uiMode = LocalUiMode.current
-    var loaded by remember(content, isMarkdown) { mutableStateOf(false) }
+    // Keyed on isMarkdown alone, never on content. While an answer streams, content changes on
+    // every token; keying on it reset this flag each time and the spinner restarted before the
+    // previous load could finish, so a streaming answer spun forever.
+    var loaded by remember(isMarkdown) { mutableStateOf(false) }
     val alpha by animateFloatAsState(
         targetValue = if (loaded) 1f else 0f,
         animationSpec = tween(durationMillis = 300),

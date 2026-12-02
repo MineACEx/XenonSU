@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -69,7 +70,7 @@ import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.component.ListPopupDefaults
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.SearchStatus
-import me.weishu.kernelsu.ui.component.miuix.SearchBarFake
+import me.weishu.kernelsu.ui.component.miuix.SearchBarInline
 import me.weishu.kernelsu.ui.component.miuix.SearchBox
 import me.weishu.kernelsu.ui.component.miuix.SearchPager
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
@@ -106,6 +107,19 @@ import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.Icons
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import androidx.compose.animation.core.animateFloatAsState
 
 @Composable
 fun SuperUserPagerCoui(
@@ -114,6 +128,19 @@ fun SuperUserPagerCoui(
     bottomInnerPadding: Dp,
 ) {
     val searchStatus = uiState.searchStatus
+    // Inline filtering: the field narrows this page instead of pushing the full-screen search.
+    // A group survives when any of its packages matches, and it is kept whole - the row is the
+    // app the user recognises, not one of its package names.
+    var query by remember { mutableStateOf("") }
+    val visibleGroups = remember(uiState.groupedApps, query) {
+        val q = query.trim()
+        if (q.isEmpty()) uiState.groupedApps else uiState.groupedApps.filter { group ->
+            group.apps.any { app ->
+                app.label.contains(q, ignoreCase = true) ||
+                    app.packageName.contains(q, ignoreCase = true)
+            }
+        }
+    }
     val enableBlur = LocalEnableBlur.current
     val density = LocalDensity.current
 
@@ -125,6 +152,11 @@ fun SuperUserPagerCoui(
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
     val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+
+    // Hoisted above the Scaffold: the floating button lives in its own slot, outside the
+    // content lambda, and needs the same list state the list is scrolled with.
+    val lazyListState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -296,7 +328,7 @@ fun SuperUserPagerCoui(
                                         } else Modifier,
                                     ),
                             ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                SearchBarInline(query, { query = it }, searchBarTopPadding = dynamicTopPadding)
                             }
                         },
                         showDivider = false,
@@ -414,10 +446,55 @@ fun SuperUserPagerCoui(
                 }
             }
         },
+        floatingActionButton = {
+            // Same look and place as the module page's install button: COUI's own
+            // FloatingActionButton, which brings the squircle corner, the primary fill, the press
+            // scale and the COUI 17 backdrop blur. Only shown once the list is long enough that
+            // scrolling back by hand would be tedious.
+            val visible by remember {
+                derivedStateOf {
+                    val info = lazyListState.layoutInfo
+                    val first = info.visibleItemsInfo.firstOrNull()?.index ?: 0
+                    first >= ScrollToTopThreshold
+                }
+            }
+            // Displacement, not layout animation.
+            //
+            // AnimatedVisibility's slideIn/slideOut moves the button by changing its layout
+            // offset, and this slot measures its child: the button is clipped the moment it
+            // travels past its own width, which is exactly what the entering spring does when it
+            // overshoots. Translating in graphicsLayer keeps the measured size fixed, so the
+            // whole travel - overshoot included - stays on screen.
+            val slide by animateFloatAsState(
+                targetValue = if (visible) 0f else 1f,
+                animationSpec = if (visible) {
+                    // Loose, so it overshoots and settles like something thrown in.
+                    spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessLow)
+                } else {
+                    // Straight out, no bounce: leaving should not draw attention.
+                    tween(durationMillis = 220, easing = FastOutLinearInEasing)
+                },
+                label = "scrollToTopSlide",
+            )
+            if (slide < 1f) {
+                FloatingActionButton(
+                    modifier = Modifier
+                        .padding(bottom = bottomInnerPadding + 4.dp, end = 20.dp)
+                        .graphicsLayer { translationX = size.width * slide },
+                    onClick = {
+                        scope.launch { lazyListState.animateScrollToItem(0) }
+                    },
+                ) {
+                    Icon(
+                        Icons.Rounded.KeyboardArrowUp,
+                        stringResource(R.string.scroll_to_top),
+                    )
+                }
+            }
+        },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
-        val lazyListState = rememberLazyListState()
         searchStatus.SearchBox {
             val refreshTick = remember { mutableIntStateOf(0) }
             val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
@@ -468,7 +545,7 @@ fun SuperUserPagerCoui(
                         ),
                         overscrollEffect = null,
                     ) {
-                        if (uiState.groupedApps.isEmpty() && !uiState.hasLoaded) {
+                        if (visibleGroups.isEmpty() && !uiState.hasLoaded) {
                             // The first scan happens after the screen appears, and COUI's pull-to-
                             // refresh indicator only reacts to a gesture and to the END of a refresh,
                             // so without this the page was simply blank until the list arrived.
@@ -483,7 +560,7 @@ fun SuperUserPagerCoui(
                                 }
                             }
                         }
-                        items(uiState.groupedApps, key = { it.uid }, contentType = { "group" }) { group ->
+                        items(visibleGroups, key = { it.uid }, contentType = { "group" }) { group ->
                             val expanded = expandedUids.value.contains(group.uid)
                             Column {
                                 GroupItem(
@@ -570,8 +647,6 @@ private fun GroupItem(
     val accent = accentColor()
     val rootBg = accent
     val rootFg = colorScheme.labelOnColor
-    val bg = colorScheme.secondaryContainer.copy(alpha = 0.8f)
-    val fg = colorScheme.labelPrimary
     // UMOUNT: a flat light grey with white text. It used to be a 55% secondaryContainer, which read
     // as another grey chip next to the accent one and carried no meaning of its own.
     val unmountBg = if (isInDarkTheme()) Color.White.copy(alpha = 0.22f) else Color(0xFFBDBDBD)
@@ -585,7 +660,9 @@ private fun GroupItem(
             if (group.anyAllowSu) add(StatusMeta("ROOT", rootBg, rootFg))
             if (group.shouldUmount) add(StatusMeta("UMOUNT", unmountBg, unmountFg))
             if (group.anyCustom) add(StatusMeta("CUSTOM", customBg, customFg))
-            if (userId != 0) add(StatusMeta("USER $userId", bg, fg))
+            // USER shares UMOUNT's flat grey: both are plain facts about the row rather than
+            // states the user granted, so they must not compete with the accent ROOT chip.
+            if (userId != 0) add(StatusMeta("USER $userId", unmountBg, unmountFg))
         }
     }
     Card(
@@ -664,3 +741,11 @@ private fun GroupItem(
         }
     }
 }
+
+/**
+ * How many rows the list must have scrolled past before the jump-to-top button appears.
+ *
+ * Counted in items, not pixels: the rows are one fixed height, and "fifteen apps" is what was
+ * asked for. A pixel threshold would mean something different on every density.
+ */
+private const val ScrollToTopThreshold = 15

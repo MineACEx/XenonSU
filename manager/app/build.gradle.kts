@@ -1,6 +1,8 @@
 @file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
+import java.io.File
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -27,6 +29,30 @@ val defaultManagerPackageName = if (isPrBuild) "com.spectrum.xenon.pr" else "com
 val defaultManagerName = if (isPrBuild) "XenonSU PR" else "XenonSU"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+
+// The free tier ships one OpenRouter key. It is a real credential, so it does not live in the
+// source: local.properties for a workstation, -PFREE_API_KEY on a CI command line, or the
+// FREE_API_KEY environment variable. The committed build produces an empty string, and the
+// app then simply offers the paid providers until a key is supplied.
+val freeApiKey: String = run {
+    // rootProject here is manager/, not the repository root, so rootProject.file() pointed at
+    // manager/local.properties - a file that does not exist. The key in the repository's own
+    // local.properties was therefore never read and every free-tier call went out without an
+    // Authorization header. Walk up instead of assuming a fixed depth.
+    val fromFile = generateSequence(rootProject.projectDir) { it.parentFile }
+        .take(4)
+        .map { File(it, "local.properties") }
+        .firstOrNull { it.exists() }
+        ?.let { file ->
+            Properties().apply { file.inputStream().use { load(it) } }
+                .getProperty("FREE_API_KEY")
+                ?.takeIf { it.isNotBlank() }
+        }
+    fromFile
+        ?: project.findProperty("FREE_API_KEY")?.toString()
+        ?: System.getenv("FREE_API_KEY")
+        ?: ""
+}
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
@@ -155,6 +181,7 @@ android {
         applicationId = managerPackageName
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+        buildConfigField("String", "FREE_API_KEY", "\"$freeApiKey\"")
         resValue("string", "app_name", managerName)
 
         externalNativeBuild {
@@ -236,6 +263,8 @@ dependencies {
     implementation(libs.coui.preference)
     implementation(libs.coui.icons)
     implementation(libs.coui.nav)
+    // COUI-Kit, not COUI: its floating-surface renderer is what the bottom bar uses.
+    implementation(libs.coui.kit.material3)
     implementation(libs.coui.blur)
     implementation(libs.coui.squircle)
 

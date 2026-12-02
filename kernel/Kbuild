@@ -171,7 +171,7 @@ endif
 #      be the same sequence to be readable at all.
 # Bumping rule is the manager's: major * 10000 + minor * 100 + patch (manager/build.gradle.kts).
 # Override on the make command line to ship a different number (e.g. KSU_VERSION_OVERRIDE=10100).
-KSU_VERSION_OVERRIDE ?= 10000
+KSU_VERSION_OVERRIDE ?= 10100
 
 $(eval KSU_VERSION=$(KSU_VERSION_OVERRIDE))
 $(info -- XenonSU version: $(KSU_VERSION))

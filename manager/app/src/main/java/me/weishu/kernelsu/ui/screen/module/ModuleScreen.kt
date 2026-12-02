@@ -1,14 +1,15 @@
 package me.weishu.kernelsu.ui.screen.module
 
-import android.Manifest
 import android.content.Intent
+import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,24 +17,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Dp
-import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.ScriptRepository
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.SearchStatus
+import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.screen.modulerepo.downloadFailureMessage
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunArg
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.util.download
 import me.weishu.kernelsu.ui.util.module.Shortcut
+import me.weishu.kernelsu.ui.util.ModuleTranslationState
+import me.weishu.kernelsu.ui.util.ModuleTranslationStore
 import me.weishu.kernelsu.ui.viewmodel.ModuleViewModel
 import me.weishu.kernelsu.ui.webui.WebUIActivity
 
@@ -95,6 +99,19 @@ fun ModulePager(
         initialResumeHandled.value = true
         onPauseOrDispose {}
     }
+
+    // Per-module translation, keyed by module id. Local to this screen: the text is a display
+    // detail of the cards that no other page reads.
+    var translations by remember { mutableStateOf(emptyMap<String, ModuleTranslationState>()) }
+    // Deliberately NOT pre-filled from the cache.
+    //
+    // Restoring saved translations into this map made the first tap on a card cancel them
+    // instead of translating: the map said "already has text", so toggle() took the clear
+    // branch, and only a second tap translated. The cache is still what the card draws - the
+    // card reads ModuleTranslationStore directly - but this map only holds what the user did
+    // in this visit, which is the only thing the toggle can safely decide on.
+    val translationJobs = remember { mutableMapOf<String, Job>() }
+    val translationScope = rememberCoroutineScope()
 
     val actions = ModuleActions(
         onRefresh = {
@@ -195,10 +212,57 @@ fun ModulePager(
             navigator.push(Route.ExecuteModuleAction(module.id))
             viewModel.markNeedRefresh()
         },
+        // The translation itself is local presentation state, so it lives here rather than in
+        // the ViewModel: the repository layer has no business holding a cache of strings the
+        // user may have already dismissed. ModuleTranslator keeps the disk copy.
+        onToggleTranslation = { module ->
+            val id = module.id
+            val description = module.description
+            // The state map is the source of truth, not the Job.
+            //
+            // Reading `job.isActive` here made the first tap a no-op: launch() returns before the
+            // coroutine has actually started, so isActive was still false and the tap fell through
+            // to the translate branch - the button then looked dead until the job had begun and a
+            // second tap could cancel it. The map already carries the running flag the card draws,
+            // so deciding on it keeps the logic and the indicator in agreement.
+            val state = translations[id]
+            when {
+                state?.running == true -> {
+                    translationJobs.remove(id)?.cancel()
+                    translations = translations - id
+                }
+
+                state?.text != null || ModuleTranslationStore.cached(id, description) != null -> {
+                    ModuleTranslationStore.clear(id)
+                    // Keep an explicit empty entry instead of dropping the key.
+                    //
+                    // Removing it made the card fall back to cached() at draw time, which had
+                    // been cleared on disk but was still remembered by the card's own
+                    // remember() - so the translation stayed on screen and the next tap looked
+                    // like it had done nothing. A state entry with no text means "show the
+                    // original", and the card asks that before it asks the disk.
+                    translations = translations + (id to ModuleTranslationState(text = null))
+                }
+
+                else -> {
+                    translations = translations + (id to ModuleTranslationState(running = true))
+                    translationJobs[id] = translationScope.launch {
+                        ModuleTranslationStore.translate(id, description)
+                            .onSuccess { text ->
+                                translations = translations +
+                                    (id to ModuleTranslationState(text = text, running = false))
+                            }
+                            .onFailure { translations = translations - id }
+                        translationJobs.remove(id)
+                    }
+                }
+            }
+        },
     )
 
     when (uiMode) {
         UiMode.Coui -> ModulePagerCoui(
+            translations = translations,
             uiState = rawUiState,
             confirmDialogState = rawUiState.confirmDialogState,
             moduleEvent = viewModel.moduleEvent,

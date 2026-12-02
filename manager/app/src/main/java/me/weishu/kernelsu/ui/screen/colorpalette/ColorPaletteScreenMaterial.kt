@@ -378,8 +378,12 @@ fun ColorPaletteScreenMaterial(
                             )
                         }
 
+                        // value/onValueChange, not Slider(state = …): the latter only exists in the
+                        // Compose build this app was written against, and COUI-Kit promotes
+                        // material3 to a release that dropped it.
                         Slider(
-                            state = sliderState,
+                            value = sliderState.value,
+                            onValueChange = { sliderState.value = it },
                             onValueChangeFinished = { actions.onSetPageScale(sliderState.value) },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -431,7 +435,8 @@ fun ColorPaletteScreenMaterial(
                         }
 
                         Slider(
-                            state = sliderState,
+                            value = sliderState.value,
+                            onValueChange = { sliderState.value = it },
                             onValueChangeFinished = {
                                 actions.onSetModuleDescriptionMaxLines(sliderState.value.roundToInt())
                             },

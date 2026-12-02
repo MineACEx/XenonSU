@@ -9,6 +9,7 @@ import me.weishu.kernelsu.data.registry.ExpectedFile
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
 import okhttp3.Request
+import me.weishu.kernelsu.data.registry.MirrorHosts
 
 /**
  * @author weishu
@@ -27,7 +28,10 @@ suspend fun download(
 
     val downloadId = DownloadManager.enqueue(
         context = ksuApp,
-        url = url,
+        // Every module and manager download funnels through here, which is why the mirror is
+        // applied at this one point rather than at each caller: a gateway that silently worked
+        // on some of them would be worse than not having the switch at all.
+        url = MirrorHosts.mirrorOrOriginal(url),
         fileName = fileName,
         onCompleted = onDownloaded,
         expected = expected,

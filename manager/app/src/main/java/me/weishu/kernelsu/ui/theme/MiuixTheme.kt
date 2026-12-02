@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowInsetsControllerCompat
@@ -21,6 +22,9 @@ import io.github.suqi8.coui.kmp.theme.ThemeController
 import io.github.suqi8.coui.kmp.theme.ThemePaletteStyle
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
 import io.github.suqi8.coui.kmp.theme.lightColorScheme
+
+/** Whether the app is currently dark, resolved from the user's colour mode. */
+val LocalAppDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
 fun CouiKernelSUTheme(
@@ -61,11 +65,19 @@ fun CouiKernelSUTheme(
     // text, dividers and the whole light/dark ladder stay untouched. Monet modes are left alone:
     // they already derive their palette from the wallpaper.
     val iconAccent = appSettings.accentIcon
+    // The disabled fills are part of the same replacement, not an afterthought.
+    //
+    // buttonColorsPrimary() derives its disabled state from Colors.disable, which COUI fixes to a
+    // neutral tint. Leaving it alone meant a warm accent switched every enabled button to orange
+    // while the disabled ones stayed the same blue-grey they had always been - the one place the
+    // accent visibly did not reach.
     val lightColors = iconAccent?.accentPalette(isDark = false)?.let { palette ->
         lightColorScheme().copy(
             primary = palette.primary,
             onPrimary = palette.onPrimary,
             sliderBackground = palette.sliderBackground,
+            disable = palette.primary.copy(alpha = 0.32f),
+            disabledOnPrimaryButton = palette.onPrimary.copy(alpha = 0.85f),
         )
     }
     val darkColors = iconAccent?.accentPalette(isDark = true)?.let { palette ->
@@ -73,6 +85,8 @@ fun CouiKernelSUTheme(
             primary = palette.primary,
             onPrimary = palette.onPrimary,
             sliderBackground = palette.sliderBackground,
+            disable = palette.primary.copy(alpha = 0.32f),
+            disabledOnPrimaryButton = palette.onPrimary.copy(alpha = 0.85f),
         )
     }
 
@@ -110,6 +124,7 @@ fun CouiKernelSUTheme(
             CompositionLocalProvider(
                 LocalContentColor provides COUITheme.colorScheme.labelPrimary,
                 LocalIconAccent provides appSettings.accentIcon?.accentPalette(darkTheme)?.primary,
+        LocalAppDarkTheme provides darkTheme,
             ) {
                 content()
             }

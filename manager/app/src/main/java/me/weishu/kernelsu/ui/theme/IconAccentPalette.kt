@@ -30,10 +30,15 @@ fun LauncherIcon.accentPalette(isDark: Boolean): IconAccentPalette? = when (this
     LauncherIcon.Xenon -> null
 
     // 暖阳: #FFB067 → #FF7A9C → #B45CFF
+    //
+    // The accent is the gradient's ORANGE end. The first version took the pink midpoint,
+    // which made every switch and tag magenta - the mark reads as a warm sunrise, and a
+    // magenta control under it looks like a different theme. The dark variant is the same
+    // orange lifted in value so it still separates from the dark surfaces.
     LauncherIcon.Warm -> if (isDark) {
-        IconAccentPalette(Color(0xFFFF8FAE), Color(0xFF3A0E1E), Color(0xFF4A2030))
+        IconAccentPalette(Color(0xFFFFA94D), Color(0xFF3A1E00), Color(0xFF4A2A0C))
     } else {
-        IconAccentPalette(Color(0xFFD6336C), Color.White, Color(0xFFFFD9E2))
+        IconAccentPalette(Color(0xFFE8730C), Color.White, Color(0xFFFFE0C2))
     }
 
     // 雾霭: #9DB4CE → #94A3C4 → #A79BC4

@@ -62,6 +62,10 @@ fun SettingPager(
         onSetAccentFollowsIcon = viewModel::setAccentFollowsIcon,
         onSetAutoJailbreak = viewModel::setAutoJailbreak,
         onSetUseSoftReboot = viewModel::setUseSoftReboot,
+        onSetGithubMirror = viewModel::setGithubMirror,
+        onOpenLabSettings = { navigator.push(Route.Lab) },
+        onOpenBackup = { navigator.push(Route.Backup) },
+        onOpenPartitionBackup = { navigator.push(Route.PartitionBackup) },
         onOpenAbout = { navigator.push(Route.About) },
     )
 

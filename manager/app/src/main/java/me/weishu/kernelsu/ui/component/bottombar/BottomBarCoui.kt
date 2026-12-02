@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cottage
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Cottage
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Security
@@ -127,11 +131,13 @@ fun BottomBarCoui(
 enum class BottomBarDestination(
     @get:StringRes val label: Int,
     val icon: ImageVector,
+    /** Drawn while the tab is not selected. */
+    val iconUnselected: ImageVector,
 ) {
-    Home(R.string.home, Icons.Rounded.Cottage),
-    SuperUser(R.string.superuser, Icons.Rounded.Security),
-    Module(R.string.module, Icons.Rounded.Extension),
-    Setting(R.string.settings, Icons.Rounded.Settings)
+    Home(R.string.home, Icons.Rounded.Cottage, Icons.Outlined.Cottage),
+    SuperUser(R.string.superuser, Icons.Rounded.Security, Icons.Outlined.Security),
+    Module(R.string.module, Icons.Rounded.Extension, Icons.Outlined.Extension),
+    Setting(R.string.settings, Icons.Rounded.Settings, Icons.Outlined.Settings)
 }
 
 /**

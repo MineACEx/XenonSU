@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GLM has no mark in the icon set this app draws from, so it gets a letterform drawn to the
+     same 24x24 box and the same single-fill style as the other provider marks. Tinted by caller. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,6h3v9h5v3H4z M13.5,6h2.6l2.2,7.2L20.5,6h2.6v12h-2.4v-6.4l-1.9,6.4h-1.8l-1.9,-6.4V18h-2.4z"
+        android:fillColor="#FF000000" />
+</vector>

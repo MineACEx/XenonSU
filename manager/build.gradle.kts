@@ -7,7 +7,9 @@ plugins {
 extra["androidMinSdkVersion"] = 33
 extra["androidTargetSdkVersion"] = 37
 extra["androidCompileSdkVersion"] = 37
-extra["androidCompileSdkVersionMinor"] = 0
+// 1, not 0: COUI-Kit declares a minimum compile SDK of 37.1 and the AAR metadata check
+// fails the build otherwise. targetSdk and minSdk are untouched.
+extra["androidCompileSdkVersionMinor"] = 1
 extra["androidBuildToolsVersion"] = "37.0.0"
 extra["androidCompileNdkVersion"] = libs.versions.ndk.get()
 extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
@@ -20,6 +22,6 @@ extra["managerVersionName"] = getVersionName()
 //
 // Bumping rule: versionCode = major * 10000 + minor * 100 + patch. The first stable release is
 // 1.0.0, i.e. 10000; a beta would sit below it (beta 100, alpha 10).
-fun getVersionCode(): Int = 10000
+fun getVersionCode(): Int = 10100
 
-fun getVersionName(): String = "v1.0.0"
+fun getVersionName(): String = "v1.1.0"

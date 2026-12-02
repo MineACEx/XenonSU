@@ -110,7 +110,7 @@ import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
-import me.weishu.kernelsu.ui.component.miuix.SearchBarFake
+import me.weishu.kernelsu.ui.component.miuix.SearchBarInline
 import me.weishu.kernelsu.ui.component.miuix.SearchBox
 import me.weishu.kernelsu.ui.component.miuix.SearchPager
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
@@ -120,6 +120,8 @@ import me.weishu.kernelsu.ui.util.BlurredBar
 import me.weishu.kernelsu.ui.util.getFileName
 import me.weishu.kernelsu.ui.util.reboot
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
+import me.weishu.kernelsu.ui.util.ModuleTranslationState
+import me.weishu.kernelsu.ui.util.ModuleTranslationStore
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.DropdownImpl
@@ -151,6 +153,8 @@ import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.basic.CircularProgressIndicator
 import io.github.suqi8.coui.kmp.icon.extended.Download
 import io.github.suqi8.coui.kmp.icon.extended.Sort
 import io.github.suqi8.coui.kmp.icon.extended.Undo
@@ -164,6 +168,7 @@ import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 @SuppressLint("StringFormatInvalid", "LocalContextGetResourceValueCall")
 @Composable
 fun ModulePagerCoui(
+    translations: Map<String, ModuleTranslationState>,
     uiState: ModuleUiState,
     confirmDialogState: ModuleConfirmDialogState?,
     moduleEvent: Flow<ModuleEffect>,
@@ -171,6 +176,17 @@ fun ModulePagerCoui(
     bottomInnerPadding: Dp,
 ) {
     val modules = uiState.moduleList
+    // Inline filtering: the field narrows this list rather than opening the full-screen search.
+    // The query lives here because the field sits above the list it acts on.
+    var query by remember { mutableStateOf("") }
+    val visibleModules = remember(modules, query) {
+        val q = query.trim()
+        if (q.isEmpty()) modules else modules.filter { module ->
+            module.name.contains(q, ignoreCase = true) ||
+                module.description.contains(q, ignoreCase = true) ||
+                module.id.contains(q, ignoreCase = true)
+        }
+    }
     val searchStatus = uiState.searchStatus
 
     val context = LocalContext.current
@@ -354,7 +370,7 @@ fun ModulePagerCoui(
                                         } else Modifier,
                                     ),
                             ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                SearchBarInline(query, { query = it }, searchBarTopPadding = dynamicTopPadding)
                             }
                         },
                         showDivider = false,
@@ -438,6 +454,7 @@ fun ModulePagerCoui(
                     modifier = Modifier
                         .fillMaxSize()
                         .overScrollVertical(),
+                    translations = translations,
                     modules = uiState.searchResults,
                     updateInfoMap = uiState.updateInfo,
                     actions = actions,
@@ -542,7 +559,8 @@ fun ModulePagerCoui(
                                 .scrollEndHaptic()
                                 .overScrollVertical()
                                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-                            modules = modules,
+                            translations = translations,
+                            modules = visibleModules,
                             updateInfoMap = uiState.updateInfo,
                             actions = actions,
                             onModuleAddShortcut = { module, type ->
@@ -696,6 +714,7 @@ private fun ModuleShortcutDialog(
 
 @Composable
 private fun ModuleList(
+    translations: Map<String, ModuleTranslationState>,
     modifier: Modifier = Modifier,
     modules: List<Module>,
     updateInfoMap: Map<String, ModuleUpdateInfo>,
@@ -721,7 +740,25 @@ private fun ModuleList(
             val moduleUpdateInfo = updateInfoMap[module.id] ?: ModuleUpdateInfo.Empty
             val content: @Composable () -> Unit = {
                 ModuleItem(
-                    module = module,
+                    // Live state first, disk second. The map only carries what the user did in
+                    // this visit - toggle() needs it that way, or the first tap would cancel a
+                    // restored translation - so a translation saved on an earlier visit is read
+                    // back here instead, where it only affects what is drawn.
+                    module = module.copy(
+                        translating = translations[module.id]?.running == true,
+                        // A key present in the map is the whole answer, even when its text is
+                        // null: that is the user having cleared the translation, and falling
+                        // through to the disk copy would put it straight back on screen.
+                        //
+                        // Not wrapped in remember(): the key would not change when the entry is
+                        // cleared, so the cached value would survive the clear and the card
+                        // would keep showing the translation that was just removed.
+                        translatedDescription = if (translations.containsKey(module.id)) {
+                            translations[module.id]?.text
+                        } else {
+                            ModuleTranslationStore.cached(module.id, module.description)
+                        },
+                    ),
                     updateUrl = moduleUpdateInfo.downloadUrl,
                     onUninstall = {
                         actions.onRequestUninstallConfirmation(currentModuleState.value)
@@ -755,7 +792,8 @@ private fun ModuleList(
                         if (module.hasWebUi) {
                             actions.onOpenWebUi(module)
                         }
-                    }
+                    },
+                    onToggleTranslation = { actions.onToggleTranslation(module) },
                 )
             }
 
@@ -775,7 +813,8 @@ fun ModuleItem(
     onUpdate: () -> Unit,
     onExecuteAction: () -> Unit,
     onAddActionShortcut: (ShortcutType) -> Unit,
-    onOpenWebUi: () -> Unit
+    onOpenWebUi: () -> Unit,
+    onToggleTranslation: () -> Unit,
 ) {
     // The toolbar's IconButtons draw no plate of their own, so the row pills match them by being
     // transparent until pressed. Any container colour here read as a separate chip.
@@ -899,7 +938,7 @@ fun ModuleItem(
 
         if (hasDescription) {
             ExpandableDescriptionText(
-                text = module.description,
+                text = module.translatedDescription ?: module.description,
                 expanded = expanded,
                 maxLinesLimit = maxLinesLimit,
                 modifier = Modifier
@@ -990,6 +1029,36 @@ fun ModuleItem(
                                         fontSize = 15.sp,
                                     )
                                 }
+                            }
+                        }
+                    }
+                    // AI translation, inside the same Row as the action pills so it lines up with
+                    // them and cannot collide with the update pill on the right.
+                    //
+                    // Shown for every module with a description, even one already in the interface
+                    // language: deciding "this is already Chinese" is a guess, and a missing button
+                    // on some modules would look like a bug. The model returns the text unchanged in
+                    // that case, and tapping again clears it.
+                    if (hasDescription) {
+                        IconButton(
+                            onClick = onToggleTranslation,
+                            backgroundColor = secondaryContainer,
+                            minHeight = 35.dp,
+                            minWidth = 35.dp,
+                        ) {
+                            if (module.translating) {
+                                CircularProgressIndicator(size = 18.dp, strokeWidth = 2.dp)
+                            } else {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    imageVector = COUIIcons.Translate,
+                                    tint = if (module.translatedDescription != null) {
+                                        colorScheme.primary
+                                    } else {
+                                        actionIconTint
+                                    },
+                                    contentDescription = stringResource(R.string.module_translate),
+                                )
                             }
                         }
                     }

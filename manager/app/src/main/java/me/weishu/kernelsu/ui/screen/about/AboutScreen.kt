@@ -69,6 +69,15 @@ fun AboutScreen() {
             managerIcon = true,
             url = "https://github.com/SukiSU-Nova/SukiSU-Nova",
         ),
+        // One more row in the credits, not a card of its own: it is another library this
+        // build sits on, exactly like the three above.
+        AboutEntry(
+            title = "COUI-Kit",
+            description = stringResource(R.string.about_thanks_coui_kit),
+            iconRes = R.drawable.ic_thanks_coui_kit,
+            tintIcon = false,
+            url = "https://github.com/ItosEO/COUI-Kit",
+        ),
     )
 
     val state = AboutUiState(

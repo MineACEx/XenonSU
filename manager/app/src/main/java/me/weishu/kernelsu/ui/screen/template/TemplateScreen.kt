@@ -23,6 +23,13 @@ import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.util.isNetworkAvailable
 import me.weishu.kernelsu.ui.viewmodel.TemplateViewModel
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState as CouiSnackbarHostState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import me.weishu.kernelsu.data.lab.TemplateTranslator
 
 @Composable
 fun AppProfileTemplateScreen() {
@@ -68,7 +75,30 @@ fun AppProfileTemplateScreen() {
         }
     }
 
-    val uiState = screenState.copy(offline = !isNetworkAvailable(context))
+    // Page-wide translation state. Kept here rather than in the view model: it is a reading aid
+    // for one screen, and TemplateTranslator already owns the disk cache.
+    var translating by remember { mutableStateOf(false) }
+    var translations by remember { mutableStateOf(emptyMap<String, String>()) }
+    var translationJob by remember { mutableStateOf<Job?>(null) }
+    // Restore what the cache already holds, once, when the page is first built.
+    //
+    // This is what makes a translation survive leaving and returning. hasAny() below decides
+    // what the button means, so the restored entries are also what turns the second press into
+    // "undo" rather than a second translation pass.
+    val translator = remember { TemplateTranslator() }
+    LaunchedEffect(Unit) {
+        translations = withContext(Dispatchers.IO) {
+            screenState.templateList.mapNotNull { info ->
+                translator.cached(info.description)?.let { info.description to it }
+            }.toMap()
+        }
+    }
+
+    val uiState = screenState.copy(
+        offline = !isNetworkAvailable(context),
+        translating = translating,
+        translations = translations,
+    )
     val actions = TemplateActions(
         onBack = dropUnlessResumed { navigator.pop() },
         onRefresh = { forceSync ->
@@ -132,6 +162,76 @@ fun AppProfileTemplateScreen() {
                 )
             }
         },
+        // Translates every description on the page in one pass and keeps the result until the
+        // user presses again: the arranged descriptions are the point of this screen, and they
+        // are read, not edited, so a per-row toggle would be more taps for the same job.
+        onToggleTranslation = {
+            android.util.Log.w("TGLOG", "tap translating=$translating jobs=${translationJob} hasAny=${translator.hasAny()} mapSize=${translations.size} listSize=${screenState.templateList.size}")
+            // The translating flag, not the Job: see the module page for why isActive lies here.
+            if (translating) {
+                translationJob?.cancel()
+                translationJob = null
+                translating = false
+                translations = emptyMap()
+            } else if (translator.hasAny() || translations.isNotEmpty()) {
+                // Second press undoes the whole pass: the button's own state says it is on.
+                translator.clearAll()
+                translations = emptyMap()
+            } else {
+                translating = true
+                translationJob = scope.launch {
+                    // The spinner is cleared in a finally, not at the end of the happy path.
+                    //
+                    // Cancelling the pass and hitting an exception both skipped the trailing
+                    // assignment, and the page then span forever with nothing to show - which is
+                    // exactly what a provider that never answers produced.
+                    var result = mutableMapOf<String, String>()
+                    var lastError: String? = null
+                    android.util.Log.w("TGLOG", "job started")
+                    try {
+                        // Walk templateList, the list this page actually draws.
+                        val sources = screenState.templateList
+                            .map { it.description }
+                            .filter { it.isNotBlank() }
+                            .distinct()
+                        if (sources.isEmpty()) {
+                            showMessage(exportEmptyText)
+                            return@launch
+                        }
+                        android.util.Log.w("TGLOG", "sources=" + sources.size + " :: " + sources.joinToString(" | ") { it.take(30) })
+                        for ((idx, source) in sources.withIndex()) {
+                            android.util.Log.w("TGLOG", "loop " + idx + " start")
+                            translator.cached(source)?.let {
+                                result[source] = it
+                                android.util.Log.w("TGLOG", "loop " + idx + " cached")
+                                continue
+                            }
+                            // One attempt per description.
+                            //
+                            // translate() already walks every free model in turn, so an outer
+                            // retry multiplied that: three attempts across six models is eighteen
+                            // requests for one line, and eleven lines came to nearly two hundred.
+                            // The free tier answers 429 long before that, so the pass spent its
+                            // whole time in retry pauses and only the first card ever landed.
+                            // A line that fails now is simply reported and skipped.
+                            translator.translate(source)
+                                .onSuccess { result[source] = it }
+                                .onFailure { error ->
+                                    lastError = error.message ?: error.javaClass.simpleName
+                                }
+                            android.util.Log.w("TGLOG", "loop " + idx + " done size=" + result.size + " err=" + lastError)
+                            // Publish as we go, so rows that worked appear immediately.
+                            translations = result.toMap()
+                        }
+                        if (result.isEmpty() && lastError != null) showMessage(lastError!!)
+                    } finally {
+                        android.util.Log.w("TGLOG", "job finally")
+                        translating = false
+                        translationJob = null
+                    }
+                }
+            }
+        },
     )
 
     when (uiMode) {
@@ -148,3 +248,6 @@ fun AppProfileTemplateScreen() {
         )
     }
 }
+
+/** How long to wait between attempts at one description. */
+private const val RETRY_DELAY_MS = 3000L

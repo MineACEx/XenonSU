@@ -269,6 +269,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("enable_web_debugging", false)
         set(value) = prefs.edit { putBoolean("enable_web_debugging", value) }
 
+    override var githubMirror: Boolean
+        get() = prefs.getBoolean("github_mirror", false)
+        set(value) = prefs.edit { putBoolean("github_mirror", value) }
+
     override var moduleSortEnabledFirst: Boolean
         get() = prefs.getBoolean("module_sort_enabled_first", false)
         set(value) = prefs.edit { putBoolean("module_sort_enabled_first", value) }

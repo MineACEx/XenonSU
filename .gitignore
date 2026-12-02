@@ -1,24 +1,35 @@
-# Build output
+.idea
+.vscode
+CLAUDE.md
+AGENTS.md
+.DS_Store
+/target
+/.cargo/config.toml
+__pycache__
+/dist
+/repack-config.json
+/userspace/ksud/.lkm_image_bootstrap.o
+
+# Gradle / Android build output
+.gradle/
 build/
-out/
+/local.properties
 *.apk
 *.aab
-
-# Gradle
-.gradle/
-local.properties
-
-# IDE
-.idea/
-*.iml
-.DS_Store
-
-# Signing
 *.jks
 *.keystore
-keystore.properties
+manager/gradle.properties
 
-# Documentation site
-site/node_modules/
-site/.vitepress/dist/
-site/.vitepress/cache/
+# Node / VitePress
+node_modules/
+website/docs/.vitepress/dist
+website/docs/.vitepress/cache
+
+# Rust build output
+**/target/
+
+# Local signing material: never commit the keystore or its passwords.
+manager/sign.properties
+
+# Gradle/Android local config, and the free-tier key it carries.
+local.properties

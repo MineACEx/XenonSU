@@ -93,6 +93,7 @@ class SettingsViewModel(
             val uiMode = repo.uiMode
             val autoJailbreak = repo.autoJailbreak
             val useSoftReboot = repo.useSoftReboot
+    val githubMirror = repo.githubMirror
             val isLateLoadMode = Natives.isLateLoadMode
 
             _uiState.update {
@@ -135,6 +136,7 @@ class SettingsViewModel(
                     isLkmMode = isLkmMode,
                     autoJailbreak = autoJailbreak,
                     useSoftReboot = useSoftReboot,
+                    githubMirror = githubMirror,
                     isLateLoadMode = isLateLoadMode,
                 )
             }
@@ -366,6 +368,11 @@ class SettingsViewModel(
     fun setUseSoftReboot(enabled: Boolean) {
         repo.useSoftReboot = enabled
         _uiState.update { it.copy(useSoftReboot = enabled) }
+    }
+
+    fun setGithubMirror(enabled: Boolean) {
+        repo.githubMirror = enabled
+        _uiState.update { it.copy(githubMirror = enabled) }
     }
 
     fun setSulogEnabled(enabled: Boolean) {

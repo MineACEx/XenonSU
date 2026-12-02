@@ -1,6 +1,11 @@
 # ninja log v5
-2	658	8176348055712866	CMakeFiles/kernelsu.dir/ksu.cc.o	3d2ec8456ae1aaf2
-22	1271	8176348061814901	CMakeFiles/kernelsu.dir/jni.cc.o	e9fdb5fb69c6c051
-1276	1723	8176348066205622	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libkernelsu.so	f87b228af2775703
-40	1761	8176348066657363	CMakeFiles/adbroot.dir/adbroot.cc.o	3ab4e58ee4086bee
-1763	2134	8176348070239862	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libadbroot.so	eeafc03d00d5f03b
+7	460	8178567038747786	CMakeFiles/kernelsu.dir/ksu.cc.o	3d2ec8456ae1aaf2
+16	878	8178567042947675	CMakeFiles/kernelsu.dir/jni.cc.o	e9fdb5fb69c6c051
+26	1176	8178567045907631	CMakeFiles/adbroot.dir/adbroot.cc.o	3ab4e58ee4086bee
+878	1317	8178567047207601	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libkernelsu.so	f87b228af2775703
+1176	1486	8178567048918406	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libadbroot.so	eeafc03d00d5f03b
+15	345	8178576083823936	CMakeFiles/kernelsu.dir/ksu.cc.o	53a2a834c37f9f89
+6	725	8178576088043998	CMakeFiles/kernelsu.dir/jni.cc.o	918bd81b7bdf317a
+726	1057	8178576091233913	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libkernelsu.so	bd59985fcb8163a2
+24	1070	8178576091454028	CMakeFiles/adbroot.dir/adbroot.cc.o	2de1193885f06b18
+1071	1318	8178576093913863	D:/DeepSeek_Wrok/ksu-coui/KernelSU-main/manager/app/build/intermediates/cxx/Release/3d2m6o3a/obj/riscv64/libadbroot.so	bf8735686106abfe

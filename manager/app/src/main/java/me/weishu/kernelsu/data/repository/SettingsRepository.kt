@@ -37,6 +37,8 @@ interface SettingsRepository {
     var accentFollowsIcon: Boolean
     var moduleDescriptionMaxLines: Int
     var enableWebDebugging: Boolean
+    /** Route GitHub downloads through a public mirror; off by default. */
+    var githubMirror: Boolean
     var moduleSortEnabledFirst: Boolean
     var moduleSortActionFirst: Boolean
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */

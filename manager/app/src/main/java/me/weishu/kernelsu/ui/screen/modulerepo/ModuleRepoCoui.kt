@@ -82,7 +82,7 @@ import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.component.dialog.ConfirmDialogHandle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.markdown.GithubMarkdown
-import me.weishu.kernelsu.ui.component.miuix.SearchBarFake
+import me.weishu.kernelsu.ui.component.miuix.SearchBarInline
 import me.weishu.kernelsu.ui.component.miuix.SearchBox
 import me.weishu.kernelsu.ui.component.miuix.SearchPager
 import me.weishu.kernelsu.ui.component.miuix.deferredTopPadding
@@ -133,7 +133,15 @@ import me.weishu.kernelsu.ui.component.coui.pager.PagerNavigationSpringSpec
 import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.icon.extended.Translate
 import java.text.NumberFormat
+import kotlinx.coroutines.Job
+import me.weishu.kernelsu.ui.util.RepoTranslationState
+import me.weishu.kernelsu.ui.util.RepoTranslationStore
+import io.github.suqi8.coui.kmp.basic.TagView
+import io.github.suqi8.coui.kmp.basic.TagViewDefaults
+import io.github.suqi8.coui.kmp.theme.COUIRoundCorner
+import io.github.suqi8.coui.kmp.squircle.SquircleShape
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -142,7 +150,63 @@ fun ModuleRepoScreenCoui(
     actions: ModuleRepoActions,
 ) {
     val searchStatus = state.searchStatus
+    // Inline filtering, the same shape the module and superuser pages use: the field narrows
+    // the list on this page rather than pushing the full-screen search.
+    var query by remember { mutableStateOf("") }
+    val visibleModules = remember(state.modules, query) {
+        val q = query.trim()
+        if (q.isEmpty()) state.modules else state.modules.filter { module ->
+            module.moduleName.contains(q, ignoreCase = true) ||
+                module.summary.contains(q, ignoreCase = true) ||
+                module.moduleId.contains(q, ignoreCase = true) ||
+                module.authors.contains(q, ignoreCase = true)
+        }
+    }
     val density = LocalDensity.current
+
+    // Per-module summary translations, keyed by module id. Presentation state, so it lives with
+    // the page rather than in the repository view model; RepoTranslationStore owns the disk copy.
+    var translations by remember { mutableStateOf(emptyMap<String, RepoTranslationState>()) }
+    val translationJobs = remember { mutableMapOf<String, Job>() }
+    val translationScope = rememberCoroutineScope()
+    // Not pre-filled from the cache: see the module page. A pre-filled entry makes the first
+    // tap clear the translation instead of producing one.
+
+    // One toggle per card: cancel while running, clear when a translation exists, otherwise ask
+    // for one. RepoTranslationStore keeps the disk copy, so a re-entry shows it without a call.
+    fun toggleTranslation(module: RepoModule) {
+        val id = module.moduleId
+        val summary = module.summary
+        // Decide on the state the card draws, not on the Job: launch() returns before the
+        // coroutine runs, so an isActive check made the first tap look like it did nothing.
+        val state = translations[id]
+        when {
+            state?.running == true -> {
+                translationJobs.remove(id)?.cancel()
+                translations = translations - id
+            }
+
+            state?.text != null || RepoTranslationStore.cached(id, summary) != null -> {
+                RepoTranslationStore.clear(id)
+                // Keep an empty entry: dropping the key made the card fall back to its
+                // remember()ed disk value, so the translation stayed on screen.
+                translations = translations + (id to RepoTranslationState(text = null))
+            }
+
+            else -> {
+                translations = translations + (id to RepoTranslationState(running = true))
+                translationJobs[id] = translationScope.launch {
+                    RepoTranslationStore.translate(id, summary)
+                        .onSuccess { text ->
+                            translations = translations +
+                                (id to RepoTranslationState(text = text, running = false))
+                        }
+                        .onFailure { translations = translations - id }
+                    translationJobs.remove(id)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(searchStatus.searchText) {
         actions.onSearchTextChange(searchStatus.searchText)
@@ -241,7 +305,7 @@ fun ModuleRepoScreenCoui(
                                         } else Modifier,
                                     ),
                             ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                SearchBarInline(query, { query = it }, searchBarTopPadding = dynamicTopPadding)
                             }
                         },
                         showDivider = false,
@@ -264,6 +328,16 @@ fun ModuleRepoScreenCoui(
                         Spacer(Modifier.height(6.dp))
                     }
                     items(state.searchResults, key = { it.moduleId }, contentType = { "module" }) { module ->
+                            // A key in the map is the whole answer, even with null text: that is a cleared
+// translation, and falling through to the disk would put it back on screen.
+// No remember() here: its key does not change when the entry is cleared, so the
+// cached value would outlive the clear.
+val translation = if (translations.containsKey(module.moduleId)) {
+    translations[module.moduleId]
+} else {
+    RepoTranslationStore.cached(module.moduleId, module.summary)
+        ?.let { RepoTranslationState(text = it) }
+}
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -276,7 +350,12 @@ fun ModuleRepoScreenCoui(
                                 actions.onOpenRepoDetail(module)
                             }
                         ) {
-                            Column {
+                            Box {
+                                Column(
+                                    modifier = Modifier.padding(
+                                        end = if (module.summary.isNotEmpty()) 32.dp else 0.dp,
+                                    ),
+                                ) {
                                 if (module.moduleName.isNotEmpty()) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         RepoModuleIcon(module.iconUrl, Modifier.padding(end = 8.dp))
@@ -319,7 +398,18 @@ fun ModuleRepoScreenCoui(
                                     color = colorScheme.labelSecondaryVariant,
                                 )
                                 if (module.summary.isNotEmpty()) {
-                                    RepoSummaryText(module) { actions.onOpenRepoDetail(module) }
+                                    RepoSummaryText(module, translation?.text) { actions.onOpenRepoDetail(module) }
+                                }
+                                }
+                                // Top-right, mirroring the icon at the top-left: out of the flow it
+                                // is in the same place on every card, which is what makes it findable.
+                                if (module.summary.isNotEmpty()) {
+                                    RepoTranslationButton(
+                                        running = translation?.running == true,
+                                        translated = translation?.text != null,
+                                        onClick = { toggleTranslation(module) },
+                                        modifier = Modifier.align(Alignment.TopEnd),
+                                    )
                                 }
                             }
                         }
@@ -425,7 +515,17 @@ fun ModuleRepoScreenCoui(
                                     )
                                 }
                             }
-                            items(items = state.modules, key = { it.moduleId }, contentType = { "module" }) { module ->
+                            items(items = visibleModules, key = { it.moduleId }, contentType = { "module" }) { module ->
+                                    // A key in the map is the whole answer, even with null text: that is a cleared
+// translation, and falling through to the disk would put it back on screen.
+// No remember() here: its key does not change when the entry is cleared, so the
+// cached value would outlive the clear.
+val translation = if (translations.containsKey(module.moduleId)) {
+    translations[module.moduleId]
+} else {
+    RepoTranslationStore.cached(module.moduleId, module.summary)
+        ?.let { RepoTranslationState(text = it) }
+}
                                 val moduleAuthor = stringResource(id = R.string.module_author)
 
                                 Card(
@@ -436,7 +536,8 @@ fun ModuleRepoScreenCoui(
                                     insideMargin = PaddingValues(16.dp),
                                     showIndication = true,
                                     onClick = { actions.onOpenRepoDetail(module) }) {
-                                    Column {
+                                    Box {
+                                    Column(modifier = Modifier.padding(end = if (module.summary.isNotEmpty()) 32.dp else 0.dp)) {
                                         if (module.moduleName.isNotEmpty()) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 RepoModuleIcon(module.iconUrl, Modifier.padding(end = 8.dp))
@@ -473,7 +574,7 @@ fun ModuleRepoScreenCoui(
                                             color = colorScheme.labelSecondaryVariant,
                                         )
                                         if (module.summary.isNotEmpty()) {
-                                            RepoSummaryText(module) { actions.onOpenRepoDetail(module) }
+                                            RepoSummaryText(module, translation?.text) { actions.onOpenRepoDetail(module) }
                                         }
                                         // Same hairline as the module cards.
                                         HorizontalDivider(
@@ -506,6 +607,16 @@ fun ModuleRepoScreenCoui(
                                             }
                                         }
                                     }
+                                    // Top-right, mirroring the icon at the top-left.
+                                    if (module.summary.isNotEmpty()) {
+                                        RepoTranslationButton(
+                                            running = translation?.running == true,
+                                            translated = translation?.text != null,
+                                            onClick = { toggleTranslation(module) },
+                                            modifier = Modifier.align(Alignment.TopEnd),
+                                        )
+                                    }
+                                    }
                                 }
                             }
                             item {
@@ -519,13 +630,52 @@ fun ModuleRepoScreenCoui(
     }
 }
 
+
+/**
+ * The translate toggle pinned to a card's top-right corner.
+ *
+ * Same icon, tint rule and three states as the installed-module card: a spinner while running,
+ * the accent tint when a translation exists, plain secondary when it does not. The tap target is
+ * 28dp while the glyph is 18dp - the visual size matches the card's other small marks, and the
+ * touch area stays large enough to hit without aiming.
+ */
 @Composable
-private fun RepoSummaryText(module: RepoModule, onModuleClick: () -> Unit) {
+private fun RepoTranslationButton(
+    running: Boolean,
+    translated: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        modifier = modifier,
+        backgroundColor = Color.Transparent,
+        minHeight = 28.dp,
+        minWidth = 28.dp,
+        onClick = onClick,
+    ) {
+        if (running) {
+            CircularProgressIndicator(progress = null, size = 16.dp, strokeWidth = 2.dp)
+        } else {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                imageVector = COUIIcons.Translate,
+                // labelPrimary, not labelSecondaryVariant: the module card's button uses the same
+                // tint, and the secondary variant read as disabled next to the icon above it.
+                tint = if (translated) colorScheme.primary else colorScheme.labelPrimary,
+                contentDescription = stringResource(R.string.module_translate),
+            )
+        }
+    }
+}
+@Composable
+private fun RepoSummaryText(module: RepoModule, translated: String? = null, onModuleClick: () -> Unit) {
     val maxLinesLimit = LocalModuleDescriptionMaxLines.current
     var expanded by rememberSaveable(module.moduleId) { mutableStateOf(false) }
     var canExpand by rememberSaveable(module.moduleId) { mutableStateOf(true) }
     ExpandableDescriptionText(
-        text = module.summary,
+        // The translation, when there is one, replaces the original rather than sitting under it:
+        // showing both doubles the card height for text the user cannot act on.
+        text = translated ?: module.summary,
         expanded = expanded,
         maxLinesLimit = maxLinesLimit,
         modifier = Modifier
@@ -589,18 +739,31 @@ private fun RepoBadgesCoui(
     isScript: Boolean,
     installState: RepoInstallState,
 ) {
+    // TagView, not MiuixTag: the installed-module card uses TagView, which fills with the theme
+    // primary and carries the squircle G2 corner. Two different tags for the same concept on two
+    // pages read as two features.
     if (metamodule) {
-        MiuixTag(
+        TagView(
             text = "META",
-            background = colorScheme.secondaryContainer.copy(alpha = 0.6f),
-            tint = colorScheme.labelPrimary.copy(alpha = 0.8f),
+            shape = SquircleShape(6.dp, COUIRoundCorner.UnspecifiedWeight),
+            colors = TagViewDefaults.tagViewColors(
+                containerColor = colorScheme.primary,
+                contentColor = colorScheme.labelOnColor,
+            ),
+            textSize = 11.dp,
+            insideMargin = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
         )
     }
     if (isScript) {
-        MiuixTag(
+        TagView(
             text = stringResource(R.string.module_repo_script_badge),
-            background = colorScheme.secondaryContainer.copy(alpha = 0.6f),
-            tint = colorScheme.labelPrimary.copy(alpha = 0.8f),
+            shape = SquircleShape(6.dp, COUIRoundCorner.UnspecifiedWeight),
+            colors = TagViewDefaults.tagViewColors(
+                containerColor = colorScheme.primary,
+                contentColor = colorScheme.labelOnColor,
+            ),
+            textSize = 11.dp,
+            insideMargin = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
         )
     }
     when (installState) {

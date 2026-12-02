@@ -12,6 +12,8 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        // The COUI fork is published here, not to a remote. It has to be resolvable first.
+        mavenLocal()
         google()
         mavenCentral()
         maven("https://jitpack.io")

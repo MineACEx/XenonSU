@@ -9,29 +9,24 @@ const BOOTSTRAP_SOURCE: &str = "src/lkm_image_bootstrap.S";
 const BOOTSTRAP_OBJECT: &str = "lkm_image_bootstrap.o";
 const PREPARED_BOOTSTRAP_OBJECT: &str = ".lkm_image_bootstrap.o";
 
-fn get_git_version() -> Result<(u32, String), std::io::Error> {
-    let output = Command::new("git")
-        .args(["rev-list", "--count", "HEAD"])
-        .output()?;
-
-    let output = output.stdout;
-    let version_code = String::from_utf8(output).expect("Failed to read git count stdout");
-    let version_code: u32 = version_code
-        .trim()
-        .parse()
-        .map_err(|_| std::io::Error::other("Failed to parse git count"))?;
-    let version_code = 30000 + version_code;
-
-    let version_name = String::from_utf8(
-        Command::new("git")
-            .args(["describe", "--tags", "--always"])
-            .output()?
-            .stdout,
-    )
-    .map_err(|_| std::io::Error::other("Failed to read git describe stdout"))?;
-    let version_name = version_name.trim_start_matches('v').to_string();
-    Ok((version_code, version_name))
+/// XenonSU pins ksud to the manager's versionCode, the same way kernel/Kbuild pins
+/// KSU_VERSION_OVERRIDE.
+///
+/// Upstream derives a code from the git commit count, which is a different sequence from the
+/// manager's. The two only have to agree on the UAPI version to talk to each other, but a user
+/// reading "manager v1.1.0 (10100-6)" next to "ksud 30041" has no way to tell whether that is
+/// the ksud built for this release. Shipping the manager's own number removes the question.
+///
+/// Override on the command line to ship a different one (e.g. KSU_VERSION_OVERRIDE=10200).
+fn get_pinned_version() -> (u32, String) {
+    let code = env::var("KSU_VERSION_OVERRIDE")
+        .ok()
+        .and_then(|v| v.trim().parse::<u32>().ok())
+        .unwrap_or(10100);
+    let name = env::var("KSU_VERSION_NAME").unwrap_or_else(|_| "v1.1.0".to_string());
+    (code, name)
 }
+
 
 fn configure_bindgen() {
     // The bindgen::Builder is the main entry point
@@ -225,14 +220,8 @@ fn assemble_bootstrap() {
 fn main() {
     assemble_bootstrap();
 
-    let (code, name) = match get_git_version() {
-        Ok((code, name)) => (code, name),
-        Err(_) => {
-            // show warning if git is not installed
-            println!("cargo:warning=Failed to get git version, using 0.0.0");
-            (0, "0.0.0".to_string())
-        }
-    };
+    // Pinned, not derived: see get_pinned_version.
+    let (code, name) = get_pinned_version();
     if env::var("KSU_PACKAGE_NAME").is_err() {
         println!("cargo:rustc-env=KSU_PACKAGE_NAME=me.weishu.kernelsu");
     }

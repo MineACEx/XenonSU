@@ -21,4 +21,8 @@ data class Module(
     val webUiIconPath: String?,
     // preinit state for the next boot: "", "ok", "no_space", "error" or "bootloop"
     val preinit: String = "",
+    /** True while a translation request for this module is in flight. */
+    val translating: Boolean = false,
+    /** The AI translation of [description], or null when the card shows the original. */
+    val translatedDescription: String? = null,
 )

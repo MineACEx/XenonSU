@@ -94,4 +94,39 @@ sealed interface Route : NavKey, Parcelable {
     @Parcelize
     @Serializable
     data class ScriptRun(@Serializable(with = ScriptRunArgSerializer::class) val arg: ScriptRunArg) : Route
+
+    /** The lab home: one row per registered feature. */
+    @Parcelize
+    @Serializable
+    data object Lab : Route
+
+    /** The AI lab's provider settings. */
+    @Parcelize
+    @Serializable
+    data object LabSettings : Route
+
+    /** The module-conflict report page. */
+    @Parcelize
+    @Serializable
+    data object LabConflict : Route
+
+    /** The module picker for explanations. */
+    @Parcelize
+    @Serializable
+    data object LabExplain : Route
+
+    /** The explanation of one module, as its own pushed page. */
+    @Parcelize
+    @Serializable
+    data class LabExplainDetail(val moduleId: String) : Route
+
+    /** Export and restore the configuration groups. */
+    @Parcelize
+    @Serializable
+    data object Backup : Route
+
+    /** Image boot-class partitions to Download. Read-only; restoring is a fastboot job. */
+    @Parcelize
+    @Serializable
+    data object PartitionBackup : Route
 }

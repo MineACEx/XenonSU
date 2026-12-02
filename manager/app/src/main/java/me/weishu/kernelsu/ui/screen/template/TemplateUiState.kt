@@ -10,6 +10,10 @@ data class TemplateUiState(
     val templates: List<TemplateInfo> = emptyList(),
     val templateList: List<TemplateInfo> = emptyList(),
     val error: Throwable? = null,
+    /** True while a whole-page translation request is in flight. */
+    val translating: Boolean = false,
+    /** Original description to translated text, for the rows that have been translated. */
+    val translations: Map<String, String> = emptyMap(),
 )
 
 @Immutable
@@ -20,4 +24,5 @@ data class TemplateActions(
     val onExport: () -> Unit,
     val onCreateTemplate: () -> Unit,
     val onOpenTemplate: (TemplateInfo) -> Unit,
+    val onToggleTranslation: () -> Unit,
 )

@@ -89,6 +89,13 @@ import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
 import me.weishu.kernelsu.ui.screen.templateeditor.TemplateEditorScreen
+import me.weishu.kernelsu.ui.screen.lab.LabScreen
+import me.weishu.kernelsu.ui.screen.lab.LabSettingsScreen
+import me.weishu.kernelsu.ui.screen.lab.LabConflictScreen
+import me.weishu.kernelsu.ui.screen.lab.LabExplainScreen
+import me.weishu.kernelsu.ui.screen.lab.LabExplainDetailScreen
+import me.weishu.kernelsu.ui.screen.backup.BackupScreen
+import me.weishu.kernelsu.ui.screen.backup.PartitionBackupScreen
 import me.weishu.kernelsu.data.repository.LauncherIcon
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.data.repository.syncLauncherIcon
@@ -125,6 +132,11 @@ import me.weishu.kernelsu.ui.component.coui.pager.PagerGestureNestedScrollConnec
 import me.weishu.kernelsu.ui.component.coui.pager.PagerInterceptionMode
 import me.weishu.kernelsu.ui.component.coui.pager.PagerNavigationSpringSpec
 import me.weishu.kernelsu.ui.component.coui.pager.pagerGestureOverride
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import me.weishu.kernelsu.ui.component.bottombar.BottomBarCouiKit
+import me.weishu.kernelsu.ui.component.bottombar.LocalCouiKitBackdrop
+import androidx.compose.foundation.layout.fillMaxSize
 
 /**
  * Wraps a pushed page so its dropdown menus can blur.
@@ -327,6 +339,20 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
+                            // The AI lab and the configuration backup pages. They were lost with
+                            // everything else the rebase abort discarded, and without these entries
+                            // the pages still exist but nothing can navigate to them.
+                            // The lab home first, settings second: they are two destinations, and
+                            // the settings page is reached from the home page's own top bar.
+                            entry<Route.Lab>(swipeDismiss = swipeDismiss) { PopupBlurEntry { LabScreen() } }
+                            entry<Route.LabSettings>(swipeDismiss = swipeDismiss) { PopupBlurEntry { LabSettingsScreen() } }
+                            entry<Route.LabConflict>(swipeDismiss = swipeDismiss) { PopupBlurEntry { LabConflictScreen() } }
+                            entry<Route.LabExplain>(swipeDismiss = swipeDismiss) { PopupBlurEntry { LabExplainScreen() } }
+                            entry<Route.LabExplainDetail>(swipeDismiss = swipeDismiss) { key ->
+                                PopupBlurEntry { LabExplainDetailScreen(key.moduleId) }
+                            }
+                            entry<Route.Backup>(swipeDismiss = swipeDismiss) { PopupBlurEntry { BackupScreen() } }
+                            entry<Route.PartitionBackup>(swipeDismiss = swipeDismiss) { PopupBlurEntry { PartitionBackupScreen() } }
                             entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
                             entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
                             entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
@@ -560,22 +586,40 @@ fun MainScreen(
                 }
             }
         } else {
+            // The recording COUI-Kit's floating surfaces sample. It is attached to the page
+            // content below and provided to the bar from here, so the bar sits outside the
+            // recording it reads. A surface composed inside the recording samples itself, which
+            // overflows the HWUI render stack and takes the process down.
+            val couiKitBackdrop = rememberCouiBackdrop()
             val bottomBar = @Composable {
                 // Scoped here, not around the pager: the bottom bar sits outside the recorded page
                 // content, so it can safely sample that recording. Providing the same provider one
                 // level up made the bar sample its own layer and blew the HWUI render stack.
                 CompositionLocalProvider(
                     LocalMaterialBackdrop provides rememberMaterialBackdropProvider(blurBackdrop),
+                    // Read by BottomBarCouiKit. Provided here, outside the recorded content, so
+                    // the bar cannot sample its own layer.
+                    LocalCouiKitBackdrop provides couiKitBackdrop,
                 ) {
-                    // No extra wrapping Box: the bar already sizes itself and the Scaffold
-                    // places the bottomBar slot at the screen edge. The old fillMaxWidth box added
-                    // its own height on top of the capsule.
-                    BottomBar(
-                        blurBackdrop = blurBackdrop,
-                        backdrop = backdrop,
+                    // COUI-Kit first: it brings the floating-surface material (refraction, edge
+                    // lighting, press spotlight). It returns false when the platform or the
+                    // renderer cannot support it, in which case the COUI capsule below draws
+                    // instead - a bar that silently disappeared would be worse than a plain one.
+                    val handled = BottomBarCouiKit(
                         navigationBadge = navigationBadge,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (!handled) {
+                        // No extra wrapping Box: the bar already sizes itself and the Scaffold
+                        // places the bottomBar slot at the screen edge. The old fillMaxWidth box
+                        // added its own height on top of the capsule.
+                        BottomBar(
+                            blurBackdrop = blurBackdrop,
+                            backdrop = backdrop,
+                            navigationBadge = navigationBadge,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
 
@@ -588,7 +632,9 @@ fun MainScreen(
                 }
 
                 UiMode.Coui -> Scaffold(bottomBar = bottomBar) { innerPadding ->
-                    pagerContent(innerPadding.calculateBottomPadding())
+                    Box(modifier = Modifier.fillMaxSize().couiBackdrop(couiKitBackdrop)) {
+                        pagerContent(innerPadding.calculateBottomPadding())
+                    }
                 }
             }
         }

@@ -2,6 +2,8 @@ package me.weishu.kernelsu.ui.screen.template
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +69,7 @@ import me.weishu.kernelsu.ui.component.miuix.DropdownItem
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
+import me.weishu.kernelsu.data.lab.TemplateTranslator
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.FloatingActionButton
 import io.github.suqi8.coui.kmp.basic.DividerDefaults
@@ -97,6 +100,8 @@ import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.basic.CircularProgressIndicator
 
 /**
  * @author weishu
@@ -138,7 +143,10 @@ fun AppProfileTemplateScreenCoui(
     }
     val offsetHeight by animateDpAsState(
         targetValue = if (fabVisible) 0.dp else 100.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
-        animationSpec = tween(durationMillis = 350)
+        // The same spring the installed-module FAB uses, so the two buttons move alike. A tween
+        // here read flat next to the other page's bounce. The axis is unchanged: this button is
+        // still the one that slides vertically, per its own layout.
+        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMedium),
     )
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
@@ -151,6 +159,9 @@ fun AppProfileTemplateScreenCoui(
                 onBack = actions.onBack,
                 onImport = actions.onImport,
                 onExport = actions.onExport,
+                translating = state.translating,
+                translated = state.translations.isNotEmpty(),
+                onToggleTranslation = actions.onToggleTranslation,
                 scrollBehavior = scrollBehavior,
                 backdrop = backdrop,
                 barColor = barColor,
@@ -249,6 +260,12 @@ fun AppProfileTemplateScreenCoui(
                     items(state.templateList, key = { it.id }) { app ->
                         TemplateItem(
                             template = app,
+                            // The map is the truth for what this visit did; the disk is only
+                            // consulted for descriptions it has never touched. No remember():
+                            // keyed on the description it would not notice clearAll(), and the
+                            // card would keep the translation that was just dropped.
+                            translated = state.translations[app.description]
+                                ?: TemplateTranslator().cached(app.description),
                             onClick = { actions.onOpenTemplate(app) },
                         )
                     }
@@ -269,6 +286,8 @@ fun AppProfileTemplateScreenCoui(
 @Composable
 private fun TemplateItem(
     template: TemplateInfo,
+    /** The translated description, or null to show the original. */
+    translated: String?,
     onClick: () -> Unit,
 ) {
     Card(
@@ -320,7 +339,9 @@ private fun TemplateItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = template.description,
+                // Translated when there is a translation: the button above promises to translate
+                // these lines, and until now it only recoloured itself.
+                text = translated ?: template.description,
                 fontSize = 14.sp,
                 color = colorScheme.labelSecondaryVariant,
             )
@@ -378,6 +399,9 @@ private fun TopBar(
     onBack: () -> Unit,
     onImport: () -> Unit = {},
     onExport: () -> Unit = {},
+    translating: Boolean,
+    translated: Boolean,
+    onToggleTranslation: () -> Unit,
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
     barColor: Color,
@@ -435,6 +459,26 @@ private fun TopBar(
                         }
                     }
                 )
+                // Translate button, to the left of the import/export menu and styled identically:
+                // same bare IconButton, same labelPrimary tint. It is a toggle - press to translate
+                // every description, press again to drop the translations.
+                // Enabled while it runs, deliberately.
+                //
+                // It used to be disabled whenever translating was true, which meant a pass that
+                // stalled on a rate-limited provider could not be stopped: the only way out was
+                // to leave the page. The spinner is the button's own face now, and pressing it is
+                // the cancel - which is what the toggle already did, it just was not reachable.
+                IconButton(onClick = onToggleTranslation) {
+                    if (translating) {
+                        CircularProgressIndicator(progress = null, size = 20.dp, strokeWidth = 2.dp)
+                    } else {
+                        Icon(
+                            imageVector = COUIIcons.Translate,
+                            contentDescription = stringResource(id = R.string.template_translate),
+                            tint = if (translated) colorScheme.primary else colorScheme.labelPrimary
+                        )
+                    }
+                }
                 IconButton(
                     onClick = { showTopPopup.value = true },
                     holdDownState = showTopPopup.value
