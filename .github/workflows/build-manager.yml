@@ -188,6 +188,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # The COUI graph plus Compose overruns the default heap: this job died in
+      # :app:compileReleaseKotlin with "GC overhead limit exceeded".
+      # gradle.properties is git-ignored (it holds the keystore on a workstation), so the
+      # runner has none of these settings and has to be given them here.
+      - name: Write build settings
+        run: |
+          {
+            echo 'org.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1536m'
+            echo 'kotlin.daemon.jvmargs=-Xmx4096m'
+            echo 'org.gradle.parallel=true'
+            echo 'android.r8.maxWorkers=4'
+          } >> gradle.properties
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
