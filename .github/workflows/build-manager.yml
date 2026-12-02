@@ -126,15 +126,22 @@ jobs:
   
   build-ksud-extra:
     needs: [build-lkm, build-ksuinit]
+    # No macOS entries on purpose.
+    #
+    # They were here, and when the macOS runners were unavailable they came back
+    # as cancelled - which fails this reusable workflow, which makes the release
+    # job skip, even though every entry that matters had succeeded. Two releases
+    # in a row died that way.
+    #
+    # Nothing is lost: v1.0.0 published only ksud-aarch64-linux-android, and
+    # release.yml uploads only that one. The macOS builds were being produced and
+    # then not shipped.
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: x86_64-pc-windows-gnu # windows pc
             os: ubuntu-latest
-          - target: x86_64-apple-darwin # Intel mac
-            os: macos-latest
-          - target: aarch64-apple-darwin # M chip mac
-            os: macos-latest
           - target: aarch64-unknown-linux-musl # arm64 Linux
             os: ubuntu-latest
           - target: x86_64-unknown-linux-musl # x86 Linux
