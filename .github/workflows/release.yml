@@ -52,11 +52,31 @@ jobs:
             if [ -d "$dir" ]; then
                 echo "----- Rename $dir -----"
                 lkm_platform_name=$(basename "$dir")
-                lkm_platform_name="lkm-${lkm_platform_name%-lkm}_kernelsu.ko"
+                lkm_platform_name="${lkm_platform_name%-lkm}_kernelsu.ko"
                 KO="$(ls $dir/*_kernelsu.ko)"
                 mv "$KO" "lkm/$lkm_platform_name"
             fi
           done
+
+      # v1.0.0 shipped a version-agnostic alias next to the versioned APK, so a
+      # download link can point at one stable name. Keep that shape.
+      - name: Add stable APK alias
+        run: |
+          apk=$(ls manager/*.apk | head -n 1)
+          cp "$apk" manager/XenonSU-release.apk
+          ls -l manager/
+
+      # Checksums over exactly the files the release carries. Hashed from inside
+      # each directory so the entries are bare filenames and `sha256sum -c` works
+      # from wherever the user unpacked them.
+      - name: Generate SHA256SUMS
+        run: |
+          out="$PWD/SHA256SUMS"
+          : > "$out"
+          ( cd manager && sha256sum *.apk ) >> "$out"
+          ( cd lkm && sha256sum *_kernelsu.ko ) >> "$out"
+          ( cd ksud && sha256sum ksud-aarch64-linux-android ) >> "$out"
+          cat SHA256SUMS
 
       - name: Display structure of downloaded files
         run: ls -R
@@ -66,6 +86,6 @@ jobs:
         with:
           files: |
             manager/*.apk
-            lkm/lkm-*_kernelsu.ko
-            ksud/ksud-*
-            ksuinit/*
+            lkm/*_kernelsu.ko
+            ksud/ksud-aarch64-linux-android
+            SHA256SUMS
