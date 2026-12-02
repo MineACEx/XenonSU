@@ -37,6 +37,12 @@ on:
       - 'Cargo.toml'
   workflow_call:
 
+# Called by release.yml as well as on push. It only reads the repository and
+# uploads build artifacts, so it needs no write access - declaring that keeps
+# it from inheriting the caller's wider token.
+permissions:
+  contents: read
+
 jobs:
   generate-key:
     runs-on: ubuntu-latest

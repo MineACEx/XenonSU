@@ -5,6 +5,12 @@ on:
       - "v*"
   workflow_dispatch:
 
+# The release job creates a GitHub Release and uploads assets. Without this the
+# default token is read-only and the API answers 403
+# "Resource not accessible by integration".
+permissions:
+  contents: write
+
 jobs:
   build-manager:
     uses: ./.github/workflows/build-manager.yml
