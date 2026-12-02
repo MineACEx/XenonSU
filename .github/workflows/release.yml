@@ -51,18 +51,23 @@ jobs:
             fi
           done
 
+      # v1.0.0 published eight modules named <kmi>_kernelsu.ko, with no
+      # architecture in the name, and only the arm64 ones. The artifacts arrive as
+      # aarch64-<kmi>-lkm and x86_64-<kmi>-lkm; taking every directory shipped 16
+      # files with the architecture baked into the name.
       - name: Rename lkm
         run: |
           mkdir -p lkm
-          for dir in ./*-android*-lkm; do
-            if [ -d "$dir" ]; then
-                echo "----- Rename $dir -----"
-                lkm_platform_name=$(basename "$dir")
-                lkm_platform_name="${lkm_platform_name%-lkm}_kernelsu.ko"
-                KO="$(ls $dir/*_kernelsu.ko)"
-                mv "$KO" "lkm/$lkm_platform_name"
-            fi
+          for dir in ./aarch64-*-lkm; do
+            [ -d "$dir" ] || continue
+            base=$(basename "$dir")          # aarch64-android15-6.6-lkm
+            kmi="${base#aarch64-}"           # android15-6.6-lkm
+            kmi="${kmi%-lkm}"                # android15-6.6
+            KO=$(ls "$dir"/*_kernelsu.ko)
+            echo "$base -> lkm/${kmi}_kernelsu.ko"
+            mv "$KO" "lkm/${kmi}_kernelsu.ko"
           done
+          ls -l lkm/
 
       # v1.0.0 shipped a version-agnostic alias next to the versioned APK, so a
       # download link can point at one stable name. Keep that shape.
