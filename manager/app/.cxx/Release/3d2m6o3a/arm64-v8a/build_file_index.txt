@@ -1,1 +1,0 @@
-D:\DeepSeek_Wrok\ksu-coui\KernelSU-main\manager\app\src\main\cpp\CMakeLists.txt

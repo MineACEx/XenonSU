@@ -33,3 +33,9 @@ manager/sign.properties
 
 # Gradle/Android local config, and the free-tier key it carries.
 local.properties
+
+# CMake/NDK build output: contains absolute paths from whichever machine generated it.
+**/.cxx/
+
+# Local handoff notes: they record the keystore password.
+HANDOFF-XenonSU.md
