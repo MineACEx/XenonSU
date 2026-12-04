@@ -14,7 +14,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[Documentation](https://xenonsu.cn/en/docs) · [Download](https://xenonsu.cn/en/download) · [Community](https://xenonsu.cn/en/docs/community)
+[Documentation](https://xenonsu.cn/en/docs) · [Download](https://xenonsu.cn/en/download)
 
 </div>
 
@@ -69,14 +69,19 @@ On-demand diagnostics powered by streaming reasoning:
 ## Screens
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="31%" alt="Home" />
+  <img src="docs/screenshots/01-home.jpg" width="30%" alt="Home" />
   &nbsp;
-  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="Settings" />
+  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="Home Edit Mode" />
   &nbsp;
-  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="Appearance" />
+  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="Custom Card Studio" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="Xenon Stealth" />
+  &nbsp;
+  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI Lab" />
 </p>
 
-<p align="center"><sub>Home · Settings · Appearance — captured on a Redmi K90 running HyperOS</sub></p>
+<p align="center"><sub>Home · Bento Edit Mode · Custom Card Studio · Xenon Stealth v2 · AI Lab</sub></p>
 
 ## Requirements
 
@@ -138,8 +143,9 @@ Before modifying `kernel/`, `uapi/`, or `userspace/ksud`, read [AGENTS.md](AGENT
 
 Licensed under **GPL-3.0**, consistent with [KernelSU](https://github.com/tiann/KernelSU). See [LICENSE](LICENSE) for details.
 
-## Credits
+## Upstream & Credits
 
-- [KernelSU](https://github.com/tiann/KernelSU) — upstream kernel-based root architecture.
-- [COUI](https://github.com/suqi8/coui) — ColorOS 17 Compose Multiplatform component library.
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — layout and feature inspiration.
+- **[KernelSU](https://github.com/tiann/KernelSU)** — Official upstream kernel-based root solution.
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — Upstream ecosystem and fork engineering references.
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — Layout and feature design reference.
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform component library.

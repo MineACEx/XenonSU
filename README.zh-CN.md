@@ -14,7 +14,7 @@
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[使用文档](https://xenonsu.cn/docs) · [下载发行版](https://xenonsu.cn/download) · [交流社区](https://xenonsu.cn/docs/community)
+[使用文档](https://xenonsu.cn/docs) · [下载发行版](https://xenonsu.cn/download)
 
 </div>
 
@@ -69,14 +69,19 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="31%" alt="主页" />
+  <img src="docs/screenshots/01-home.jpg" width="30%" alt="主页" />
   &nbsp;
-  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="设置" />
+  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="主页编辑模式" />
   &nbsp;
-  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="外观" />
+  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="自定义卡片工坊" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="内核隐身" />
+  &nbsp;
+  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI 实验室" />
 </p>
 
-<p align="center"><sub>主页 · 设置 · 外观 — 截取自 Redmi K90（HyperOS）</sub></p>
+<p align="center"><sub>主页 · Bento 编辑模式 · 自定义卡片工坊 · Xenon Stealth v2 · AI 实验室</sub></p>
 
 ## 环境要求
 
@@ -138,8 +143,9 @@ site/        官方文档站点（VitePress，五语支持）
 
 本项目遵循 **GPL-3.0** 协议，与 [KernelSU](https://github.com/tiann/KernelSU) 保持一致，详见 [LICENSE](LICENSE)。
 
-## 致谢
+## 上游与致谢
 
-- [KernelSU](https://github.com/tiann/KernelSU) — 上游内核级 Root 方案架构。
-- [COUI](https://github.com/suqi8/coui) — ColorOS 17 Compose Multiplatform 组件库。
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — 界面布局与功能设计参考。
+- **[KernelSU](https://github.com/tiann/KernelSU)** — 官方上游内核级 Root 方案。
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — 上游生态与分支工程参考。
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — 界面布局与功能设计参考。
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform 组件库。

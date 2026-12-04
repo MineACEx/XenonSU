@@ -14,7 +14,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **Русский**
 
-[Документация](https://xenonsu.cn/ru/docs) · [Скачать](https://xenonsu.cn/ru/download) · [Сообщество](https://xenonsu.cn/ru/docs/community)
+[Документация](https://xenonsu.cn/ru/docs) · [Скачать](https://xenonsu.cn/ru/download)
 
 </div>
 
@@ -69,14 +69,19 @@
 ## Скриншоты
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="31%" alt="Главная" />
+  <img src="docs/screenshots/01-home.jpg" width="30%" alt="Главная" />
   &nbsp;
-  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="Настройки" />
+  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="Режим редактирования" />
   &nbsp;
-  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="Внешний вид" />
+  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="Студия карточек" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="Xenon Stealth" />
+  &nbsp;
+  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI-лаборатория" />
 </p>
 
-<p align="center"><sub>Главная · Настройки · Внешний вид — снято на Redmi K90 (HyperOS)</sub></p>
+<p align="center"><sub>Главная · Редактор Bento · Студия карточек · Xenon Stealth v2 · AI-лаборатория</sub></p>
 
 ## Требования
 
@@ -136,8 +141,9 @@ site/        Сайт документации (VitePress, 5 языков)
 
 Распространяется по лицензии **GPL-3.0**, как и [KernelSU](https://github.com/tiann/KernelSU). Подробнее см. [LICENSE](LICENSE).
 
-## Благодарности
+## Апстрим и благодарности
 
-- [KernelSU](https://github.com/tiann/KernelSU) — базовая архитектура root на уровне ядра.
-- [COUI](https://github.com/suqi8/coui) — библиотека компонентов ColorOS 17 для Compose Multiplatform.
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — вдохновение для компоновки и функций.
+- **[KernelSU](https://github.com/tiann/KernelSU)** — официальный апстрим root-решения на уровне ядра.
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** и **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — экосистема апстрима и инженерные ориентиры.
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — вдохновение для компоновки и функций.
+- **[COUI](https://github.com/suqi8/coui)** — библиотека компонентов ColorOS 17 для Compose Multiplatform.

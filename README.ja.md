@@ -14,7 +14,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [Русский](README.ru.md)
 
-[ドキュメント](https://xenonsu.cn/ja/docs) · [ダウンロード](https://xenonsu.cn/ja/download) · [コミュニティ](https://xenonsu.cn/ja/docs/community)
+[ドキュメント](https://xenonsu.cn/ja/docs) · [ダウンロード](https://xenonsu.cn/ja/download)
 
 </div>
 
@@ -69,14 +69,19 @@
 ## スクリーンショット
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="31%" alt="ホーム" />
+  <img src="docs/screenshots/01-home.jpg" width="30%" alt="ホーム" />
   &nbsp;
-  <img src="docs/screenshots/02-settings.jpg" width="31%" alt="設定" />
+  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="ホーム編集モード" />
   &nbsp;
-  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="外観" />
+  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="カスタムカードスタジオ" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="Xenon Stealth" />
+  &nbsp;
+  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI ラボ" />
 </p>
 
-<p align="center"><sub>ホーム · 設定 · 外観 — Redmi K90（HyperOS）にて撮影</sub></p>
+<p align="center"><sub>ホーム · Bento 編集モード · カスタムカードスタジオ · Xenon Stealth v2 · AI ラボ</sub></p>
 
 ## 動作要件
 
@@ -136,8 +141,9 @@ site/        ドキュメントサイト（VitePress、5 言語対応）
 
 [KernelSU](https://github.com/tiann/KernelSU) と同じく **GPL-3.0** ライセンスの下で公開されています。詳細は [LICENSE](LICENSE) を参照してください。
 
-## クレジット
+## アップストリーム＆クレジット
 
-- [KernelSU](https://github.com/tiann/KernelSU) — 上流カーネルベース Root アーキテクチャ。
-- [COUI](https://github.com/suqi8/coui) — ColorOS 17 Compose Multiplatform コンポーネントライブラリ。
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — レイアウトおよび機能設計の参考。
+- **[KernelSU](https://github.com/tiann/KernelSU)** — 公式アップストリーム・カーネルベース Root ソリューション。
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — アップストリームエコシステムおよびフォーク実装の参考。
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — レイアウトおよび機能設計の参考。
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform コンポーネントライブラリ。
