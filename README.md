@@ -4,14 +4,15 @@
 
 # XenonSU
 
-**A KernelSU manager rebuilt on the ColorOS 17 component library.**
+**A KernelSU-based root solution with a native ColorOS 17 (COUI) manager and LKM-native kernel stealth.**
 
 [![Release](https://img.shields.io/github/v/release/MineACEx/XenonSU?style=flat-square&color=4FC3F7)](https://github.com/MineACEx/XenonSU/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android%2013%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#requirements)
+[![Platform](https://img.shields.io/badge/Android-13%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#requirements)
 [![Kernel](https://img.shields.io/badge/KMI-5.10%20%E2%80%93%206.18-8E8E93?style=flat-square)](#requirements)
+[![UAPI](https://img.shields.io/badge/UAPI-1%20%C2%B7%20v1.2.0-007AFF?style=flat-square)](#requirements)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
 [Documentation](https://xenonsu.cn/en/docs) · [Download](https://xenonsu.cn/en/download) · [Community](https://xenonsu.cn/en/docs/community)
 
@@ -19,41 +20,48 @@
 
 ---
 
-## What this is
+## Overview
 
-XenonSU is a manager for KernelSU-based root, rewritten so every screen is drawn with
-[COUI](https://github.com/suqi8/coui) — the Compose Multiplatform port of the ColorOS 17 design
-language — instead of the stock Material components.
+**XenonSU** pairs a deeply extended KernelSU LKM kernel with an Android manager rebuilt from the ground up on [COUI](https://github.com/suqi8/coui) — the Compose Multiplatform implementation of the ColorOS 17 design language.
 
-`Xenon` is the Greek word for *colour*, which is the point: the manager should look like it belongs
-on a ColorOS device rather than like a generic Android app that happens to run on one.
+Built for modern GKI devices (`android12-5.10` through `android17-6.18`), XenonSU unifies the kernel module, `ksud` daemon, and Android manager under a single aligned contract (**`v1.2.0` / `10200` · `UAPI-1`**), shipping all eight `arm64-v8a` prebuilt LKM modules inside a single release APK.
 
-The kernel side is untouched. Same `supercall` ABI, same `ksud` contract, same module format. What
-changed is the surface you look at.
+## Key Features
 
 <table>
-<tr><td width="50%">
+<tr><td width="50%" valign="top">
 
-**Kernel-level, not a wrapper**
+### Xenon Stealth v2
+LKM-native kernel cloaking built strictly on public syscall hooks and RCU — zero private struct offsets, full Linux 5.10–6.18 compatibility:
+- **Path & manager cloaking** — hides Root traces, custom prefixes, and the manager package path (`-ENOENT`) per target app UID.
+- **Per-app `/dev/__properties__` shadow** — sanitizes sensitive boot/USB/ADB properties for selected apps without disabling ADB on your device.
+- **Filesystem & socket hardening** — spoofs OverlayFS/TmpFS `statfs` magic to `EROFS` and blocks abstract `AF_UNIX` probes (`@magisk`, `@ksu`, `@zygisk`, `@frida`, etc.).
+- **`uname -r` spoofing & Probe Radar** — per-app kernel release spoofing plus a 64-entry zero-allocation live probe log.
 
-Root is granted by the kernel module, not by editing a system partition. Nothing is written to disk.
+</td><td width="50%" valign="top">
 
-**ColorOS 17 throughout**
+### Bento Home & Custom Card Studio
+A modular, interactive home dashboard:
+- **Freeform Bento grid** — drag to reorder and resize cards across `1×1`, `2×1`, `1×2`, and `2×2` layouts with damped spring physics and G2 continuous-curvature corners.
+- **Custom Card Studio** — 4 persistent custom card slots with live WYSIWYG preview, 4 visual styles, 4 layouts, 12 icons, and customizable actions (run Root Shell commands with live output or jump to built-in tools).
+- **Hero Card background** — set a custom photo for the status hero card with adaptive cropping and real-time scrim dimming.
 
-Cards use G2 continuous-curvature corners, bars frost what scrolls under them, controls answer a
-press with the system's own spring.
+</td></tr>
+<tr><td width="50%" valign="top">
 
-</td><td width="50%">
+### ColorOS 17 (COUI) Experience
+Native visual craft across every screen:
+- **G2 squircle geometry & spring motion** — smooth corner continuity, unclipped press feedback, and consistent `24dp` dialog rhythm.
+- **Live glass & wallpaper engine** — Light, Dark, AMOLED black, and wallpaper-seeded Monet palettes, plus real-time opacity and blur sliders synced across the floating bottom bar and dropdown menus.
+- **Five built-in locales** — English, Simplified Chinese, Traditional Chinese, Japanese, and Russian.
 
-**Light, dark, and Monet**
+</td><td width="50%" valign="top">
 
-System, light, dark, AMOLED black, and a wallpaper-seeded Monet palette — plus a custom key colour,
-and an option to let the accent follow your launcher icon.
-
-**Five languages**
-
-English, Simplified Chinese, Traditional Chinese, Japanese and Russian, complete, with a switcher
-on every page.
+### AI Lab
+On-demand diagnostics powered by streaming reasoning:
+- **Module conflict analysis** — inspects installed modules for overlapping hooks and boot-loop risks.
+- **Module explainer** — breaks down what an installed module modifies in plain language.
+- **Read-only ZIP audit** — statically inspects flashable module ZIPs before installation, complete with collapsible reasoning and a Braille dot-matrix thinking indicator.
 
 </td></tr>
 </table>
@@ -72,75 +80,66 @@ on every page.
 
 ## Requirements
 
-| | |
+| Component | Requirement |
 | :--- | :--- |
-| Android | 13+ for the manager, 12+ for the kernel side |
-| Architecture | arm64-v8a |
-| Kernel | GKI `android12-5.10` through `android17-6.18` |
-| Bootloader | must be unlocked to flash a patched image |
+| **Android** | Android 13+ for the manager, Android 12+ for the kernel module |
+| **Architecture** | `arm64-v8a` (`aarch64`) |
+| **Kernel (GKI)** | `android12-5.10` through `android17-6.18` |
+| **Version Contract** | Aligned across Manager, `ksud`, and `kernelsu.ko` (`v1.2.0-10200` · `UAPI-1`) |
+| **Bootloader** | Unlocked bootloader required to flash a patched `init_boot` / `boot` image |
 
-## Install
+## Installation
 
-1. Download the manager APK from [Releases](https://github.com/MineACEx/XenonSU/releases).
-2. Back up your current `boot` and `init_boot`.
-3. Open the app → **Install** → **Select file and patch**, pick your stock image.
-4. Flash the patched file and reboot.
+1. Download the latest release APK from [GitHub Releases](https://github.com/MineACEx/XenonSU/releases).
+2. Back up your stock `init_boot` and `boot` images before flashing.
+3. Open **XenonSU** → **Install** → **Select file and patch**, then choose your stock image.
+4. Flash the patched image via `fastboot` and reboot.
 
-Full instructions, including the LKM failure modes and what to do when the home card says *not
-installed*, are in the [documentation](https://xenonsu.cn/en/docs/guide/installation).
+For LKM troubleshooting, late-load instructions, and recovery steps, see the [Installation Guide](https://xenonsu.cn/en/docs/guide/installation).
 
-## Build from source
+## Build from Source
 
 ```bash
-# The manager needs libksud.so before Gradle will package it.
-cargo ndk -t arm64-v8a --platform 26 build --release --manifest-path userspace/ksud/Cargo.toml
+# 1. Place the 8 prebuilt aarch64 *_kernelsu.ko files under userspace/ksud/bin/aarch64/
+# 2. Build ksud with the XenonSU package name and embed it into the manager
+KSU_PACKAGE_NAME=com.spectrum.xenon \
+  cargo ndk -t arm64-v8a --platform 28 build --release --manifest-path userspace/ksud/Cargo.toml
 cp target/aarch64-linux-android/release/ksud manager/app/src/main/jniLibs/arm64-v8a/libksud.so
 
+# 3. Build the release APK
 cd manager
 ./gradlew :app:assembleRelease
 ```
 
-The APK lands in `manager/app/build/outputs/apk/release/`.
+The signed APK is output to `manager/app/build/outputs/apk/release/`.
 
-Two traps worth knowing before you start, both covered in
-[the build guide](https://xenonsu.cn/en/docs/guide/build):
+**Important build notes** (covered in detail in the [Build Guide](https://xenonsu.cn/en/docs/guide/build)):
+- **Embedded `.ko` modules**: `userspace/ksud/bin/.gitignore` ignores `**/*.ko`. Copy all eight `aarch64` `kernelsu.ko` files in **before** compiling `ksud`, and run a clean rebuild when updating them so `rust-embed` refreshes its compressed bundle. Verify with `ksud kernel supported-kmi`.
+- **Signature alignment**: The manager APK's V2 signing certificate (`KSU_EXPECTED_SIZE` & `KSU_EXPECTED_HASH`) must match the values baked into `kernelsu.ko` (`kernel/Kbuild` and `.github/workflows/build-lkm.yml`), otherwise the kernel will reject the manager after reboot.
+- **Native symbol stripping**: Keep `packaging { jniLibs { keepDebugSymbols += "**/libksud.so" } }` so Gradle does not strip the embedded `.ko` payload from `libksud.so`.
 
-- `userspace/ksud/bin/.gitignore` excludes `**/*.ko`, so a fresh clone carries none of the eight
-  prebuilt kernel modules. Add them **before** the Rust build, and rebuild from clean —
-  `rust-embed` uses compression and will not pick up new files incrementally.
-- Gradle's `stripReleaseDebugSymbols` treats the embedded modules as debug data and removes about
-  1.4 MB. Keep them with `packaging { jniLibs { keepDebugSymbols += "**/libksud.so" } }`.
+## Repository Layout
 
-Verify before shipping: `ksud kernel supported-kmi` should list eight KMIs.
-
-## Repository layout
-
-```
-kernel/      Kernel module — the same supercall ABI as upstream KernelSU
-userspace/   ksud daemon, which embeds the eight prebuilt .ko files
-manager/     The Android app: Kotlin + Compose, drawn entirely with COUI
-uapi/        The kernel/userspace contract header
-site/        Documentation site (VitePress, five locales)
+```text
+kernel/      XenonSU kernel module (KernelSU core + Xenon Stealth v2)
+uapi/        Shared kernel/userspace UAPI headers (KERNEL_SU_UAPI_VERSION = 1)
+userspace/   ksud daemon (Rust) with embedded 5.10–6.18 LKM modules
+manager/     Android manager app (Kotlin + Jetpack Compose + COUI)
+site/        Documentation website (VitePress, five locales)
 ```
 
 ## Contributing
 
-Translations, module compatibility reports and documentation fixes are all welcome. The docs live
-in `site/`; adding a language means dropping a folder that mirrors the root layout and adding one
-entry to `site/.vitepress/config.mjs` — no code changes.
+Translations, kernel/module compatibility reports, and documentation improvements are welcome. Documentation lives in `site/` (VitePress).
 
-Read [AGENTS.md](AGENTS.md) before touching the kernel or the Rust userspace: it records the
-contracts that must stay aligned across `kernel/`, `userspace/ksud` and `manager/`.
+Before modifying `kernel/`, `uapi/`, or `userspace/ksud`, read [AGENTS.md](AGENTS.md) to keep the cross-layer UAPI and version contracts aligned.
 
-## Licensing
+## License
 
-GPL-3.0, the same licence as [KernelSU](https://github.com/tiann/KernelSU). See [LICENSE](LICENSE).
-
-The manager links against the KernelSU kernel interface and is a derived work of a GPL-3.0 project,
-so any binary distribution must ship the corresponding source.
+Licensed under **GPL-3.0**, consistent with [KernelSU](https://github.com/tiann/KernelSU). See [LICENSE](LICENSE) for details.
 
 ## Credits
 
-- [KernelSU](https://github.com/tiann/KernelSU) — the root solution this manager drives.
-- [COUI](https://github.com/suqi8/coui) — the ColorOS 17 component library the whole UI is built on.
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — layout and feature reference.
+- [KernelSU](https://github.com/tiann/KernelSU) — upstream kernel-based root architecture.
+- [COUI](https://github.com/suqi8/coui) — ColorOS 17 Compose Multiplatform component library.
+- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — layout and feature inspiration.

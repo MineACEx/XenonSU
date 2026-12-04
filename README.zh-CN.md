@@ -4,138 +4,142 @@
 
 # XenonSU
 
-**基于 ColorOS 17 组件库重写的 KernelSU 管理器。**
+**基于 KernelSU 深度扩展，原生 ColorOS 17 (COUI) 管理器与 LKM 级内核隐身方案。**
 
 [![Release](https://img.shields.io/github/v/release/MineACEx/XenonSU?style=flat-square&color=4FC3F7)](https://github.com/MineACEx/XenonSU/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android%2013%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#环境要求)
+[![Platform](https://img.shields.io/badge/Android-13%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#环境要求)
 [![Kernel](https://img.shields.io/badge/KMI-5.10%20%E2%80%93%206.18-8E8E93?style=flat-square)](#环境要求)
+[![UAPI](https://img.shields.io/badge/UAPI-1%20%C2%B7%20v1.2.0-007AFF?style=flat-square)](#环境要求)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+[English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Русский](README.ru.md)
 
-[文档](https://xenonsu.cn/zh/docs) · [下载](https://xenonsu.cn/zh/download) · [社区](https://xenonsu.cn/zh/docs/community)
+[使用文档](https://xenonsu.cn/docs) · [下载发行版](https://xenonsu.cn/download) · [交流社区](https://xenonsu.cn/docs/community)
 
 </div>
 
 ---
 
-## 这是什么
+## 项目简介
 
-XenonSU 是一个驱动 KernelSU 类 root 的管理器，所有界面都用
-[COUI](https://github.com/suqi8/coui) 绘制——那是 ColorOS 17 设计语言的 Compose Multiplatform
-移植——不再使用原版那套 Material 组件。
+**XenonSU** 将深度扩展的 KernelSU LKM 内核模块与基于 [COUI](https://github.com/suqi8/coui)（ColorOS 17 设计语言的 Compose Multiplatform 实现）彻底重构的 Android 管理器融为一体。
 
-`Xenon` 是希腊语里「彩色」的意思，也是这个项目的核心：管理器该像是属于一台 ColorOS 设备，
-而不是一个碰巧能跑在上面的通用 Android 应用。
+面向现代 GKI 设备（`android12-5.10` 至 `android17-6.18`），XenonSU 将内核模块、`ksud` 守护进程与管理器统一对齐至同一版本与接口契约（**`v1.2.0` / `10200` · `UAPI-1`**），并在单个 Release APK 内完整内置 8 个 `arm64-v8a` 预编译 LKM 内核模块，开箱即用。
 
-内核侧一行没动。同一套 `supercall` ABI，同一份 `ksud` 契约，同一种模块格式。变的只是你看到的界面。
+## 核心特性
 
 <table>
-<tr><td width="50%">
+<tr><td width="50%" valign="top">
 
-**内核级，不是外壳**
+### Xenon Stealth v2 内核隐身
+完全基于公开稳定 Syscall Hook 与 RCU 无锁实现——零私有结构体偏移，原生兼容 Linux 5.10–6.18（LKM / Late-Load / GKI）：
+- **路径与管理器包名隐身**：按目标应用 UID 拦截 Root 痕迹、自定义隐藏前缀与管理器包名路径探测（返回 `-ENOENT`）。
+- **按应用 `/dev/__properties__` 属性分身**：仅对勾选应用提供洗白后的只读系统属性副本（`verifiedbootstate`、`flash.locked`、`adbd` 等），**不影响本机 USB 调试 / ADB**。
+- **分区材质伪装与 Socket 拦截**：将 `statfs` 返回的 OverlayFS/TmpFS 伪装为原厂 `EROFS`，拦截 `@magisk`、`@ksu`、`@zygisk`、`@frida` 等抽象 Socket 探测。
+- **`uname -r` 独立伪装与探针雷达**：按应用伪装内核版本字符串，内置 64 条零分配实时拦截雷达日志。
 
-root 由内核模块授予，不靠改系统分区。磁盘上不留修改痕迹。
+</td><td width="50%" valign="top">
 
-**整套 ColorOS 17**
+### Bento 自由主页与自定义卡片工坊
+高度可定制的模块化看板：
+- **Bento 自由网格**：支持拖拽排序与 `1×1`、`2×1`、`1×2`、`2×2` 四种尺寸实时缩放，配备阻尼弹簧物理动效与 G2 连续曲率圆角。
+- **自定义卡片工坊**：提供 4 个持久化自定义卡片槽位，支持实时所见即所得预览、4 套视觉样式、4 种内部布局、12 款图标，支持点击执行 Root Shell 命令（实时回显输出）或直达内置功能页。
+- **英雄卡自定义背景**：支持自选英雄卡背景图，自适应全部卡片尺寸并支持实时遮罩暗度调节。
 
-卡片用 G2 连续曲率圆角，顶栏对滑过其下的内容做模糊，控件用系统自己的弹簧回应按压。
+</td></tr>
+<tr><td width="50%" valign="top">
 
-</td><td width="50%">
+### ColorOS 17 (COUI) 视觉体验
+贯穿全站的原生级质感与细节：
+- **G2 超椭圆与弹簧交互**：平滑圆角、无裁切按压阴影反馈、统一的 `24dp` 弹窗规范。
+- **实时玻璃态与壁纸引擎**：支持浅色、深色、AMOLED 纯黑与莫奈取色，底部悬浮 TAB 栏的透明度与模糊半径调节与全局下拉菜单实时联动。
+- **五种内置语言**：完整支持简体中文、繁體中文、English、日本語、Русский。
 
-**浅色、深色与莫奈**
+</td><td width="50%" valign="top">
 
-支持系统、浅色、深色、AMOLED 纯黑，以及从壁纸取色的莫奈动态取色——还能指定主题色，
-或让强调色跟随桌面图标。
-
-**五种语言**
-
-英文、简体中文、繁体中文、日文、俄文完整发布，每页都有语言切换。
+### AI 实验室
+流式推理驱动的模块分析与安全审计：
+- **模块冲突检测**：自动扫描已安装模块，识别潜在挂载/Hook 冲突与卡米风险。
+- **模块解读**：用通俗语言拆解模块脚本与系统改动。
+- **刷机包只读安全审计**：刷入前静态分析 ZIP 模块包安全性，支持可折叠思考过程与盲文点阵思考动画。
 
 </td></tr>
 </table>
 
-## 界面
+## 界面预览
 
 <p align="center">
   <img src="docs/screenshots/01-home.jpg" width="31%" alt="主页" />
   &nbsp;
   <img src="docs/screenshots/02-settings.jpg" width="31%" alt="设置" />
   &nbsp;
-  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="主题设置" />
+  <img src="docs/screenshots/03-appearance.jpg" width="31%" alt="外观" />
 </p>
 
-<p align="center"><sub>主页 · 设置 · 主题设置 —— 取自红米 K90，HyperOS</sub></p>
+<p align="center"><sub>主页 · 设置 · 外观 — 截取自 Redmi K90（HyperOS）</sub></p>
 
 ## 环境要求
 
-| | |
+| 项目 | 要求 |
 | :--- | :--- |
-| Android | 管理器需 13+，内核侧需 12+ |
-| 架构 | arm64-v8a |
-| 内核 | GKI `android12-5.10` 至 `android17-6.18` |
-| Bootloader | 刷入补丁镜像前必须解锁 |
+| **Android 版本** | 管理器需 Android 13+，内核模块支持 Android 12+ |
+| **CPU 架构** | `arm64-v8a`（`aarch64`） |
+| **内核版本（GKI）** | `android12-5.10` 至 `android17-6.18` |
+| **版本契约** | 管理器、`ksud`、`kernelsu.ko` 三端对齐（`v1.2.0-10200` · `UAPI-1`） |
+| **Bootloader** | 需已解锁 Bootloader 以刷入修补后的 `init_boot` / `boot` 镜像 |
 
-## 安装
+## 安装步骤
 
-1. 从 [Releases](https://github.com/MineACEx/XenonSU/releases) 下载管理器 APK。
-2. 备份当前的 `boot` 与 `init_boot`。
-3. 打开应用 → **安装** → **选择文件并修补**，选中你的原厂镜像。
-4. 刷入修补后的文件并重启。
+1. 前往 [GitHub Releases](https://github.com/MineACEx/XenonSU/releases) 下载最新 Release APK。
+2. 刷入前务必备份设备原厂 `init_boot` 与 `boot` 分区镜像。
+3. 打开 **XenonSU** → **安装** → **选择并修补文件**，选取原厂镜像完成修补。
+4. 使用 `fastboot` 刷入修补后的镜像并重启设备。
 
-完整步骤——包括 LKM 的几种失败情形，以及主页显示「未安装」时该怎么办——见
-[文档](https://xenonsu.cn/zh/docs/guide/installation)。
+关于 LKM 故障排查、热加载与救砖说明，请参阅 [安装文档](https://xenonsu.cn/docs/guide/installation)。
 
 ## 从源码构建
 
 ```bash
-# Gradle 打包前，管理器必须先拿到 libksud.so。
-cargo ndk -t arm64-v8a --platform 26 build --release --manifest-path userspace/ksud/Cargo.toml
+# 1. 将 8 份预编译的 aarch64 *_kernelsu.ko 放入 userspace/ksud/bin/aarch64/
+# 2. 使用 XenonSU 包名编译 ksud 并嵌入管理器
+KSU_PACKAGE_NAME=com.spectrum.xenon \
+  cargo ndk -t arm64-v8a --platform 28 build --release --manifest-path userspace/ksud/Cargo.toml
 cp target/aarch64-linux-android/release/ksud manager/app/src/main/jniLibs/arm64-v8a/libksud.so
 
+# 3. 编译 Release APK
 cd manager
 ./gradlew :app:assembleRelease
 ```
 
-APK 输出在 `manager/app/build/outputs/apk/release/`。
+构建产物位于 `manager/app/build/outputs/apk/release/`。
 
-开工前有两个坑值得先知道，[构建文档](https://xenonsu.cn/zh/docs/guide/build) 里都有：
-
-- `userspace/ksud/bin/.gitignore` 排除了 `**/*.ko`，所以刚 clone 下来时八个预编译内核模块一个
-  都没有。要在 Rust 构建 **之前** 放进去，并且从干净状态重建——`rust-embed` 用了压缩，增量构建
-  不会捡到新文件。
-- Gradle 的 `stripReleaseDebugSymbols` 会把嵌入的模块当成调试数据删掉约 1.4 MB。用
-  `packaging { jniLibs { keepDebugSymbols += "**/libksud.so" } }` 保住它们。
-
-发布前验证：`ksud kernel supported-kmi` 应该列出八个 KMI。
+**构建注意事项**（详见 [构建指南](https://xenonsu.cn/docs/guide/build)）：
+- **预置 `.ko` 模块**：`userspace/ksud/bin/.gitignore` 默认忽略 `**/*.ko`。务必在编译 `ksud` **之前**放入 8 份 `aarch64` `.ko` 文件，更新 `.ko` 后需重新触发 Rust 编译以确保 `rust-embed` 打包最新模块；可通过 `ksud kernel supported-kmi` 校验。
+- **管理器签名一致性**：APK 的 V2 签名证书（`KSU_EXPECTED_SIZE` 与 `KSU_EXPECTED_HASH`）必须与 `kernelsu.ko` 内置值一致（见 `kernel/Kbuild` 与 `.github/workflows/build-lkm.yml`），否则重启后内核将拒绝识别管理器。
+- **保留内置载荷**：请保留 `packaging { jniLibs { keepDebugSymbols += "**/libksud.so" } }`，防止 Gradle 剥离 `libksud.so` 中嵌入的内核模块数据。
 
 ## 仓库结构
 
-```
-kernel/      内核模块——与上游 KernelSU 相同的 supercall ABI
-userspace/   ksud 守护进程，八个预编译 .ko 就嵌在它里面
-manager/     Android 应用：Kotlin + Compose，界面全部由 COUI 绘制
-uapi/        内核与用户态的契约头文件
-site/        文档站（VitePress，五种语言）
+```text
+kernel/      XenonSU 内核模块（KernelSU 核心 + Xenon Stealth v2）
+uapi/        内核与用户态共享 UAPI 头文件（KERNEL_SU_UAPI_VERSION = 1）
+userspace/   ksud 守护进程（Rust），内置 5.10–6.18 全矩阵 LKM 模块
+manager/     Android 管理器应用（Kotlin + Jetpack Compose + COUI）
+site/        官方文档站点（VitePress，五语支持）
 ```
 
 ## 参与贡献
 
-翻译、模块兼容性反馈和文档修正都欢迎。文档在 `site/` 里；增加一种语言只需要放一个镜像根目录
-布局的文件夹，再往 `site/.vitepress/config.mjs` 加一条配置——不用改代码。
+欢迎提交多语言翻译、内核/模块兼容性反馈与文档改进。文档位于 `site/` 目录（VitePress）。
 
-动内核或 Rust 用户态之前请先读 [AGENTS.md](AGENTS.md)，它记录了必须在 `kernel/`、
-`userspace/ksud` 与 `manager/` 之间保持一致的那些契约。
+修改 `kernel/`、`uapi/` 或 `userspace/ksud` 前，请先阅读 [AGENTS.md](AGENTS.md) 以确保跨层 UAPI 与版本契约保持一致。
 
-## 协议
+## 开源协议
 
-GPL-3.0，与 [KernelSU](https://github.com/tiann/KernelSU) 同款。见 [LICENSE](LICENSE)。
-
-管理器链接的是 KernelSU 的内核接口，属于 GPL-3.0 项目的衍生作品，因此任何二进制分发都必须
-同时提供对应源码。
+本项目遵循 **GPL-3.0** 协议，与 [KernelSU](https://github.com/tiann/KernelSU) 保持一致，详见 [LICENSE](LICENSE)。
 
 ## 致谢
 
-- [KernelSU](https://github.com/tiann/KernelSU) —— 本管理器驱动的 root 方案。
-- [COUI](https://github.com/suqi8/coui) —— 整个界面所基于的 ColorOS 17 组件库。
-- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) —— 布局与功能参考。
+- [KernelSU](https://github.com/tiann/KernelSU) — 上游内核级 Root 方案架构。
+- [COUI](https://github.com/suqi8/coui) — ColorOS 17 Compose Multiplatform 组件库。
+- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) — 界面布局与功能设计参考。
