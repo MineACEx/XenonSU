@@ -69,7 +69,7 @@ On-demand diagnostics powered by streaming reasoning:
 ## Screens
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="30%" alt="Home" />
+  <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Home" />
   &nbsp;
   <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="Home Edit Mode" />
   &nbsp;
@@ -99,6 +99,13 @@ On-demand diagnostics powered by streaming reasoning:
 4. Flash the patched image via `fastboot` and reboot.
 
 For LKM troubleshooting, late-load instructions, and recovery steps, see the [Installation Guide](https://xenonsu.cn/en/docs/guide/installation).
+
+## Usage Guide
+
+1. **Xenon Stealth v2**: Go to **Settings → Kernel Stealth**, enable the master switch, select target apps in **Protected Apps**, and toggle the protections you need (path/manager cloaking, per-app `/dev/__properties__` shadow without affecting ADB, `statfs` EROFS spoofing, abstract socket blocking, `uname -r` spoofing). Use the top-right refresh button to inspect live events in **Probe Radar**.
+2. **Bento Home & Custom Cards**: Tap the **Edit** icon on the Home top bar to drag-reorder cards or resize them across `1×1 / 2×1 / 1×2 / 2×2`. Tap **+** to open **Custom Card Studio** and create cards that run Root Shell commands or jump directly to built-in pages.
+3. **Theme & Hero Card Background**: Go to **Settings → Appearance** to set a custom Hero Card photo with live dim control, and adjust the bottom tab bar opacity & blur sliders (which also sync live with dropdown menus such as the Home reboot menu).
+4. **AI Lab**: Open **AI Lab** to run module conflict analysis, module explanations, or read-only ZIP security audits before flashing.
 
 ## Build from Source
 
