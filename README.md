@@ -81,8 +81,6 @@ On-demand diagnostics powered by streaming reasoning:
   <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI Lab" />
 </p>
 
-<p align="center"><sub>Home · Bento Edit Mode · Custom Card Studio · Xenon Stealth v2 · AI Lab</sub></p>
-
 ## Requirements
 
 | Component | Requirement |
@@ -145,7 +143,7 @@ Licensed under **GPL-3.0**, consistent with [KernelSU](https://github.com/tiann/
 
 ## Upstream & Credits
 
-- **[KernelSU](https://github.com/tiann/KernelSU)** — Official upstream kernel-based root solution.
-- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — Upstream ecosystem and fork engineering references.
-- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — Layout and feature design reference.
-- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform component library.
+- **[KernelSU](https://github.com/tiann/KernelSU)** — Official upstream project providing the core kernel-based root architecture, LKM loader, `supercall` ABI, and `ksud` foundation.
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — Upstream fork and ecosystem reference for GKI compatibility and feature evolution.
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — Community fork (formerly SukiSU-Ultra) providing valuable manager layout, interaction, and feature design references.
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform component library powering XenonSU's native visual system, G2 corners, blur shaders, and spring animations.

@@ -81,8 +81,6 @@
   <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI ラボ" />
 </p>
 
-<p align="center"><sub>ホーム · Bento 編集モード · カスタムカードスタジオ · Xenon Stealth v2 · AI ラボ</sub></p>
-
 ## 動作要件
 
 | 項目 | 要件 |
@@ -143,7 +141,7 @@ site/        ドキュメントサイト（VitePress、5 言語対応）
 
 ## アップストリーム＆クレジット
 
-- **[KernelSU](https://github.com/tiann/KernelSU)** — 公式アップストリーム・カーネルベース Root ソリューション。
-- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — アップストリームエコシステムおよびフォーク実装の参考。
-- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — レイアウトおよび機能設計の参考。
-- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform コンポーネントライブラリ。
+- **[KernelSU](https://github.com/tiann/KernelSU)** — コアとなるカーネルベース Root アーキテクチャ、LKM ローダー、`supercall` ABI、`ksud` 基盤を提供する公式アップストリームプロジェクト。
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — GKI 互換性とエコシステム機能発展の参考となるアップストリームフォーク。
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — コミュニティフォーク（旧 SukiSU-Ultra の後継プロジェクト）。マネージャーのレイアウト・操作性・機能設計の参考にしています。
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform コンポーネントライブラリ。XenonSU のネイティブ UI、G2 角丸、ブラーシェーダー、スプリングアニメーションを支えています。

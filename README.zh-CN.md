@@ -81,8 +81,6 @@
   <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI 实验室" />
 </p>
 
-<p align="center"><sub>主页 · Bento 编辑模式 · 自定义卡片工坊 · Xenon Stealth v2 · AI 实验室</sub></p>
-
 ## 环境要求
 
 | 项目 | 要求 |
@@ -145,7 +143,7 @@ site/        官方文档站点（VitePress，五语支持）
 
 ## 上游与致谢
 
-- **[KernelSU](https://github.com/tiann/KernelSU)** — 官方上游内核级 Root 方案。
-- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** & **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — 上游生态与分支工程参考。
-- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — 界面布局与功能设计参考。
-- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform 组件库。
+- **[KernelSU](https://github.com/tiann/KernelSU)** — 官方上游项目，提供核心内核级 Root 架构、LKM 加载机制、`supercall` 通信协议与 `ksud` 基础框架。
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — 上游衍生分支，提供 GKI 兼容性与生态特性演进参考。
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — 社区分支（原 SukiSU-Ultra 继任项目），提供管理器界面布局、交互细节与功能设计参考。
+- **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform 组件库，为 XenonSU 提供原生视觉体系、G2 连续曲率圆角、实时模糊着色器与弹簧动效。

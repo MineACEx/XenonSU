@@ -81,8 +81,6 @@
   <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI-лаборатория" />
 </p>
 
-<p align="center"><sub>Главная · Редактор Bento · Студия карточек · Xenon Stealth v2 · AI-лаборатория</sub></p>
-
 ## Требования
 
 | Компонент | Требование |
@@ -143,7 +141,7 @@ site/        Сайт документации (VitePress, 5 языков)
 
 ## Апстрим и благодарности
 
-- **[KernelSU](https://github.com/tiann/KernelSU)** — официальный апстрим root-решения на уровне ядра.
-- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** и **[SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra)** — экосистема апстрима и инженерные ориентиры.
-- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — вдохновение для компоновки и функций.
-- **[COUI](https://github.com/suqi8/coui)** — библиотека компонентов ColorOS 17 для Compose Multiplatform.
+- **[KernelSU](https://github.com/tiann/KernelSU)** — официальный апстрим, обеспечивающий базовую архитектуру root на уровне ядра, загрузчик LKM, протокол `supercall` и основу `ksud`.
+- **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — апстрим-форк и ориентир по совместимости GKI и развитию экосистемы.
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — форк сообщества (преемник SukiSU-Ultra), послуживший ориентиром для компоновки менеджера, взаимодействий и дизайна функций.
+- **[COUI](https://github.com/suqi8/coui)** — библиотека компонентов ColorOS 17 для Compose Multiplatform, на которой построены нативный UI XenonSU, скругления G2, шейдеры размытия и пружинная анимация.
