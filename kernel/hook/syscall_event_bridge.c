@@ -19,6 +19,7 @@
 #include "hook/syscall_hook.h"
 #include "hook/syscall_event_bridge.h"
 #include "feature/adb_root.h"
+#include "feature/stealth.h"
 #include "preinit/preinit.h"
 
 static int ksu_handle_init_mark_tracker(const char __user **filename_user)
@@ -50,6 +51,9 @@ static int ksu_handle_init_mark_tracker(const char __user **filename_user)
 
 long __nocfi ksu_hook_newfstatat(int orig_nr, const struct pt_regs *regs)
 {
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
     if (!ksu_su_compat_enabled)
         return ksu_syscall_table[orig_nr](regs);
 
@@ -58,10 +62,50 @@ long __nocfi ksu_hook_newfstatat(int orig_nr, const struct pt_regs *regs)
 
 long __nocfi ksu_hook_faccessat(int orig_nr, const struct pt_regs *regs)
 {
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
     if (!ksu_su_compat_enabled)
         return ksu_syscall_table[orig_nr](regs);
 
     return ksu_handle_faccessat_sucompat(orig_nr, (struct pt_regs *)regs);
+}
+
+long __nocfi ksu_hook_faccessat2(int orig_nr, const struct pt_regs *regs)
+{
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
+long __nocfi ksu_hook_openat(int orig_nr, const struct pt_regs *regs)
+{
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
+long __nocfi ksu_hook_statx(int orig_nr, const struct pt_regs *regs)
+{
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
+long __nocfi ksu_hook_readlinkat(int orig_nr, const struct pt_regs *regs)
+{
+    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
+        return -ENOENT;
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
+long __nocfi ksu_hook_uname(int orig_nr, const struct pt_regs *regs)
+{
+    return ksu_stealth_handle_uname(orig_nr, regs);
 }
 
 DEFINE_STATIC_KEY_TRUE(ksud_execve_key);
