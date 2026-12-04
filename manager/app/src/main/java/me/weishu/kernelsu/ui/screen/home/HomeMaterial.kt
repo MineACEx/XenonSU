@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.home.HomeCardType
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
@@ -129,12 +130,54 @@ fun HomePagerMaterial(
             if (state.showRootWarning) {
                 WarningCard(stringResource(id = R.string.grant_root_failed))
             }
-            StatusCard(
-                state = state,
-                actions = actions,
-            )
-            InfoCard(systemInfo = state.systemInfo)
-            SupportLinks(onOpenUrl = actions.onOpenUrl)
+            state.cards.forEach { entry ->
+                when (entry.type) {
+                    HomeCardType.STATUS -> StatusCard(state = state, actions = actions)
+                    HomeCardType.DEVICE_INFO -> InfoCard(systemInfo = state.systemInfo)
+                    HomeCardType.SUPPORT_LINKS -> SupportLinks(onOpenUrl = actions.onOpenUrl)
+                    HomeCardType.QUICK_TOOLS -> SegmentedColumn(
+                        content = listOf(
+                            {
+                                SegmentedListItem(
+                                    onClick = actions.onOpenLab,
+                                    headlineContent = { Text(stringResource(R.string.settings_ai_lab)) },
+                                )
+                            },
+                            {
+                                SegmentedListItem(
+                                    onClick = actions.onOpenZipAudit,
+                                    headlineContent = { Text(stringResource(R.string.lab_feature_zip_audit)) },
+                                )
+                            },
+                            {
+                                SegmentedListItem(
+                                    onClick = actions.onOpenSulog,
+                                    headlineContent = { Text(stringResource(R.string.settings_sulog)) },
+                                )
+                            },
+                            {
+                                SegmentedListItem(
+                                    onClick = actions.onOpenPartitionBackup,
+                                    headlineContent = { Text(stringResource(R.string.partition_backup_title)) },
+                                )
+                            },
+                        )
+                    )
+                    HomeCardType.SUPERUSER_COUNT,
+                    HomeCardType.MODULE_COUNT,
+                    HomeCardType.SECURITY_INFO,
+                    HomeCardType.KERNEL_FEATURES,
+                    HomeCardType.STORAGE_MEMORY,
+                    HomeCardType.BATTERY_THERMAL,
+                    HomeCardType.MODULE_OVERVIEW,
+                    HomeCardType.BOOT_SLOT_INFO,
+                    HomeCardType.QUICK_REBOOT,
+                    HomeCardType.UPTIME_LOAD,
+                    HomeCardType.NETWORK_STATUS,
+                    HomeCardType.PROFILE_SHORTCUTS,
+                    HomeCardType.SYSTEM_BUILD -> Unit
+                }
+            }
             Spacer(
                 Modifier.height(
                     bottomInnerPadding + if (!Natives.isFullFeatured())

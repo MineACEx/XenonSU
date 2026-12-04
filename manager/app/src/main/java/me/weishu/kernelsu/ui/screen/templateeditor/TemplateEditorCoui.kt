@@ -34,6 +34,10 @@ import me.weishu.kernelsu.ui.component.miuix.EditText
 import me.weishu.kernelsu.ui.component.profile.RootProfileConfig
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
@@ -65,9 +69,10 @@ fun TemplateEditorScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             TopBar(
                 title = if (state.isCreation) {
@@ -104,7 +109,8 @@ fun TemplateEditorScreenCoui(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(12.dp).glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         TextEdit(
                             label = stringResource(id = R.string.app_profile_template_name),

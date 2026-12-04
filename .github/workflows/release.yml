@@ -92,9 +92,15 @@ jobs:
       - name: Display structure of downloaded files
         run: ls -R
 
+      # The body used to be left empty. The tag carries the text, but
+      # softprops/action-gh-release does not read the tag message - it creates a
+      # release with no description at all, which is what v1.1.0 published with.
+      # The notes now live in the repository so they can be edited after the fact.
       - name: release
         uses: softprops/action-gh-release@v3
         with:
+          name: XenonSU ${{ github.ref_name }}
+          body_path: docs/releases/${{ github.ref_name }}.md
           files: |
             manager/*.apk
             lkm/*_kernelsu.ko

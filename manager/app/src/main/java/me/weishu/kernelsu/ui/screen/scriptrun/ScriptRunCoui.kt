@@ -48,6 +48,10 @@ import me.weishu.kernelsu.data.script.ScriptParam
 import me.weishu.kernelsu.ui.component.miuix.EditText
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.ShellHighlightColors
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberShellHighlight
@@ -84,9 +88,10 @@ internal fun ScriptRunScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             TopBar(
                 onBack = actions.onBack,
@@ -127,7 +132,7 @@ internal fun ScriptRunScreenCoui(
             ) {
                 item {
                     if (prepared == null) {
-                        Card(modifier = Modifier.fillMaxWidth()) {
+                        Card(modifier = Modifier.fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             BasicComponent(
                                 title = stringResource(R.string.script_error_title),
                                 summary = state.error,
@@ -164,7 +169,7 @@ internal fun ScriptRunScreenCoui(
 private fun ScriptInfoCoui(state: ScriptRunUiState, prepared: PreparedScript, actions: ScriptRunActions) {
     val context = LocalContext.current
     val manifest = prepared.manifest
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
         BasicComponent(
             title = manifest.name,
             summary = buildString {
@@ -189,7 +194,8 @@ private fun InstallAnywayCardCoui(actions: ScriptRunActions) {
     Card(
         modifier = Modifier
             .padding(top = 12.dp)
-            .fillMaxWidth()
+            .fillMaxWidth().glassCardModifier(),
+        colors = glassCardColors(),
     ) {
         BasicComponent(summary = stringResource(R.string.script_local_notice))
         TextButton(
@@ -207,7 +213,7 @@ private fun ParamsFormCoui(state: ScriptRunUiState, prepared: PreparedScript, ac
     val params = prepared.params.params
     if (params.isEmpty()) return
     SmallTitle(text = stringResource(R.string.script_params), modifier = Modifier.padding(top = 6.dp))
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
         params.forEach { param ->
             val value = state.values[param.key] ?: param.defaultValue
             val error = state.errors[param.key]
@@ -252,7 +258,8 @@ private fun SourceSectionCoui(prepared: PreparedScript) {
     Card(
         modifier = Modifier
             .padding(top = 12.dp)
-            .fillMaxWidth()
+            .fillMaxWidth().glassCardModifier(),
+        colors = glassCardColors(),
     ) {
         BasicComponent(
             title = stringResource(R.string.script_source),

@@ -68,6 +68,8 @@ import com.itos.coui.shape.CouiCapsuleShape
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.ui.LocalMainPagerState
 import me.weishu.kernelsu.ui.theme.LocalAppDarkTheme
+import me.weishu.kernelsu.ui.util.LocalCustomBgLivePreview
+import me.weishu.kernelsu.ui.util.LocalCustomBgState
 
 /**
  * The bottom navigation as a COUI-Kit floating surface.
@@ -135,9 +137,24 @@ private fun CouiNavigationCapsule(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val contour = LocalCouiContourGlowEnabled.current
     val style = CouiNavigationBarDefaults.transparentActionStyle(dark)
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
+    val tabOpacity = (livePreview?.tabBarOpacityOverride ?: bgState.tabBarOpacity).coerceIn(0.10f, 1.0f)
+    val tabBlurRadius = (livePreview?.tabBarBlurRadiusOverride ?: bgState.tabBarBlurRadius).coerceIn(0f, 80f)
+    val opacityScale = tabOpacity / 0.72f
     // `extension` grows the shader's sampling area past the capsule so the refraction at the
     // edge has pixels to bend; 4dp is what the library's own navigation bar uses.
-    val material = style.material.copy(index = 1, extension = with(density) { 4.dp.roundToPx() })
+    val material = style.material.copy(
+        index = 1,
+        extension = with(density) { 4.dp.roundToPx() },
+        firstColor = style.material.firstColor.copy(
+            alpha = (style.material.firstColor.alpha * opacityScale).coerceIn(0.05f, 1f),
+        ),
+        secondColor = style.material.secondColor.copy(
+            alpha = (style.material.secondColor.alpha * opacityScale).coerceIn(0.02f, 1f),
+        ),
+        blurRadius = tabBlurRadius,
+    )
     val shadow = style.shadow.copy(smoothCorner = true)
     val contentLayer = rememberGraphicsLayer()
     val motion = rememberCouiTouchMotion(expanded = true)

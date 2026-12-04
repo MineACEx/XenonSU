@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cottage
 import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.rounded.Cottage
 import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +26,8 @@ import me.weishu.kernelsu.ui.LocalMainPagerState
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBar
 import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBarBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgLivePreview
+import me.weishu.kernelsu.ui.util.LocalCustomBgState
 import io.github.suqi8.coui.kmp.basic.FloatingNavigationBar
 import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarDefaults
 import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarItem
@@ -66,23 +68,27 @@ fun BottomBarCoui(
             icon = destination.icon,
         )
     }
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
+    val tabOpacity = (livePreview?.tabBarOpacityOverride ?: bgState.tabBarOpacity).coerceIn(0.10f, 1.0f)
     if (!enableFloatingBottomBar) {
         BlurredBar(blurBackdrop) {
             NavigationBar(
                 modifier = modifier,
                 color = if (blurBackdrop != null) {
-                    Color.Transparent
+                    COUITheme.colorScheme.backgroundWithCard.copy(alpha = (tabOpacity * 0.45f).coerceIn(0f, 0.85f))
                 } else {
-                    COUITheme.colorScheme.backgroundWithCard
+                    COUITheme.colorScheme.backgroundWithCard.copy(alpha = tabOpacity)
                 },
                 mode = NavigationBarDisplayMode.IconAndText,
             ) {
-                items.forEachIndexed { index, item ->
+                BottomBarDestination.entries.forEachIndexed { index, destination ->
+                    val selected = mainState.selectedPage == index
                     NavigationBarItem(
                         modifier = Modifier.weight(1f),
-                        icon = item.icon,
-                        label = item.label,
-                        selected = mainState.selectedPage == index,
+                        icon = if (selected) destination.icon else destination.iconUnselected,
+                        label = stringResource(destination.label),
+                        selected = selected,
                         onClick = { mainState.animateToPage(index) },
                         badge = navigationBadgeCountFor(index, navigationBadge),
                     )
@@ -115,12 +121,13 @@ fun BottomBarCoui(
             // opaque fill by itself.
             materialEffect = materialBackdrop != null,
         ) {
-            items.forEachIndexed { index, item ->
+            BottomBarDestination.entries.forEachIndexed { index, destination ->
+                val selected = mainState.selectedPage == index
                 FloatingNavigationBarItem(
-                    selected = mainState.selectedPage == index,
+                    selected = selected,
                     onClick = { mainState.animateToPage(index) },
-                    icon = item.icon,
-                    label = item.label,
+                    icon = if (selected) destination.icon else destination.iconUnselected,
+                    label = stringResource(destination.label),
                     badge = navigationBadgeCountFor(index, navigationBadge),
                 )
             }
@@ -135,7 +142,7 @@ enum class BottomBarDestination(
     val iconUnselected: ImageVector,
 ) {
     Home(R.string.home, Icons.Rounded.Cottage, Icons.Outlined.Cottage),
-    SuperUser(R.string.superuser, Icons.Rounded.Security, Icons.Outlined.Security),
+    SuperUser(R.string.superuser, Icons.Rounded.Shield, Icons.Outlined.Shield),
     Module(R.string.module, Icons.Rounded.Extension, Icons.Outlined.Extension),
     Setting(R.string.settings, Icons.Rounded.Settings, Icons.Outlined.Settings)
 }

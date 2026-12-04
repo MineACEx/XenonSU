@@ -72,6 +72,10 @@ import me.weishu.kernelsu.ui.component.miuix.WarningCard
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.SulogEntry
 import me.weishu.kernelsu.ui.util.SulogEventFilter
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
@@ -116,7 +120,7 @@ fun SulogScreenCoui(
     }
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
     val pullToRefreshState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
     val fileSelector = buildSulogFileSelector(state.files, state.selectedFilePath)
@@ -150,6 +154,7 @@ fun SulogScreenCoui(
     )
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 searchStatus.TopAppBarAnim(backgroundColor = barColor) {
@@ -323,7 +328,8 @@ fun SulogScreenCoui(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 12.dp)
-                                    .padding(bottom = 12.dp),
+                                    .padding(bottom = 12.dp).glassCardModifier(),
+                                colors = glassCardColors(),
                             ) {
                                 OverlayDropdownPreference(
                                     title = stringResource(R.string.sulog_log_files),
@@ -454,10 +460,11 @@ private fun SulogEntryCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp),
+            .padding(bottom = 12.dp).glassCardModifier(),
         onClick = onClick,
         showIndication = true,
         insideMargin = PaddingValues(16.dp),
+        colors = glassCardColors(),
     ) {
         val layoutDirection = LocalLayoutDirection.current
         Row(

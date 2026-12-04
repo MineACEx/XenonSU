@@ -51,6 +51,10 @@ import me.weishu.kernelsu.ui.component.KeyEventBlocker
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LogMonoFontFamily
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.FloatingActionButton
@@ -103,7 +107,7 @@ fun ExecuteModuleActionScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     BackHandler(enabled = !state.isComplete) { }
 
@@ -244,7 +248,8 @@ private fun ResultNoticeCoui(notice: ActionResultNotice) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp).glassCardModifier(),
+        colors = glassCardColors(),
     ) {
         Text(
             text = notice.text,

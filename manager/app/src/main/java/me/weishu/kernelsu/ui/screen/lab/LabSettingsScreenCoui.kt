@@ -57,6 +57,10 @@ import me.weishu.kernelsu.data.lab.LabThinking
 import me.weishu.kernelsu.ui.component.coui.CardRowDivider
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -93,11 +97,12 @@ fun LabSettingsScreenCoui(state: LabSettingsUiState, actions: LabSettingsActions
     val enableBlur = LocalEnableBlur.current
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.surface
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.surface
     val isCustom = state.provider == LabProvider.Custom
 
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -140,7 +145,8 @@ fun LabSettingsScreenCoui(state: LabSettingsUiState, actions: LabSettingsActions
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         pickableProviders.forEachIndexed { index, provider ->
                             if (index > 0) CardRowDivider()
@@ -173,7 +179,8 @@ fun LabSettingsScreenCoui(state: LabSettingsUiState, actions: LabSettingsActions
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         if (state.provider == LabProvider.Free) {
                             // The two free models are a choice between two options, so they get the

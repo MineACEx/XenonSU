@@ -58,6 +58,10 @@ import me.weishu.kernelsu.ui.component.profile.TemplateConfig
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.listAppProfileTemplates
 import me.weishu.kernelsu.ui.util.ownerNameForUid
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
@@ -102,8 +106,9 @@ fun AppProfileScreenCoui(
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             TopBar(
                 onBack = actions.onBack,
@@ -201,8 +206,9 @@ private fun AppProfileInner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
-                .padding(bottom = 12.dp),
-            insideMargin = PaddingValues(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp)
+                .padding(bottom = 12.dp).glassCardModifier(),
+            insideMargin = PaddingValues(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+            colors = glassCardColors(),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -310,7 +316,8 @@ private fun AppProfileInner(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .padding(bottom = 12.dp),
+                    .padding(bottom = 12.dp).glassCardModifier(),
+                colors = glassCardColors(),
             ) {
                 SwitchPreference(
                     startAction = {
@@ -397,7 +404,8 @@ private fun AppProfileInner(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .padding(bottom = if (rootMode != Mode.Default) 12.dp else 0.dp),
+                    .padding(bottom = if (rootMode != Mode.Default) 12.dp else 0.dp).glassCardModifier(),
+                colors = glassCardColors(),
             ) {
                 AnimatedVisibility(
                     visible = rootMode == Mode.Template,
@@ -434,7 +442,8 @@ private fun AppProfileInner(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .padding(bottom = if (nonRootMode != Mode.Default) 12.dp else 0.dp),
+                    .padding(bottom = if (nonRootMode != Mode.Default) 12.dp else 0.dp).glassCardModifier(),
+                colors = glassCardColors(),
             ) {
                 AnimatedVisibility(
                     visible = nonRootMode == Mode.Custom,
@@ -460,7 +469,8 @@ private fun AppProfileInner(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .padding(bottom = 12.dp),
+                    .padding(bottom = 12.dp).glassCardModifier(),
+                colors = glassCardColors(),
             ) {
                 Spacer(Modifier.height(3.dp))
                 affectedApps.forEachIndexed { index, app ->
@@ -620,7 +630,8 @@ private fun ProfileBox(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 12.dp).glassCardModifier(),
+        colors = glassCardColors(),
     ) {
         OverlayDropdownPreference(
             title = stringResource(R.string.profile),

@@ -117,7 +117,11 @@ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
 import me.weishu.kernelsu.ui.util.getFileName
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
+import me.weishu.kernelsu.ui.util.pageContainerColor
 import me.weishu.kernelsu.ui.util.reboot
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.ModuleTranslationState
@@ -279,9 +283,11 @@ fun ModulePagerCoui(
 
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val customBgActive = LocalCustomBgActive.current
+    val barColor = if (blurActive || customBgActive) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 searchStatus.TopAppBarAnim(backgroundColor = barColor) {
@@ -833,7 +839,9 @@ fun ModuleItem(
     Card(
         modifier = Modifier
             .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp),
+            .padding(bottom = 12.dp)
+            .glassCardModifier(),
+        colors = glassCardColors(),
         // SukiSU's AppCard carries no inside margin: the content pads itself, so the rule below
         // can run the full card width. With a 16dp inside margin the divider was inset on both
         // sides and read as a short line floating in the middle of the card.

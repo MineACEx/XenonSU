@@ -2,7 +2,65 @@ package me.weishu.kernelsu.ui.screen.home
 
 import androidx.compose.runtime.Immutable
 import me.weishu.kernelsu.KernelVersion
+import me.weishu.kernelsu.data.home.HomeCardEntry
+import me.weishu.kernelsu.data.home.HomeCardLayout
+import me.weishu.kernelsu.data.home.HomeCardSize
+import me.weishu.kernelsu.data.home.HomeCardType
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
+
+/** Snapshot of key kernel feature toggles shown in the optional Kernel Features Home card. */
+@Immutable
+data class KernelFeatureSummary(
+    val suCompatEnabled: Boolean? = null,
+    val kernelUmountEnabled: Boolean? = null,
+    val selinuxHideEnabled: Boolean? = null,
+    val sulogEnabled: Boolean? = null,
+)
+
+/** Live RAM, /data storage, and battery metrics for optional Home dashboard cards. */
+@Immutable
+data class DeviceMetrics(
+    val ramUsedBytes: Long = 0L,
+    val ramTotalBytes: Long = 0L,
+    val storageUsedBytes: Long = 0L,
+    val storageTotalBytes: Long = 0L,
+    val batteryLevel: Int = -1,
+    val batteryCharging: Boolean = false,
+    val batteryTempC: Float? = null,
+    val batteryVoltageMv: Int = 0,
+)
+
+/** A/B slot, uptime, CPU load, network, Android release, security patch, and verified boot info. */
+@Immutable
+data class BootSystemDetails(
+    val slotSuffix: String = "",
+    val uptimeMs: Long = 0L,
+    val androidRelease: String = "",
+    val securityPatch: String = "",
+    val verifiedBootState: String = "",
+    val cpuCores: Int = 0,
+    val loadAvg1m: String = "",
+    val abi: String = "",
+    val sdkInt: Int = 0,
+    val networkTransport: String = "",
+    val localIp: String = "",
+    val networkInterface: String = "",
+)
+
+/** Enabled/disabled module counts plus up to 3 modules exposing quick Action scripts. */
+@Immutable
+data class ModuleQuickItem(
+    val id: String,
+    val name: String,
+)
+
+@Immutable
+data class ModuleQuickSummary(
+    val total: Int = 0,
+    val enabled: Int = 0,
+    val disabled: Int = 0,
+    val actionModules: List<ModuleQuickItem> = emptyList(),
+)
 
 @Immutable
 data class HomeUiState(
@@ -28,6 +86,13 @@ data class HomeUiState(
     val superuserCount: Int? = null,
     /** Installed modules; null when ksud could not answer. */
     val moduleCount: Int? = null,
+    /** Ordered list of visible Home cards (with sizes) customized by the user. */
+    val cards: List<HomeCardEntry> = HomeCardLayout.DEFAULT_CARDS,
+    /** Read-only summary of core kernel switches for the optional Kernel Features card. */
+    val kernelFeatures: KernelFeatureSummary = KernelFeatureSummary(),
+    val deviceMetrics: DeviceMetrics = DeviceMetrics(),
+    val bootDetails: BootSystemDetails = BootSystemDetails(),
+    val moduleSummary: ModuleQuickSummary = ModuleQuickSummary(),
 ) {
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
@@ -78,4 +143,18 @@ data class HomeActions(
     val onJailbreakClick: () -> Unit = {},
     val onSuperuserClick: () -> Unit = {},
     val onModuleClick: () -> Unit = {},
+    val onRemoveCard: (HomeCardType) -> Unit = {},
+    val onAddCard: (HomeCardType) -> Unit = {},
+    val onMoveCard: (Int, Int) -> Unit = { _, _ -> },
+    val onResizeCard: (HomeCardType, HomeCardSize) -> Unit = { _, _ -> },
+    val onToggleCardSize: (HomeCardType) -> Unit = {},
+    val onResetCards: () -> Unit = {},
+    val onOpenLab: () -> Unit = {},
+    val onOpenZipAudit: () -> Unit = {},
+    val onOpenSulog: () -> Unit = {},
+    val onOpenPartitionBackup: () -> Unit = {},
+    val onOpenTemplates: () -> Unit = {},
+    val onOpenHiddenApps: () -> Unit = {},
+    val onExecuteModuleAction: (String) -> Unit = {},
+    val onReboot: (String) -> Unit = {},
 )

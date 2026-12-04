@@ -92,6 +92,10 @@ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.isDownloadAvailable
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberContentReady
@@ -220,9 +224,10 @@ fun ModuleRepoScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 searchStatus.TopAppBarAnim(backgroundColor = barColor) {
@@ -342,13 +347,14 @@ val translation = if (translations.containsKey(module.moduleId)) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp),
+                                .padding(bottom = 12.dp).glassCardModifier(),
                             insideMargin = PaddingValues(16.dp),
                             showIndication = true,
                             pressFeedbackType = PressFeedbackType.Sink,
                             onClick = {
                                 actions.onOpenRepoDetail(module)
-                            }
+                            },
+                            colors = glassCardColors(),
                         ) {
                             Box {
                                 Column(
@@ -532,10 +538,12 @@ val translation = if (translations.containsKey(module.moduleId)) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 12.dp)
-                                        .padding(bottom = 12.dp),
+                                        .padding(bottom = 12.dp).glassCardModifier(),
                                     insideMargin = PaddingValues(16.dp),
                                     showIndication = true,
-                                    onClick = { actions.onOpenRepoDetail(module) }) {
+                                    onClick = { actions.onOpenRepoDetail(module) },
+                                    colors = glassCardColors(),
+) {
                                     Box {
                                     Column(modifier = Modifier.padding(end = if (module.summary.isNotEmpty()) 32.dp else 0.dp)) {
                                         if (module.moduleName.isNotEmpty()) {
@@ -999,7 +1007,8 @@ fun ReleasesPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp)
-                        .padding(bottom = 12.dp)
+                        .padding(bottom = 12.dp).glassCardModifier(),
+                    colors = glassCardColors(),
                 ) {
                     Column {
                         Row(
@@ -1275,8 +1284,9 @@ private fun InfoCardCoui(title: String, rows: List<@Composable () -> Unit>) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .padding(bottom = 6.dp),
-        insideMargin = PaddingValues(16.dp)
+            .padding(bottom = 6.dp).glassCardModifier(),
+        insideMargin = PaddingValues(16.dp),
+        colors = glassCardColors(),
     ) {
         Column {
             rows.forEachIndexed { index, row ->
@@ -1471,7 +1481,7 @@ fun ModuleRepoDetailScreenCoui(
 
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val detailBarColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val detailBarColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     val tabs = listOf(
         stringResource(R.string.tab_readme), stringResource(R.string.tab_releases), stringResource(R.string.tab_info)
@@ -1484,6 +1494,7 @@ fun ModuleRepoDetailScreenCoui(
     val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(

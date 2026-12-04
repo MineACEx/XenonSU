@@ -56,6 +56,15 @@ class MainActivityViewModel(
             uiMode = UiMode.fromValue(settingRepo.uiMode),
             launcherIcon = settingRepo.launcherIcon,
             accentFollowsIcon = settingRepo.accentFollowsIcon,
+            customBackgroundEnabled = settingRepo.customBackgroundEnabled,
+            customBackgroundCardBlur = settingRepo.customBackgroundCardBlur,
+            customBackgroundDim = settingRepo.customBackgroundDim,
+            customBackgroundCardOpacity = settingRepo.customBackgroundCardOpacity,
+            customBackgroundCardBlurRadius = settingRepo.customBackgroundCardBlurRadius,
+            customBackgroundCardBorder = settingRepo.customBackgroundCardBorder,
+            tabBarOpacity = settingRepo.tabBarOpacity,
+            tabBarBlurRadius = settingRepo.tabBarBlurRadius,
+            customBackgroundVersion = settingRepo.customBackgroundVersion,
         )
     }
 
@@ -79,6 +88,15 @@ class MainActivityViewModel(
             "enable_swipe_dismiss",
             "pager_interception_mode",
             "ui_mode",
+            "custom_bg_enabled",
+            "custom_bg_card_blur",
+            "custom_bg_dim",
+            "custom_bg_card_opacity",
+            "custom_bg_card_blur_radius",
+            "custom_bg_card_border",
+            "tab_bar_opacity",
+            "tab_bar_blur_radius",
+            "custom_bg_version",
         )
     }
 }

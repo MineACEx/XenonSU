@@ -120,6 +120,11 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data class LabExplainDetail(val moduleId: String) : Route
 
+    /** Pre-flash read-only AI security audit of a local module ZIP. */
+    @Parcelize
+    @Serializable
+    data object LabZipAudit : Route
+
     /** Export and restore the configuration groups. */
     @Parcelize
     @Serializable

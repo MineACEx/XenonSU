@@ -43,6 +43,10 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
@@ -87,9 +91,10 @@ internal fun InstallScreenCoui(
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             TopBar(
                 onBack = actions.onBack,
@@ -121,7 +126,8 @@ internal fun InstallScreenCoui(
             ) {
                 item {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         SelectInstallMethod(
                             state = uiState,
@@ -150,7 +156,8 @@ internal fun InstallScreenCoui(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 12.dp),
+                                .padding(top = 12.dp).glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             OverlayDropdownPreference(
                                 items = partitionItems,
@@ -180,7 +187,8 @@ internal fun InstallScreenCoui(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 12.dp),
+                                .padding(top = 12.dp).glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             CheckboxPreference(
                                 title = stringResource(id = R.string.install_force_backup),
@@ -193,7 +201,8 @@ internal fun InstallScreenCoui(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp),
+                            .padding(top = 12.dp).glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         BasicComponent(
                             title = stringResource(id = R.string.install_upload_lkm_file),
@@ -239,7 +248,8 @@ internal fun InstallScreenCoui(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp),
+                            .padding(top = 12.dp).glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         BasicComponent(
                             title = stringResource(id = R.string.advanced_options),

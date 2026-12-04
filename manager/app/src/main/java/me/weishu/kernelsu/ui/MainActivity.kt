@@ -94,6 +94,7 @@ import me.weishu.kernelsu.ui.screen.lab.LabSettingsScreen
 import me.weishu.kernelsu.ui.screen.lab.LabConflictScreen
 import me.weishu.kernelsu.ui.screen.lab.LabExplainScreen
 import me.weishu.kernelsu.ui.screen.lab.LabExplainDetailScreen
+import me.weishu.kernelsu.ui.screen.lab.LabZipAuditScreen
 import me.weishu.kernelsu.ui.screen.backup.BackupScreen
 import me.weishu.kernelsu.ui.screen.backup.PartitionBackupScreen
 import me.weishu.kernelsu.data.repository.LauncherIcon
@@ -110,6 +111,14 @@ import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.getSuperuserCount
 import me.weishu.kernelsu.ui.util.install
+import me.weishu.kernelsu.ui.util.CustomBackgroundHost
+import me.weishu.kernelsu.ui.util.CustomBackgroundLayer
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.LocalCustomBgCardBlur
+import me.weishu.kernelsu.ui.util.LocalCustomBgLivePreview
+import me.weishu.kernelsu.ui.util.LocalCustomBgState
+import me.weishu.kernelsu.ui.util.drawCustomBackground
+import me.weishu.kernelsu.ui.util.pageContainerColor
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.ui.util.rememberPopupMaterialBlurProvider
 import me.weishu.kernelsu.ui.util.rememberMaterialBackdropProvider
@@ -148,12 +157,24 @@ import androidx.compose.foundation.layout.fillMaxSize
  */
 @Composable
 private fun PopupBlurEntry(content: @Composable () -> Unit) {
-    val enableBlur = LocalEnableBlur.current
+    val enableBlur = LocalEnableBlur.current || LocalCustomBgCardBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
+    val uiMode = LocalUiMode.current
+    val fallbackColor = when (uiMode) {
+        UiMode.Material -> MaterialTheme.colorScheme.surfaceContainer
+        UiMode.Coui -> COUITheme.colorScheme.backgroundWithCard
+    }
     CompositionLocalProvider(
         LocalPopupMaterialBlur provides rememberPopupMaterialBlurProvider(backdrop),
     ) {
-        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+        ) {
+            // Paint an opaque route-local base (custom wallpaper when active, theme surface
+            // otherwise) so pushed sub-pages completely occlude MainScreen underneath in NavDisplay.
+            CustomBackgroundLayer(fallbackColor = fallbackColor)
             content()
         }
     }
@@ -300,7 +321,13 @@ class MainActivity : ComponentActivity() {
                             entry<Route.About>(swipeDismiss = swipeDismiss) { PopupBlurEntry { AboutScreen() } }
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { PopupBlurEntry { SulogScreen() } }
                             entry<Route.HiddenApps>(swipeDismiss = swipeDismiss) { PopupBlurEntry { HiddenAppsScreen(navigator) } }
-                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { PopupBlurEntry { ColorPaletteScreen() } }
+                            // ColorPalette has multiple full-width horizontal sliders; keeping
+                            // NavDisplay's full-screen swipeDismiss off avoids stealing slider
+                            // drags or tearing down pointer streams mid-drag (system edge-back
+                            // gesture and the top-left Back button continue to work normally).
+                            entry<Route.ColorPalette>(swipeDismiss = NavSwipeDirection.None) {
+                                PopupBlurEntry { ColorPaletteScreen() }
+                            }
                             // Every pushed page goes through PopupBlurEntry. The pages that were
                             // missing it (profile, template, module repo) had dropdowns and overflow
                             // menus that sampled a null backdrop, so those menus came up flat with no
@@ -351,6 +378,7 @@ class MainActivity : ComponentActivity() {
                             entry<Route.LabExplainDetail>(swipeDismiss = swipeDismiss) { key ->
                                 PopupBlurEntry { LabExplainDetailScreen(key.moduleId) }
                             }
+                            entry<Route.LabZipAudit>(swipeDismiss = swipeDismiss) { PopupBlurEntry { LabZipAuditScreen() } }
                             entry<Route.Backup>(swipeDismiss = swipeDismiss) { PopupBlurEntry { BackupScreen() } }
                             entry<Route.PartitionBackup>(swipeDismiss = swipeDismiss) { PopupBlurEntry { PartitionBackupScreen() } }
                             entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
@@ -360,12 +388,26 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    when (uiMode) {
-                        UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ) { navDisplay() }
+                    CustomBackgroundHost(
+                        enabled = uiState.customBackgroundEnabled,
+                        bitmapVersion = uiState.customBackgroundVersion,
+                        dimAlpha = uiState.customBackgroundDim,
+                        cardOpacity = uiState.customBackgroundCardOpacity,
+                        cardBlurRadius = uiState.customBackgroundCardBlurRadius,
+                        cardBorderEnabled = uiState.customBackgroundCardBorder,
+                        tabBarOpacity = uiState.tabBarOpacity,
+                        tabBarBlurRadius = uiState.tabBarBlurRadius,
+                        cardBlurEnabled = uiState.customBackgroundCardBlur,
+                    ) {
+                        when (uiMode) {
+                            UiMode.Material -> androidx.compose.material3.Scaffold(
+                                containerColor = pageContainerColor(MaterialTheme.colorScheme.surfaceContainer)
+                            ) { navDisplay() }
 
-                        UiMode.Coui -> Scaffold { navDisplay() }
+                            UiMode.Coui -> Scaffold(
+                                containerColor = pageContainerColor()
+                            ) { navDisplay() }
+                        }
                     }
                     SideEffect { contentReady = true }
                 }
@@ -382,6 +424,9 @@ class MainActivity : ComponentActivity() {
 
 val LocalMainPagerState = staticCompositionLocalOf<MainPagerState> { error("LocalMainPagerState not provided") }
 
+/** Allows child tabs (e.g., Home dashboard edit/drag/resize) to temporarily lock HorizontalPager swipes. */
+val LocalMainPagerScrollLock = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
+
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun MainScreen(
@@ -390,7 +435,7 @@ fun MainScreen(
     onPageChanged: (Int) -> Unit = {},
 ) {
     val navController = LocalNavigator.current
-    val enableBlur = LocalEnableBlur.current
+    val enableBlur = LocalEnableBlur.current || LocalCustomBgCardBlur.current
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
     val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
@@ -408,6 +453,8 @@ fun MainScreen(
     }
     val interceptPagerGestures = pagerMode == PagerInterceptionMode.CrossAxisInterceptor
     var userScrollEnabled by remember(isFullFeatured) { mutableStateOf(isFullFeatured) }
+    var pagerScrollLocked by remember { mutableStateOf(false) }
+    val effectivePagerScrollEnabled = userScrollEnabled && !pagerScrollLocked
 
     val enableNavigationBadge = LocalEnableNavigationBadge.current
     val badgeEnabled = enableNavigationBadge && isFullFeatured
@@ -468,8 +515,14 @@ fun MainScreen(
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Coui -> COUITheme.colorScheme.backgroundWithCard
     }
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
     val backdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
+        if (bgState.active && bgState.bitmap != null) {
+            drawCustomBackground(bgState, dimOverride = livePreview?.dimOverride)
+        } else {
+            drawRect(surfaceColor)
+        }
         drawContent()
     }
 
@@ -492,16 +545,26 @@ fun MainScreen(
     // recorded pager content.
     CompositionLocalProvider(
         LocalMainPagerState provides mainPagerState,
+        LocalMainPagerScrollLock provides { locked -> pagerScrollLocked = locked },
     ) {
         val contentReady = rememberContentReady()
         val pagerContent = @Composable { bottomInnerPadding: Dp ->
-            Box(modifier = if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier),
+            ) {
+                // Paint the opaque custom wallpaper (or theme surface) DIRECTLY inside
+                // `layerBackdrop(blurBackdrop)` (which is itself inside `couiBackdrop`), so BOTH
+                // dropdown menus (`LocalPopupMaterialBlur`) AND the COUI-Kit bottom bar always
+                // capture the live opaque wallpaper + page cards.
+                CustomBackgroundLayer(fallbackColor = surfaceColor)
                 HorizontalPager(
                     modifier = Modifier
                         .pagerGestureOverride(
                             pagerState = mainPagerState.pagerState,
                             mode = pagerMode,
-                            enabled = userScrollEnabled,
+                            enabled = effectivePagerScrollEnabled,
                         )
                         // The bottom bar reads LocalMaterialBackdrop, which is bridged from
                         // blurBackdrop above. This second attachment is what the capsule samples for
@@ -518,7 +581,7 @@ fun MainScreen(
                     state = mainPagerState.pagerState,
                     beyondViewportPageCount = if (contentReady) 3 else 0,
                     overscrollEffect = null,
-                    userScrollEnabled = userScrollEnabled && !interceptPagerGestures,
+                    userScrollEnabled = effectivePagerScrollEnabled && !interceptPagerGestures,
                     pageNestedScrollConnection = if (interceptPagerGestures) {
                         PagerGestureNestedScrollConnection
                     } else {
@@ -558,7 +621,7 @@ fun MainScreen(
 
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = pageContainerColor(MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Row {
                         SideRail(navigationBadge)
@@ -572,7 +635,9 @@ fun MainScreen(
                     }
                 }
 
-                UiMode.Coui -> Scaffold { _ ->
+                UiMode.Coui -> Scaffold(
+                    containerColor = pageContainerColor()
+                ) { _ ->
                     Row {
                         SideRail(navigationBadge)
                         Box(
@@ -626,12 +691,15 @@ fun MainScreen(
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = pageContainerColor(MaterialTheme.colorScheme.surfaceContainer)
                 ) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
 
-                UiMode.Coui -> Scaffold(bottomBar = bottomBar) { innerPadding ->
+                UiMode.Coui -> Scaffold(
+                    bottomBar = bottomBar,
+                    containerColor = surfaceColor,
+                ) { innerPadding ->
                     Box(modifier = Modifier.fillMaxSize().couiBackdrop(couiKitBackdrop)) {
                         pagerContent(innerPadding.calculateBottomPadding())
                     }

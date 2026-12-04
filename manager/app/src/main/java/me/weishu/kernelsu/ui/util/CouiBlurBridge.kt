@@ -31,9 +31,15 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 fun rememberAppBackdrop(enabled: Boolean): LayerBackdrop? {
     if (!enabled || !isRuntimeShaderSupported()) return null
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
     val background = COUITheme.colorScheme.backgroundWithCard
     return rememberLayerBackdrop {
-        drawRect(background)
+        if (bgState.active && bgState.bitmap != null) {
+            drawCustomBackground(bgState, dimOverride = livePreview?.dimOverride)
+        } else {
+            drawRect(background)
+        }
         drawContent()
     }
 }

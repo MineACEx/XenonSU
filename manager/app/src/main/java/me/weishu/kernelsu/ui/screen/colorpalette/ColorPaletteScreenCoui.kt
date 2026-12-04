@@ -36,7 +36,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.BlurCircular
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.BorderOuter
+import androidx.compose.material.icons.rounded.Brightness6
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.CallToAction
 import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Description
@@ -49,6 +56,8 @@ import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,6 +94,11 @@ import me.weishu.kernelsu.ui.component.miuix.ScaleDialog
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.keyColorOptions
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.LocalCustomBgLivePreview
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
+import me.weishu.kernelsu.ui.util.pageContainerColor
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
@@ -116,12 +130,14 @@ fun ColorPaletteScreenCoui(
     val enableBlurState = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlurState)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val customBgActive = LocalCustomBgActive.current
+    val barColor = if (blurActive || customBgActive) Color.Transparent else colorScheme.backgroundWithCard
     val uiState = state.uiState
     val currentColorMode = state.currentColorMode
     val isDark = currentColorMode.isDark || currentColorMode.isSystem && isSystemInDarkTheme()
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             // Same bar as the other pages: handing the scroll behaviour to BlurredBar is what makes
             // it fade and grow its light band as the content scrolls under it.
@@ -154,9 +170,19 @@ fun ColorPaletteScreenCoui(
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         val showScaleDialog = rememberSaveable { mutableStateOf(false) }
-        // While a slider is expanded or being dragged the list stops scrolling, so a horizontal
-        // drag on the thumb is not stolen by the vertical scroll gesture.
+        val livePreview = LocalCustomBgLivePreview.current
+        // While any slider is being dragged, lock vertical list scrolling so vertical jitter
+        // never steals a horizontal thumb drag.
         var sliderActive by remember { mutableStateOf(false) }
+        DisposableEffect(Unit) {
+            onDispose {
+                livePreview?.dimOverride = null
+                livePreview?.cardOpacityOverride = null
+                livePreview?.cardBlurRadiusOverride = null
+                livePreview?.tabBarOpacityOverride = null
+                livePreview?.tabBarBlurRadiusOverride = null
+            }
+        }
 
         Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
             LazyColumn(
@@ -199,7 +225,9 @@ fun ColorPaletteScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_monet),
@@ -311,7 +339,277 @@ fun ColorPaletteScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
+                    ) {
+                        SwitchPreference(
+                            title = stringResource(id = R.string.settings_custom_bg),
+                            summary = stringResource(id = R.string.settings_custom_bg_summary),
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Image,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = stringResource(id = R.string.settings_custom_bg),
+                                    tint = colorScheme.labelPrimary,
+                                )
+                            },
+                            checked = uiState.customBackgroundEnabled,
+                            onCheckedChange = actions.onSetCustomBackgroundEnabled,
+                        )
+                        AnimatedVisibility(visible = uiState.customBackgroundEnabled) {
+                            Column {
+                                CardRowDivider()
+                                ArrowPreference(
+                                    title = stringResource(id = R.string.settings_custom_bg_pick),
+                                    summary = stringResource(
+                                        id = if (uiState.hasCustomBackground) {
+                                            R.string.settings_custom_bg_pick_selected
+                                        } else {
+                                            R.string.settings_custom_bg_pick_empty
+                                        }
+                                    ),
+                                    startAction = {
+                                        Icon(
+                                            Icons.Rounded.PhotoLibrary,
+                                            modifier = Modifier.padding(end = 6.dp),
+                                            contentDescription = stringResource(id = R.string.settings_custom_bg_pick),
+                                            tint = colorScheme.labelPrimary,
+                                        )
+                                    },
+                                    onClick = actions.onPickCustomBackground,
+                                )
+                                if (uiState.hasCustomBackground) {
+                                    CardRowDivider()
+                                    var dimValue by remember { mutableFloatStateOf(uiState.customBackgroundDim) }
+                                    var dimDragging by remember { mutableStateOf(false) }
+                                    LaunchedEffect(uiState.customBackgroundDim) {
+                                        if (!dimDragging) dimValue = uiState.customBackgroundDim
+                                    }
+                                    ArrowPreference(
+                                        title = stringResource(id = R.string.settings_custom_bg_dim),
+                                        summary = stringResource(id = R.string.settings_custom_bg_dim_summary),
+                                        startAction = {
+                                            Icon(
+                                                Icons.Rounded.Brightness6,
+                                                modifier = Modifier.padding(end = 6.dp),
+                                                contentDescription = stringResource(id = R.string.settings_custom_bg_dim),
+                                                tint = colorScheme.labelPrimary,
+                                            )
+                                        },
+                                        endActions = {
+                                            Text(
+                                                text = "${(dimValue * 100).roundToInt()}%",
+                                                color = colorScheme.labelSecondary,
+                                            )
+                                        },
+                                        onClick = {},
+                                        bottomAction = {
+                                            Slider(
+                                                modifier = Modifier.pointerInput(Unit) {
+                                                    awaitEachGesture {
+                                                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                        sliderActive = true
+                                                        dimDragging = true
+                                                        try {
+                                                            do {
+                                                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                            } while (event.changes.any { it.pressed })
+                                                        } finally {
+                                                            sliderActive = false
+                                                            dimDragging = false
+                                                        }
+                                                    }
+                                                },
+                                                value = dimValue,
+                                                onValueChange = {
+                                                    dimValue = it
+                                                    livePreview?.dimOverride = it
+                                                },
+                                                onValueChangeFinished = {
+                                                    livePreview?.dimOverride = null
+                                                    actions.onSetCustomBackgroundDim(dimValue)
+                                                },
+                                                valueRange = 0f..0.75f,
+                                                showKeyPoints = false,
+                                                hapticEffect = SliderDefaults.SliderHapticEffect.None,
+                                            )
+                                        },
+                                    )
+                                    CardRowDivider()
+                                    var cardOpacityValue by remember { mutableFloatStateOf(uiState.customBackgroundCardOpacity) }
+                                    var cardOpacityDragging by remember { mutableStateOf(false) }
+                                    LaunchedEffect(uiState.customBackgroundCardOpacity) {
+                                        if (!cardOpacityDragging) cardOpacityValue = uiState.customBackgroundCardOpacity
+                                    }
+                                    ArrowPreference(
+                                        title = stringResource(id = R.string.settings_custom_bg_card_opacity),
+                                        summary = stringResource(id = R.string.settings_custom_bg_card_opacity_summary),
+                                        startAction = {
+                                            Icon(
+                                                Icons.Rounded.Opacity,
+                                                modifier = Modifier.padding(end = 6.dp),
+                                                contentDescription = stringResource(id = R.string.settings_custom_bg_card_opacity),
+                                                tint = colorScheme.labelPrimary,
+                                            )
+                                        },
+                                        endActions = {
+                                            Text(
+                                                text = "${(cardOpacityValue * 100).roundToInt()}%",
+                                                color = colorScheme.labelSecondary,
+                                            )
+                                        },
+                                        onClick = {},
+                                        bottomAction = {
+                                            Slider(
+                                                modifier = Modifier.pointerInput(Unit) {
+                                                    awaitEachGesture {
+                                                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                        sliderActive = true
+                                                        cardOpacityDragging = true
+                                                        try {
+                                                            do {
+                                                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                            } while (event.changes.any { it.pressed })
+                                                        } finally {
+                                                            sliderActive = false
+                                                            cardOpacityDragging = false
+                                                        }
+                                                    }
+                                                },
+                                                value = cardOpacityValue,
+                                                onValueChange = {
+                                                    cardOpacityValue = it
+                                                    livePreview?.cardOpacityOverride = it
+                                                },
+                                                onValueChangeFinished = {
+                                                    livePreview?.cardOpacityOverride = null
+                                                    actions.onSetCustomBackgroundCardOpacity(cardOpacityValue)
+                                                },
+                                                valueRange = 0.10f..0.95f,
+                                                showKeyPoints = false,
+                                                hapticEffect = SliderDefaults.SliderHapticEffect.None,
+                                            )
+                                        },
+                                    )
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        CardRowDivider()
+                                        SwitchPreference(
+                                            title = stringResource(id = R.string.settings_custom_bg_card_blur),
+                                            summary = stringResource(id = R.string.settings_custom_bg_card_blur_summary),
+                                            startAction = {
+                                                Icon(
+                                                    Icons.Rounded.BlurCircular,
+                                                    modifier = Modifier.padding(end = 6.dp),
+                                                    contentDescription = stringResource(id = R.string.settings_custom_bg_card_blur),
+                                                    tint = colorScheme.labelPrimary,
+                                                )
+                                            },
+                                            checked = uiState.customBackgroundCardBlur,
+                                            onCheckedChange = actions.onSetCustomBackgroundCardBlur,
+                                        )
+                                        AnimatedVisibility(visible = uiState.customBackgroundCardBlur) {
+                                            Column {
+                                                CardRowDivider()
+                                                var blurRadiusValue by remember {
+                                                    mutableFloatStateOf(uiState.customBackgroundCardBlurRadius)
+                                                }
+                                                var blurRadiusDragging by remember { mutableStateOf(false) }
+                                                LaunchedEffect(uiState.customBackgroundCardBlurRadius) {
+                                                    if (!blurRadiusDragging) blurRadiusValue = uiState.customBackgroundCardBlurRadius
+                                                }
+                                                ArrowPreference(
+                                                    title = stringResource(id = R.string.settings_custom_bg_card_blur_radius),
+                                                    summary = stringResource(id = R.string.settings_custom_bg_card_blur_radius_summary),
+                                                    startAction = {
+                                                        Icon(
+                                                            Icons.Rounded.BlurOn,
+                                                            modifier = Modifier.padding(end = 6.dp),
+                                                            contentDescription = stringResource(id = R.string.settings_custom_bg_card_blur_radius),
+                                                            tint = colorScheme.labelPrimary,
+                                                        )
+                                                    },
+                                                    endActions = {
+                                                        Text(
+                                                            text = "${blurRadiusValue.roundToInt()}",
+                                                            color = colorScheme.labelSecondary,
+                                                        )
+                                                    },
+                                                    onClick = {},
+                                                    bottomAction = {
+                                                        Slider(
+                                                            modifier = Modifier.pointerInput(Unit) {
+                                                                awaitEachGesture {
+                                                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                                    sliderActive = true
+                                                                    blurRadiusDragging = true
+                                                                    try {
+                                                                        do {
+                                                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                                        } while (event.changes.any { it.pressed })
+                                                                    } finally {
+                                                                        sliderActive = false
+                                                                        blurRadiusDragging = false
+                                                                    }
+                                                                }
+                                                            },
+                                                            value = blurRadiusValue,
+                                                            onValueChange = {
+                                                                blurRadiusValue = it
+                                                                livePreview?.cardBlurRadiusOverride = it
+                                                            },
+                                                            onValueChangeFinished = {
+                                                                livePreview?.cardBlurRadiusOverride = null
+                                                                actions.onSetCustomBackgroundCardBlurRadius(blurRadiusValue)
+                                                            },
+                                                            valueRange = 10f..90f,
+                                                            showKeyPoints = false,
+                                                            hapticEffect = SliderDefaults.SliderHapticEffect.None,
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
+                                    CardRowDivider()
+                                    SwitchPreference(
+                                        title = stringResource(id = R.string.settings_custom_bg_card_border),
+                                        summary = stringResource(id = R.string.settings_custom_bg_card_border_summary),
+                                        startAction = {
+                                            Icon(
+                                                Icons.Rounded.BorderOuter,
+                                                modifier = Modifier.padding(end = 6.dp),
+                                                contentDescription = stringResource(id = R.string.settings_custom_bg_card_border),
+                                                tint = colorScheme.labelPrimary,
+                                            )
+                                        },
+                                        checked = uiState.customBackgroundCardBorder,
+                                        onCheckedChange = actions.onSetCustomBackgroundCardBorder,
+                                    )
+                                    CardRowDivider()
+                                    ArrowPreference(
+                                        title = stringResource(id = R.string.settings_custom_bg_clear),
+                                        startAction = {
+                                            Icon(
+                                                Icons.Rounded.DeleteOutline,
+                                                modifier = Modifier.padding(end = 6.dp),
+                                                contentDescription = stringResource(id = R.string.settings_custom_bg_clear),
+                                                tint = colorScheme.error,
+                                            )
+                                        },
+                                        onClick = actions.onClearCustomBackground,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             SwitchPreference(
@@ -348,12 +646,128 @@ fun ColorPaletteScreenCoui(
                                 actions.onSetEnableNavigationBadge(it)
                             }
                         )
+                        CardRowDivider()
+                        var tabOpacityValue by remember { mutableFloatStateOf(uiState.tabBarOpacity) }
+                        var tabOpacityDragging by remember { mutableStateOf(false) }
+                        LaunchedEffect(uiState.tabBarOpacity) {
+                            if (!tabOpacityDragging) tabOpacityValue = uiState.tabBarOpacity
+                        }
+                        ArrowPreference(
+                            title = stringResource(id = R.string.settings_tab_bar_opacity),
+                            summary = stringResource(id = R.string.settings_tab_bar_opacity_summary),
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Opacity,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = stringResource(id = R.string.settings_tab_bar_opacity),
+                                    tint = colorScheme.labelPrimary,
+                                )
+                            },
+                            endActions = {
+                                Text(
+                                    text = "${(tabOpacityValue * 100).roundToInt()}%",
+                                    color = colorScheme.labelSecondary,
+                                )
+                            },
+                            onClick = {},
+                            bottomAction = {
+                                Slider(
+                                    modifier = Modifier.pointerInput(Unit) {
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                            sliderActive = true
+                                            tabOpacityDragging = true
+                                            try {
+                                                do {
+                                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                } while (event.changes.any { it.pressed })
+                                            } finally {
+                                                sliderActive = false
+                                                tabOpacityDragging = false
+                                            }
+                                        }
+                                    },
+                                    value = tabOpacityValue,
+                                    onValueChange = {
+                                        tabOpacityValue = it
+                                        livePreview?.tabBarOpacityOverride = it
+                                    },
+                                    onValueChangeFinished = {
+                                        livePreview?.tabBarOpacityOverride = null
+                                        actions.onSetTabBarOpacity(tabOpacityValue)
+                                    },
+                                    valueRange = 0.10f..1.0f,
+                                    showKeyPoints = false,
+                                    hapticEffect = SliderDefaults.SliderHapticEffect.None,
+                                )
+                            },
+                        )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            CardRowDivider()
+                            var tabBlurValue by remember { mutableFloatStateOf(uiState.tabBarBlurRadius) }
+                            var tabBlurDragging by remember { mutableStateOf(false) }
+                            LaunchedEffect(uiState.tabBarBlurRadius) {
+                                if (!tabBlurDragging) tabBlurValue = uiState.tabBarBlurRadius
+                            }
+                            ArrowPreference(
+                                title = stringResource(id = R.string.settings_tab_bar_blur_radius),
+                                summary = stringResource(id = R.string.settings_tab_bar_blur_radius_summary),
+                                startAction = {
+                                    Icon(
+                                        Icons.Rounded.BlurCircular,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = stringResource(id = R.string.settings_tab_bar_blur_radius),
+                                        tint = colorScheme.labelPrimary,
+                                    )
+                                },
+                                endActions = {
+                                    Text(
+                                        text = "${tabBlurValue.roundToInt()}",
+                                        color = colorScheme.labelSecondary,
+                                    )
+                                },
+                                onClick = {},
+                                bottomAction = {
+                                    Slider(
+                                        modifier = Modifier.pointerInput(Unit) {
+                                            awaitEachGesture {
+                                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                sliderActive = true
+                                                tabBlurDragging = true
+                                                try {
+                                                    do {
+                                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                    } while (event.changes.any { it.pressed })
+                                                } finally {
+                                                    sliderActive = false
+                                                    tabBlurDragging = false
+                                                }
+                                            }
+                                        },
+                                        value = tabBlurValue,
+                                        onValueChange = {
+                                            tabBlurValue = it
+                                            livePreview?.tabBarBlurRadiusOverride = it
+                                        },
+                                        onValueChangeFinished = {
+                                            livePreview?.tabBarBlurRadiusOverride = null
+                                            actions.onSetTabBarBlurRadius(tabBlurValue)
+                                        },
+                                        valueRange = 0f..80f,
+                                        showKeyPoints = false,
+                                        hapticEffect = SliderDefaults.SliderHapticEffect.None,
+                                    )
+                                },
+                            )
+                        }
                     }
 
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             SwitchPreference(
@@ -506,7 +920,9 @@ fun ColorPaletteScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         var linesValue by remember(uiState.moduleDescriptionMaxLines) { mutableIntStateOf(uiState.moduleDescriptionMaxLines) }
                         BasicComponent(

@@ -80,7 +80,9 @@ class LabSession(
                     // asked again — which is what makes it go on and call the tools it just
                     // announced.
                     val text = turn.text.orEmpty()
-                    if (feature.acceptsAnswer(text)) {
+                    // A tool-less feature has nothing left to read on a later turn, so its first
+                    // text reply is always final (the feature's parser or raw view handles format).
+                    if (feature.tools().isEmpty() || feature.acceptsAnswer(text)) {
                         return Result.success(text)
                     }
                     if (text.isNotBlank()) {

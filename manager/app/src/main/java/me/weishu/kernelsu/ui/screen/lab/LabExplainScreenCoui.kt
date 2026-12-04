@@ -44,6 +44,10 @@ import io.github.suqi8.coui.kmp.basic.IconButton
 import me.weishu.kernelsu.ui.component.markdown.MarkdownContent
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.Motion
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Button
@@ -85,10 +89,11 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.surface
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.surface
     val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -247,9 +252,10 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
+                                        .padding(bottom = 8.dp).glassCardModifier(),
                                     showIndication = true,
                                     onClick = { actions.onSelect(moduleId) },
+                                    colors = glassCardColors(),
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -278,7 +284,7 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
                         // Same card shape as the conflict page: a Card whose content pads itself
                         // 16dp, with labelPrimary/SecondaryVariant labels and a single action.
                         item {
-                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = state.selected,
@@ -305,7 +311,7 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
 
                         if (state.thinking.isNotBlank()) {
                             item {
-                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                     ThinkingDisclosure(
                                         thinking = state.thinking,
                                         streaming = state.running,
@@ -317,7 +323,7 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
 
                         state.error?.let { err ->
                             item {
-                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                     Text(
                                         text = if (err == "not_configured") {
                                             stringResource(R.string.lab_not_configured)
@@ -348,7 +354,7 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
                                 // show an arbitrarily long changelog in a fixed panel. Same shape
                                 // here: the card is capped, the answer scrolls inside it, and the
                                 // LazyColumn keeps scrolling the page around it.
-                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                                Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()

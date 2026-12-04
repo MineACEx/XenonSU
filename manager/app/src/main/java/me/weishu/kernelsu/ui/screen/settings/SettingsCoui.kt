@@ -64,6 +64,10 @@ import me.weishu.kernelsu.ui.component.miuix.SendLogDialog
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
+import me.weishu.kernelsu.ui.util.pageContainerColor
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
@@ -92,12 +96,14 @@ fun SettingPagerCoui(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.surface
+    val customBgActive = LocalCustomBgActive.current
+    val barColor = if (blurActive || customBgActive) Color.Transparent else colorScheme.surface
     val loadingDialog = rememberLoadingDialog()
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     val showSendLogDialog = rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -126,7 +132,9 @@ fun SettingPagerCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         SwitchPreference(
                             title = stringResource(id = R.string.settings_check_update),
@@ -172,7 +180,9 @@ fun SettingPagerCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         val aiLab = stringResource(id = R.string.settings_ai_lab)
                         ArrowPreference(
@@ -196,7 +206,9 @@ fun SettingPagerCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         OverlayDropdownPreference(
                             title = stringResource(id = R.string.settings_ui_mode),
@@ -283,7 +295,9 @@ fun SettingPagerCoui(
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             val profileTemplate = stringResource(id = R.string.settings_profile_template)
                             ArrowPreference(
@@ -306,7 +320,9 @@ fun SettingPagerCoui(
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             val suCompatModeItems = listOf(
                                 stringResource(id = R.string.settings_mode_enable_by_default),
@@ -495,7 +511,9 @@ fun SettingPagerCoui(
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_umount_modules_default),
@@ -550,7 +568,9 @@ fun SettingPagerCoui(
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .glassCardModifier(),
+                            colors = glassCardColors(),
                         ) {
                             val uninstall = stringResource(id = R.string.settings_uninstall)
                             ArrowPreference(
@@ -576,7 +596,9 @@ fun SettingPagerCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         val backup = stringResource(id = R.string.settings_backup)
                         ArrowPreference(
@@ -610,7 +632,9 @@ fun SettingPagerCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         ArrowPreference(
                             title = stringResource(id = R.string.send_log),

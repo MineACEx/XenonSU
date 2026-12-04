@@ -68,6 +68,10 @@ import me.weishu.kernelsu.ui.component.ListPopupDefaults
 import me.weishu.kernelsu.ui.component.miuix.DropdownItem
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import me.weishu.kernelsu.data.lab.TemplateTranslator
 import io.github.suqi8.coui.kmp.basic.Card
@@ -151,9 +155,10 @@ fun AppProfileTemplateScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val barColor = if (blurActive || LocalCustomBgActive.current) Color.Transparent else colorScheme.backgroundWithCard
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             TopBar(
                 onBack = actions.onBack,
@@ -291,10 +296,11 @@ private fun TemplateItem(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = 12.dp).glassCardModifier(),
         onClick = onClick,
         showIndication = true,
-        pressFeedbackType = PressFeedbackType.Sink
+        pressFeedbackType = PressFeedbackType.Sink,
+        colors = glassCardColors(),
     ) {
         Column(
             modifier = Modifier

@@ -42,6 +42,10 @@ import me.weishu.kernelsu.data.backup.PartitionBackupRepository
 import me.weishu.kernelsu.ui.component.coui.CardRowDivider
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
@@ -77,7 +81,7 @@ fun PartitionBackupScreen() {
     val enableBlur = LocalEnableBlur.current
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.surface
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.surface
 
     // Boot-class partitions only. `super` is 13GB on this class of device and `userdata` is the
     // whole of the user's storage: neither belongs behind a checkbox that starts a copy.
@@ -109,6 +113,7 @@ fun PartitionBackupScreen() {
     }
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -158,7 +163,7 @@ fun PartitionBackupScreen() {
 
                 if (repo.isAbDevice) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Text(
                                 text = stringResource(R.string.partition_backup_slot),
                                 fontSize = 13.sp,
@@ -190,7 +195,7 @@ fun PartitionBackupScreen() {
                 }
 
                 item {
-                    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                         repo.partitions.forEachIndexed { index, partition ->
                             if (index > 0) CardRowDivider()
                             CheckboxPreference(
@@ -219,7 +224,7 @@ fun PartitionBackupScreen() {
                 }
 
                 item {
-                    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                    Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                         ArrowPreference(
                             title = if (busy) {
                                 stringResource(R.string.partition_backup_running, progress)

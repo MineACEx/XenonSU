@@ -273,6 +273,49 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("github_mirror", false)
         set(value) = prefs.edit { putBoolean("github_mirror", value) }
 
+    override var homeCardsLayout: String?
+        get() = prefs.getString(me.weishu.kernelsu.data.home.HomeCardLayout.PREF_KEY, null)
+        set(value) = prefs.edit {
+            if (value == null) remove(me.weishu.kernelsu.data.home.HomeCardLayout.PREF_KEY)
+            else putString(me.weishu.kernelsu.data.home.HomeCardLayout.PREF_KEY, value)
+        }
+
+    override var customBackgroundEnabled: Boolean
+        get() = prefs.getBoolean("custom_bg_enabled", false)
+        set(value) = prefs.edit { putBoolean("custom_bg_enabled", value) }
+
+    override var customBackgroundCardBlur: Boolean
+        get() = prefs.getBoolean("custom_bg_card_blur", false)
+        set(value) = prefs.edit { putBoolean("custom_bg_card_blur", value) }
+
+    override var customBackgroundDim: Float
+        get() = prefs.getFloat("custom_bg_dim", 0.25f).coerceIn(0f, 0.75f)
+        set(value) = prefs.edit { putFloat("custom_bg_dim", value.coerceIn(0f, 0.75f)) }
+
+    override var customBackgroundCardOpacity: Float
+        get() = prefs.getFloat("custom_bg_card_opacity", 0.62f).coerceIn(0.10f, 0.95f)
+        set(value) = prefs.edit { putFloat("custom_bg_card_opacity", value.coerceIn(0.10f, 0.95f)) }
+
+    override var customBackgroundCardBlurRadius: Float
+        get() = prefs.getFloat("custom_bg_card_blur_radius", 44f).coerceIn(10f, 90f)
+        set(value) = prefs.edit { putFloat("custom_bg_card_blur_radius", value.coerceIn(10f, 90f)) }
+
+    override var customBackgroundCardBorder: Boolean
+        get() = prefs.getBoolean("custom_bg_card_border", true)
+        set(value) = prefs.edit { putBoolean("custom_bg_card_border", value) }
+
+    override var tabBarOpacity: Float
+        get() = prefs.getFloat("tab_bar_opacity", 0.72f).coerceIn(0.10f, 1.0f)
+        set(value) = prefs.edit { putFloat("tab_bar_opacity", value.coerceIn(0.10f, 1.0f)) }
+
+    override var tabBarBlurRadius: Float
+        get() = prefs.getFloat("tab_bar_blur_radius", 36f).coerceIn(0f, 80f)
+        set(value) = prefs.edit { putFloat("tab_bar_blur_radius", value.coerceIn(0f, 80f)) }
+
+    override var customBackgroundVersion: Long
+        get() = prefs.getLong("custom_bg_version", 0L)
+        set(value) = prefs.edit { putLong("custom_bg_version", value) }
+
     override var moduleSortEnabledFirst: Boolean
         get() = prefs.getBoolean("module_sort_enabled_first", false)
         set(value) = prefs.edit { putBoolean("module_sort_enabled_first", value) }

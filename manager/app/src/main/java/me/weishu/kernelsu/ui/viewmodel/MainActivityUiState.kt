@@ -20,4 +20,13 @@ data class MainActivityUiState(
     val launcherIcon: String = "xenon",
     /** Whether colour-bearing controls take their accent from that mark. */
     val accentFollowsIcon: Boolean = false,
+    val customBackgroundEnabled: Boolean = false,
+    val customBackgroundCardBlur: Boolean = false,
+    val customBackgroundDim: Float = 0.25f,
+    val customBackgroundCardOpacity: Float = 0.62f,
+    val customBackgroundCardBlurRadius: Float = 44f,
+    val customBackgroundCardBorder: Boolean = true,
+    val tabBarOpacity: Float = 0.72f,
+    val tabBarBlurRadius: Float = 36f,
+    val customBackgroundVersion: Long = 0L,
 )

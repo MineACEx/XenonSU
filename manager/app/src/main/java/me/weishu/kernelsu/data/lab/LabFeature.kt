@@ -369,7 +369,11 @@ class ModuleConflictFeature : LabFeature {
 
 /** The registry. Append here when the next feature lands. */
 object LabFeatures {
-    val all: List<LabFeature> = listOf(ModuleConflictFeature(), ModuleExplainFeature())
+    val all: List<LabFeature> = listOf(
+        ModuleConflictFeature(),
+        ModuleExplainFeature(),
+        ZipAuditFeature(),
+    )
 
     fun byId(id: String): LabFeature? = all.firstOrNull { it.id == id }
 }

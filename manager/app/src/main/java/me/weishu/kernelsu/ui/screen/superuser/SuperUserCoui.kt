@@ -120,6 +120,10 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import io.github.suqi8.coui.kmp.basic.FloatingActionButton
 import androidx.compose.animation.core.animateFloatAsState
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
+import me.weishu.kernelsu.ui.util.pageContainerColor
 
 @Composable
 fun SuperUserPagerCoui(
@@ -151,7 +155,8 @@ fun SuperUserPagerCoui(
 
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val customBgActive = LocalCustomBgActive.current
+    val barColor = if (blurActive || customBgActive) Color.Transparent else colorScheme.backgroundWithCard
 
     // Hoisted above the Scaffold: the floating button lives in its own slot, outside the
     // content lambda, and needs the same list state the list is scrolled with.
@@ -159,6 +164,7 @@ fun SuperUserPagerCoui(
     val scope = rememberCoroutineScope()
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 searchStatus.TopAppBarAnim(backgroundColor = barColor) {
@@ -616,6 +622,8 @@ private fun SimpleAppItem(
         Card(
             modifier = Modifier
                 .padding(start = 6.dp, end = 12.dp, bottom = 6.dp)
+                .glassCardModifier(),
+            colors = glassCardColors(),
         ) {
             BasicComponent(
                 title = app.label,
@@ -668,7 +676,9 @@ private fun GroupItem(
     Card(
         modifier = Modifier
             .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp),
+            .padding(bottom = 12.dp)
+            .glassCardModifier(),
+        colors = glassCardColors(),
         onClick = onClickPrimary,
         onLongPress = if (group.apps.size > 1) onToggleExpand else null,
         showIndication = true,

@@ -25,13 +25,18 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 fun rememberBlurBackdrop(enableBlur: Boolean): LayerBackdrop? {
     if (!enableBlur || !isRenderEffectSupported()) return null
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
     val surfaceColor = COUITheme.colorScheme.backgroundWithCard
     return rememberLayerBackdrop {
-        // The page colour is painted first so the recording starts opaque. It must be a stable
-        // value: re-reading the colour inside `drawContent` while the page scrolls re-records the
-        // layer every frame, and the bar's frost then re-samples a changing layer, which is the
-        // flicker. `surfaceColor` is captured once per composition instead.
-        drawRect(surfaceColor)
+        // Always paint an opaque base into the backdrop recording (custom wallpaper when active,
+        // theme surface otherwise). Leaving transparent pixels causes top-bar ghosting and dark
+        // halos when cards scroll under BlurredBar.
+        if (bgState.active && bgState.bitmap != null) {
+            drawCustomBackground(bgState, dimOverride = livePreview?.dimOverride)
+        } else {
+            drawRect(surfaceColor)
+        }
         drawContent()
     }
 }
@@ -139,6 +144,7 @@ fun BlurredBar(
         }
     }
     val bandVisible = blurActive && backdrop != null
+    val customBgActive = LocalCustomBgActive.current
 
     Box(modifier = Modifier) {
         // A separate full-size layer: the fade must only affect the band, never the bar content
@@ -151,14 +157,13 @@ fun BlurredBar(
                 .then(blurModifier),
         )
         // The soft gradient over the frost, ported from Nova's TopBarVeil: a weak surface tint at
-        // the very top that clears towards the bottom of the bar. It covers the shader's top-edge
-        // shimmer, which the blur alone cannot hide, and fades in together with the band so the
-        // resting bar stays perfectly clear.
-        if (bandVisible) {
+        // the very top that clears towards the bottom of the bar. Skip it when a custom wallpaper
+        // is active so the top bar stays pure without a white/black semi-transparent gradient band.
+        if (bandVisible && !customBgActive) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer { alpha = 1f }
+                    .graphicsLayer { alpha = bandAlpha() }
                     .background(
                         Brush.verticalGradient(
                             0f to surfaceColor.copy(alpha = 0.55f),

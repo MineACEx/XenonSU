@@ -39,6 +39,26 @@ interface SettingsRepository {
     var enableWebDebugging: Boolean
     /** Route GitHub downloads through a public mirror; off by default. */
     var githubMirror: Boolean
+    /** Serialized Home dashboard card order/visibility; null means default layout. */
+    var homeCardsLayout: String?
+    /** Enable user-chosen custom background image across pages. */
+    var customBackgroundEnabled: Boolean
+    /** Enable GPU Gaussian blur on cards over the custom background. */
+    var customBackgroundCardBlur: Boolean
+    /** Adaptive scrim opacity over the custom background (0f..0.75f). */
+    var customBackgroundDim: Float
+    /** Card mask/overlay opacity over the custom background (0.10f..0.95f). */
+    var customBackgroundCardOpacity: Float
+    /** Card Gaussian blur radius in px over the custom background (10f..90f). */
+    var customBackgroundCardBlurRadius: Float
+    /** Show subtle G2 hairline border on cards when custom background is active. */
+    var customBackgroundCardBorder: Boolean
+    /** Bottom navigation tab bar surface opacity (0.10f..1.0f). */
+    var tabBarOpacity: Float
+    /** Bottom navigation tab bar blur radius in px (0f..80f). */
+    var tabBarBlurRadius: Float
+    /** Timestamp bumped when the stored custom background file changes or is cleared. */
+    var customBackgroundVersion: Long
     var moduleSortEnabledFirst: Boolean
     var moduleSortActionFirst: Boolean
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */

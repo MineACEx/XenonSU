@@ -55,6 +55,10 @@ import me.weishu.kernelsu.ui.component.coui.CardRowDivider
 import me.weishu.kernelsu.ui.component.markdown.MarkdownContent
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -87,7 +91,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
     val enableBlur = LocalEnableBlur.current
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.surface
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.surface
     // Whether the delete confirmation is up. Local, not in the screen state: it is a transient
     // question about the report, and putting it in the shared state would make the ViewModel care
     // about a dialog.
@@ -97,6 +101,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
     val hasResult = state.report != null || state.answer.isNotBlank() || state.restoring
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -227,7 +232,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
             ) {
                 if (state.usingFree) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
                                     text = if (state.freeRemaining > 0) {
@@ -256,7 +261,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
 
                 if (state.error != null && state.error != "not_configured") {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Text(
                                 text = if (state.error == "free_exhausted") {
                                     stringResource(R.string.lab_free_exhausted)
@@ -301,7 +306,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
 
                 if (state.thinking.isNotBlank()) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             ThinkingDisclosure(
                                 thinking = state.thinking,
                                 streaming = state.running,
@@ -316,7 +321,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
                 state.report?.let { report ->
                     if (report.summary.isNotBlank() || report.advice.isNotEmpty()) {
                         item {
-                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     if (report.summary.isNotBlank()) {
                                         Text(
@@ -342,7 +347,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
 
                 if (state.report?.score != null) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
                                     text = stringResource(R.string.lab_score_label),
@@ -372,7 +377,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
                 // JSON above it made the page read as a debug view with a summary underneath.
                 if (state.answer.isNotBlank() && state.report == null) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -391,7 +396,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
                 state.report?.let { report ->
                     if (report.conflicts.isNotEmpty()) {
                         item {
-                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                            Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = stringResource(
@@ -495,7 +500,7 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
 
                 if (state.answer.isBlank() && state.report == null && !state.running) {
                     item {
-                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth()) {
+                        Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
                             Text(
                                 text = stringResource(R.string.lab_analysis_empty),
                                 modifier = Modifier.padding(16.dp),

@@ -50,6 +50,10 @@ import me.weishu.kernelsu.data.backup.BackupSection
 import me.weishu.kernelsu.ui.component.coui.CardRowDivider
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.util.BlurredBar
+import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.pageContainerColor
+import me.weishu.kernelsu.ui.util.glassCardColors
+import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -113,9 +117,10 @@ fun BackupScreenCoui(
     val enableBlur = LocalEnableBlur.current
     val scrollBehavior = COUIScrollBehavior()
     val backdrop = rememberBlurBackdrop(enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else colorScheme.surface
+    val barColor = if (backdrop != null || LocalCustomBgActive.current) Color.Transparent else colorScheme.surface
 
     Scaffold(
+        containerColor = pageContainerColor(),
         topBar = {
             BlurredBar(backdrop = backdrop, scrollBehavior = scrollBehavior) {
                 TopAppBar(
@@ -158,7 +163,8 @@ fun BackupScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         BackupSection.entries.forEachIndexed { index, section ->
                             if (index > 0) CardRowDivider()
@@ -192,7 +198,8 @@ fun BackupScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         // A plain preference row, shaped exactly like the export and import rows
                         // around it: COUI's own 16dp lead-in, a 24dp icon column, the label, then
@@ -260,7 +267,8 @@ fun BackupScreenCoui(
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().glassCardModifier(),
+                        colors = glassCardColors(),
                     ) {
                         ArrowPreference(
                             title = stringResource(R.string.backup_import),

@@ -1,6 +1,9 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +26,18 @@ fun ColorPaletteScreen() {
     val activity = LocalActivity.current
     val viewModel = viewModel<SettingsViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val pickBackgroundLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.saveCustomBackgroundImage(context, uri)
+        }
+    }
+    val openImagePicker: () -> Unit = {
+        pickBackgroundLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        )
+    }
     val currentPaletteStyle = try {
         PaletteStyle.valueOf(uiState.colorStyle)
     } catch (_: Exception) {
@@ -63,6 +78,22 @@ fun ColorPaletteScreen() {
         onSetModuleDescriptionMaxLines = viewModel::setModuleDescriptionMaxLines,
         onSetLauncherIcon = viewModel::setLauncherIcon,
         onSetAccentFollowsIcon = viewModel::setAccentFollowsIcon,
+        onSetCustomBackgroundEnabled = { enabled ->
+            if (enabled && !uiState.hasCustomBackground) {
+                openImagePicker()
+            } else {
+                viewModel.setCustomBackgroundEnabled(enabled)
+            }
+        },
+        onPickCustomBackground = openImagePicker,
+        onClearCustomBackground = viewModel::clearCustomBackgroundImage,
+        onSetCustomBackgroundCardBlur = viewModel::setCustomBackgroundCardBlur,
+        onSetCustomBackgroundDim = viewModel::setCustomBackgroundDim,
+        onSetCustomBackgroundCardOpacity = viewModel::setCustomBackgroundCardOpacity,
+        onSetCustomBackgroundCardBlurRadius = viewModel::setCustomBackgroundCardBlurRadius,
+        onSetCustomBackgroundCardBorder = viewModel::setCustomBackgroundCardBorder,
+        onSetTabBarOpacity = viewModel::setTabBarOpacity,
+        onSetTabBarBlurRadius = viewModel::setTabBarBlurRadius,
     )
 
     when (LocalUiMode.current) {

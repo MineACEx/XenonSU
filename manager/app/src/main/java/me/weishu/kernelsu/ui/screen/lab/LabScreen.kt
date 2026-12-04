@@ -33,6 +33,7 @@ fun LabScreen() {
             when (feature.id) {
                 "module_conflict" -> navigator.push(Route.LabConflict)
                 "module_explain" -> navigator.push(Route.LabExplain)
+                "zip_audit" -> navigator.push(Route.LabZipAudit)
                 // A new feature adds its own branch and its own route.
             }
         },

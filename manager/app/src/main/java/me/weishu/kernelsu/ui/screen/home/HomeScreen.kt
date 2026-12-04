@@ -27,6 +27,7 @@ import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.util.reboot
 import me.weishu.kernelsu.ui.viewmodel.HomeViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -80,6 +81,22 @@ fun HomePager(
         // The count cards jump straight into their tab, like the badges on the bottom bar.
         onSuperuserClick = { navigator.push(Route.SuperUser) },
         onModuleClick = { navigator.push(Route.Module) },
+        onRemoveCard = viewModel::removeCard,
+        onAddCard = viewModel::addCard,
+        onMoveCard = viewModel::moveCard,
+        onResizeCard = viewModel::resizeCard,
+        onToggleCardSize = viewModel::toggleCardSize,
+        onResetCards = viewModel::resetCards,
+        onOpenLab = { navigator.push(Route.Lab) },
+        onOpenZipAudit = { navigator.push(Route.LabZipAudit) },
+        onOpenSulog = { navigator.push(Route.Sulog) },
+        onOpenPartitionBackup = { navigator.push(Route.PartitionBackup) },
+        onOpenTemplates = { navigator.push(Route.AppProfileTemplate) },
+        onOpenHiddenApps = { navigator.push(Route.HiddenApps) },
+        onExecuteModuleAction = { moduleId -> navigator.push(Route.ExecuteModuleAction(moduleId)) },
+        onReboot = { reason ->
+            scope.launch(Dispatchers.IO) { reboot(reason) }
+        },
     )
 
     when (LocalUiMode.current) {
@@ -87,6 +104,7 @@ fun HomePager(
             state = uiState,
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
+            isCurrentPage = isCurrentPage,
         )
 
         UiMode.Material -> HomePagerMaterial(

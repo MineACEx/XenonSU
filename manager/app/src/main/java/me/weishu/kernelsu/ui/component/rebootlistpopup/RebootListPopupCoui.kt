@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.ListPopupDefaults
+import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.miuix.DropdownItem
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
@@ -28,6 +29,19 @@ fun RebootListPopupCoui(
     val showTopPopup = remember { mutableStateOf(false) }
     KsuIsValid {
         val onReboot = rememberRebootAction()
+        val pendingReason = remember { mutableStateOf<String?>(null) }
+        val confirmDialog = rememberConfirmDialog(
+            onConfirm = {
+                pendingReason.value?.let(onReboot)
+                pendingReason.value = null
+            },
+            onDismiss = {
+                pendingReason.value = null
+            },
+        )
+        val confirmBody = stringResource(R.string.home_reboot_confirm_body)
+        val confirmButtonText = stringResource(R.string.confirm)
+        val cancelButtonText = stringResource(android.R.string.cancel)
         // The button and its popup share one Box. As two siblings in the toolbar Row the popup,
         // whose host reserves layout space while it expands, became a second cell and pushed the
         // button away from the bar's edge.
@@ -54,12 +68,21 @@ fun RebootListPopupCoui(
                     val rebootOptions = getRebootListOption()
                     ListPopupColumn {
                         rebootOptions.forEachIndexed { idx, option ->
+                            val title = stringResource(option.labelRes)
                             RebootDropdownItem(
                                 option = option,
                                 showTopPopup = showTopPopup,
                                 optionSize = rebootOptions.size,
                                 index = idx,
-                                onReboot = onReboot
+                                onReboot = { reason ->
+                                    pendingReason.value = reason
+                                    confirmDialog.showConfirm(
+                                        title = title,
+                                        content = confirmBody,
+                                        confirm = confirmButtonText,
+                                        dismiss = cancelButtonText,
+                                    )
+                                }
                             )
                         }
                     }

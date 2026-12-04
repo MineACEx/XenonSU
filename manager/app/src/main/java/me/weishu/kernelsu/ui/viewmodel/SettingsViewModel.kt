@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.viewmodel
 
+import android.content.Context
 import android.system.OsConstants
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
@@ -93,7 +94,17 @@ class SettingsViewModel(
             val uiMode = repo.uiMode
             val autoJailbreak = repo.autoJailbreak
             val useSoftReboot = repo.useSoftReboot
-    val githubMirror = repo.githubMirror
+            val githubMirror = repo.githubMirror
+            val customBackgroundEnabled = repo.customBackgroundEnabled
+            val hasCustomBackground = me.weishu.kernelsu.ui.util.CustomBackgroundStore.exists(ksuApp)
+            val customBackgroundCardBlur = repo.customBackgroundCardBlur
+            val customBackgroundDim = repo.customBackgroundDim
+            val customBackgroundCardOpacity = repo.customBackgroundCardOpacity
+            val customBackgroundCardBlurRadius = repo.customBackgroundCardBlurRadius
+            val customBackgroundCardBorder = repo.customBackgroundCardBorder
+            val tabBarOpacity = repo.tabBarOpacity
+            val tabBarBlurRadius = repo.tabBarBlurRadius
+            val customBackgroundVersion = repo.customBackgroundVersion
             val isLateLoadMode = Natives.isLateLoadMode
 
             _uiState.update {
@@ -115,7 +126,7 @@ class SettingsViewModel(
                     hideFingerprint = hideFingerprint,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
                     enableWebDebugging = enableWebDebugging,
-                launcherIcon = launcherIcon,
+                    launcherIcon = launcherIcon,
                     accentFollowsIcon = accentFollowsIcon,
                     colorStyle = colorStyle,
                     colorSpec = colorSpec,
@@ -137,6 +148,16 @@ class SettingsViewModel(
                     autoJailbreak = autoJailbreak,
                     useSoftReboot = useSoftReboot,
                     githubMirror = githubMirror,
+                    customBackgroundEnabled = customBackgroundEnabled,
+                    hasCustomBackground = hasCustomBackground,
+                    customBackgroundCardBlur = customBackgroundCardBlur,
+                    customBackgroundDim = customBackgroundDim,
+                    customBackgroundCardOpacity = customBackgroundCardOpacity,
+                    customBackgroundCardBlurRadius = customBackgroundCardBlurRadius,
+                    customBackgroundCardBorder = customBackgroundCardBorder,
+                    tabBarOpacity = tabBarOpacity,
+                    tabBarBlurRadius = tabBarBlurRadius,
+                    customBackgroundVersion = customBackgroundVersion,
                     isLateLoadMode = isLateLoadMode,
                 )
             }
@@ -373,6 +394,104 @@ class SettingsViewModel(
     fun setGithubMirror(enabled: Boolean) {
         repo.githubMirror = enabled
         _uiState.update { it.copy(githubMirror = enabled) }
+    }
+
+    fun setCustomBackgroundEnabled(enabled: Boolean) {
+        repo.customBackgroundEnabled = enabled
+        if (!enabled) {
+            repo.customBackgroundCardBlur = false
+        }
+        _uiState.update {
+            it.copy(
+                customBackgroundEnabled = enabled,
+                customBackgroundCardBlur = if (enabled) it.customBackgroundCardBlur else false,
+            )
+        }
+    }
+
+    fun setCustomBackgroundCardBlur(enabled: Boolean) {
+        if (!repo.customBackgroundEnabled && enabled) return
+        repo.customBackgroundCardBlur = enabled
+        _uiState.update { it.copy(customBackgroundCardBlur = enabled) }
+    }
+
+    fun setCustomBackgroundDim(dim: Float) {
+        val clamped = dim.coerceIn(0f, 0.75f)
+        repo.customBackgroundDim = clamped
+        _uiState.update { it.copy(customBackgroundDim = clamped) }
+    }
+
+    fun setCustomBackgroundCardOpacity(opacity: Float) {
+        val clamped = opacity.coerceIn(0.10f, 0.95f)
+        repo.customBackgroundCardOpacity = clamped
+        _uiState.update { it.copy(customBackgroundCardOpacity = clamped) }
+    }
+
+    fun setCustomBackgroundCardBlurRadius(radius: Float) {
+        val clamped = radius.coerceIn(10f, 90f)
+        repo.customBackgroundCardBlurRadius = clamped
+        _uiState.update { it.copy(customBackgroundCardBlurRadius = clamped) }
+    }
+
+    fun setCustomBackgroundCardBorder(enabled: Boolean) {
+        repo.customBackgroundCardBorder = enabled
+        _uiState.update { it.copy(customBackgroundCardBorder = enabled) }
+    }
+
+    fun setTabBarOpacity(opacity: Float) {
+        val clamped = opacity.coerceIn(0.10f, 1.0f)
+        repo.tabBarOpacity = clamped
+        _uiState.update { it.copy(tabBarOpacity = clamped) }
+    }
+
+    fun setTabBarBlurRadius(radius: Float) {
+        val clamped = radius.coerceIn(0f, 80f)
+        repo.tabBarBlurRadius = clamped
+        _uiState.update { it.copy(tabBarBlurRadius = clamped) }
+    }
+
+    fun saveCustomBackgroundImage(context: Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            val result = me.weishu.kernelsu.ui.util.CustomBackgroundStore.saveFromUri(context, uri)
+            result.fold(
+                onSuccess = { version ->
+                    repo.customBackgroundEnabled = true
+                    repo.customBackgroundVersion = version
+                    _uiState.update {
+                        it.copy(
+                            customBackgroundEnabled = true,
+                            hasCustomBackground = true,
+                            customBackgroundVersion = version,
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    Toast.makeText(
+                        ksuApp,
+                        ksuApp.getString(R.string.settings_custom_bg_load_failed, err.message ?: ""),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
+            )
+        }
+    }
+
+    fun clearCustomBackgroundImage() {
+        viewModelScope.launch(Dispatchers.IO) {
+            me.weishu.kernelsu.ui.util.CustomBackgroundStore.clear(ksuApp)
+            val version = System.currentTimeMillis()
+            repo.customBackgroundVersion = version
+            repo.customBackgroundEnabled = false
+            repo.customBackgroundCardBlur = false
+            _uiState.update {
+                it.copy(
+                    customBackgroundEnabled = false,
+                    hasCustomBackground = false,
+                    customBackgroundCardBlur = false,
+                    customBackgroundVersion = version,
+                )
+            }
+        }
     }
 
     fun setSulogEnabled(enabled: Boolean) {

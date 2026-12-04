@@ -90,6 +90,7 @@ import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
+import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
@@ -304,6 +305,59 @@ fun ColorPaletteScreenMaterial(
                         )
                     )
                 }
+            }
+
+            item {
+                SegmentedColumn(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    content = buildList {
+                        add {
+                            SegmentedSwitchItem(
+                                title = stringResource(id = R.string.settings_custom_bg),
+                                summary = stringResource(id = R.string.settings_custom_bg_summary),
+                                checked = uiState.customBackgroundEnabled,
+                                onCheckedChange = actions.onSetCustomBackgroundEnabled,
+                            )
+                        }
+                        if (uiState.customBackgroundEnabled) {
+                            add {
+                                SegmentedListItem(
+                                    onClick = actions.onPickCustomBackground,
+                                    headlineContent = { Text(stringResource(id = R.string.settings_custom_bg_pick)) },
+                                    supportingContent = {
+                                        Text(
+                                            stringResource(
+                                                id = if (uiState.hasCustomBackground) {
+                                                    R.string.settings_custom_bg_pick_selected
+                                                } else {
+                                                    R.string.settings_custom_bg_pick_empty
+                                                }
+                                            )
+                                        )
+                                    },
+                                )
+                            }
+                            if (uiState.hasCustomBackground) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    add {
+                                        SegmentedSwitchItem(
+                                            title = stringResource(id = R.string.settings_custom_bg_card_blur),
+                                            summary = stringResource(id = R.string.settings_custom_bg_card_blur_summary),
+                                            checked = uiState.customBackgroundCardBlur,
+                                            onCheckedChange = actions.onSetCustomBackgroundCardBlur,
+                                        )
+                                    }
+                                }
+                                add {
+                                    SegmentedListItem(
+                                        onClick = actions.onClearCustomBackground,
+                                        headlineContent = { Text(stringResource(id = R.string.settings_custom_bg_clear)) },
+                                    )
+                                }
+                            }
+                        }
+                    },
+                )
             }
 
             item {

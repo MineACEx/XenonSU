@@ -6,6 +6,8 @@ import me.weishu.kernelsu.data.lab.LabFeature
 import me.weishu.kernelsu.data.lab.LabProtocol
 import me.weishu.kernelsu.data.lab.LabProvider
 import me.weishu.kernelsu.data.lab.LabThinking
+import me.weishu.kernelsu.data.lab.ZipAuditReport
+import me.weishu.kernelsu.data.lab.ZipInspectionResult
 
 /** The lab home: just the registered features. */
 @Immutable
@@ -113,4 +115,34 @@ data class LabExplainActions(
     val onCancel: () -> Unit,
     val onExport: () -> Unit,
     val onClear: () -> Unit,
+)
+
+/** State of the pre-flash ZIP security audit page. */
+@Immutable
+data class LabZipAuditUiState(
+    /** True while reading the chosen ZIP in memory. */
+    val inspecting: Boolean = false,
+    /** Read-only local snapshot of the selected ZIP; null until a ZIP is picked. */
+    val inspection: ZipInspectionResult? = null,
+    val running: Boolean = false,
+    val answer: String = "",
+    val thinking: String = "",
+    val report: ZipAuditReport? = null,
+    val error: String? = null,
+    val configured: Boolean = false,
+    val usingFree: Boolean = false,
+    val freeRemaining: Int = 0,
+    val freeLimit: Int = 0,
+) {
+    val hasResult: Boolean get() = report != null || answer.isNotBlank()
+}
+
+@Immutable
+data class LabZipAuditActions(
+    val onBack: () -> Unit,
+    val onPickZip: () -> Unit,
+    val onRun: () -> Unit,
+    val onCancel: () -> Unit,
+    val onExport: (String) -> Unit,
+    val onDelete: () -> Unit,
 )

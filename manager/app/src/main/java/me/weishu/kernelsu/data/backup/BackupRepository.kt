@@ -73,6 +73,15 @@ private val THEME_KEYS: Map<String, PrefType> = linkedMapOf(
     "page_scale" to PrefType.Float,
     "hide_fingerprint" to PrefType.Bool,
     "module_description_max_lines" to PrefType.Int,
+    me.weishu.kernelsu.data.home.HomeCardLayout.PREF_KEY to PrefType.String,
+    "custom_bg_enabled" to PrefType.Bool,
+    "custom_bg_card_blur" to PrefType.Bool,
+    "custom_bg_dim" to PrefType.Float,
+    "custom_bg_card_opacity" to PrefType.Float,
+    "custom_bg_card_blur_radius" to PrefType.Float,
+    "custom_bg_card_border" to PrefType.Bool,
+    "tab_bar_opacity" to PrefType.Float,
+    "tab_bar_blur_radius" to PrefType.Float,
 )
 
 private val SETTINGS_KEYS: Map<String, PrefType> = linkedMapOf(
@@ -82,6 +91,7 @@ private val SETTINGS_KEYS: Map<String, PrefType> = linkedMapOf(
     "enable_web_debugging" to PrefType.Bool,
     "auto_jailbreak" to PrefType.Bool,
     "soft_reboot" to PrefType.Bool,
+    "github_mirror" to PrefType.Bool,
     "su_compat_mode" to PrefType.Int,
     "module_sort_enabled_first" to PrefType.Bool,
     "module_sort_action_first" to PrefType.Bool,

@@ -342,15 +342,24 @@ static int __nocfi my_inode_setxattr(struct dentry *dentry, const char *name, co
     struct inode_security_struct *isec;
     struct superblock_security_struct *sbsec;
     struct common_audit_data ad;
-    u32 sid = current_sid(), newsid, backup_sid;
+    u32 sid, newsid, backup_sid;
     int rc, backup_rc;
 
-    if (likely(current_uid().val < 10000) || strcmp(name, XATTR_NAME_SELINUX))
+    // Cheap tests first. current_sid() and current_uid() both walk credentials, and
+    // the branch below sends almost every call straight back to the original, so
+    // computing either of them up front was paid for and then thrown away on every
+    // setxattr the system performs.
+    if (strcmp(name, XATTR_NAME_SELINUX))
+        goto call_orig;
+
+    if (likely(current_uid().val < 10000))
         goto call_orig;
 
     // Keep native force parsing for callers with CAP_MAC_ADMIN
     if (!cap_capable(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
         goto call_orig;
+
+    sid = current_sid();
 
     sbsec = ksu_selinux_superblock(inode->i_sb);
     if (!(sbsec->flags & SBLABEL_MNT))
