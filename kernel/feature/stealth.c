@@ -101,25 +101,12 @@ static const char *const builtin_hidden_paths[] = {
 
 /* Read-only system partitions whose OverlayFS/TmpFS magic is spoofed to EROFS. */
 static const char *const spoofed_statfs_prefixes[] = {
-    "/system",
-    "/vendor",
-    "/product",
-    "/odm",
-    "/system_ext",
+    "/system", "/vendor", "/product", "/odm", "/system_ext",
 };
 
 /* Sensitive AF_UNIX abstract/path socket keywords blocked for target apps. */
 static const char *const blocked_socket_tokens[] = {
-    "magisk",
-    "kernelsu",
-    "ksud",
-    "ksu_",
-    "zygisk",
-    "lsposed",
-    "riru",
-    "frida",
-    "adbd",
-    "su_daemon",
+    "magisk", "kernelsu", "ksud", "ksu_", "zygisk", "lsposed", "riru", "frida", "adbd", "su_daemon",
 };
 
 /*
@@ -127,25 +114,9 @@ static const char *const blocked_socket_tokens[] = {
  * prefixes, preventing accidental self-breakage of user apps.
  */
 static const char *const forbidden_custom_prefixes[] = {
-    "/",
-    "/system",
-    "/system/bin",
-    "/system/lib",
-    "/system/lib64",
-    "/vendor",
-    "/product",
-    "/apex",
-    "/data",
-    "/data/data",
-    "/data/user",
-    "/data/app",
-    "/proc",
-    "/dev",
-    "/sys",
-    "/etc",
-    "/mnt",
-    "/storage",
-    "/sdcard",
+    "/",     "/system", "/system/bin", "/system/lib", "/system/lib64", "/vendor", "/product",
+    "/apex", "/data",   "/data/data",  "/data/user",  "/data/app",     "/proc",   "/dev",
+    "/sys",  "/etc",    "/mnt",        "/storage",    "/sdcard",
 };
 
 static bool stealth_runtime_safe(void)
@@ -535,8 +506,7 @@ long ksu_stealth_handle_statfs(int orig_nr, const struct pt_regs *regs, bool by_
         if (f_type_user && copy_from_user(&f_type, f_type_user, sizeof(f_type)) == 0) {
             if (f_type == OVERLAYFS_SUPER_MAGIC || (by_path && f_type == TMPFS_MAGIC)) {
                 long fake_type = EROFS_SUPER_MAGIC_V1;
-                if (copy_to_user(f_type_user, &fake_type, sizeof(fake_type)) == 0 &&
-                    (flags & KSU_STEALTH_FLAG_RADAR)) {
+                if (copy_to_user(f_type_user, &fake_type, sizeof(fake_type)) == 0 && (flags & KSU_STEALTH_FLAG_RADAR)) {
                     radar_record(uid, (u32)orig_nr, KSU_STEALTH_ACTION_STATFS_SPOOFED,
                                  path[0] ? path : "(fstatfs:overlay)");
                 }
@@ -626,8 +596,7 @@ static struct ksu_stealth_config *stealth_clone_config_locked(void)
 
 static void stealth_publish_config_locked(struct ksu_stealth_config *next)
 {
-    struct ksu_stealth_config *old =
-        rcu_dereference_protected(g_stealth_cfg, lockdep_is_held(&stealth_write_mutex));
+    struct ksu_stealth_config *old = rcu_dereference_protected(g_stealth_cfg, lockdep_is_held(&stealth_write_mutex));
     rcu_assign_pointer(g_stealth_cfg, next);
     if (old)
         kfree_rcu(old, rcu);

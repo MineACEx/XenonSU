@@ -130,9 +130,8 @@ fn sanitize_prop_area_bytes(buf: &mut [u8]) -> usize {
         }
 
         if prop_off != 0 && !full_name.is_empty() {
-            if let Some(&(_, replacement)) = SHADOW_OVERRIDES
-                .iter()
-                .find(|&&(key, _)| key == full_name)
+            if let Some(&(_, replacement)) =
+                SHADOW_OVERRIDES.iter().find(|&&(key, _)| key == full_name)
             {
                 let info_off = PROP_AREA_HEADER_SIZE + (prop_off as usize);
                 if info_off + 4 + PROP_VALUE_MAX <= buf.len()
@@ -190,7 +189,9 @@ pub fn sync_property_shadow() {
             total_files += 1;
         }
     }
-    info!("stealth: synced {total_files} property shadow files ({total_patched} entries sanitized)");
+    info!(
+        "stealth: synced {total_files} property shadow files ({total_patched} entries sanitized)"
+    );
 }
 
 /// Loads persisted Xenon Stealth configuration after `boot_completed`.
@@ -272,10 +273,7 @@ pub fn on_boot_completed() {
         }
     }
 
-    if let Some(uname) = json
-        .get("unameRelease")
-        .and_then(serde_json::Value::as_str)
-    {
+    if let Some(uname) = json.get("unameRelease").and_then(serde_json::Value::as_str) {
         let mut cmd = make_cmd(ksu_uapi::KSU_STEALTH_OP_SET_UNAME);
         fill_text(&mut cmd.text, uname);
         let _ = ksucalls::stealth_ctl(&mut cmd);

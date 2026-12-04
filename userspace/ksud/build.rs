@@ -27,7 +27,6 @@ fn get_pinned_version() -> (u32, String) {
     (code, name)
 }
 
-
 fn configure_bindgen() {
     // The bindgen::Builder is the main entry point
     // to bindgen, and lets you build up options for
