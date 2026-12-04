@@ -7,12 +7,9 @@
 #include "uapi/app_profile.h"
 #include "uapi/stealth.h"
 
-// 2: allowlist v4 root profile flags
-// 3: scoped su-session driver fd
-// 4: add KSU_GET_INFO_FLAG_BUNDLED
-// 5: add EVENT_SERVICES with a start/skip result
-// 6: add KSU_IOCTL_LOOKUP_SYMBOLS and KSU_GET_INFO_FLAG_PREINIT; modules.rc and preinit may live under /metadata/vold/ksu
-static const __u32 KERNEL_SU_UAPI_VERSION = 6;
+// 1: XenonSU UAPI v1 baseline (includes allowlist v4, scoped su-session fd, bundled flag,
+//    EVENT_SERVICES, KSU_IOCTL_LOOKUP_SYMBOLS, preinit under /metadata/vold/ksu, and Xenon Stealth)
+static const __u32 KERNEL_SU_UAPI_VERSION = 1;
 
 /* Magic numbers for reboot hook to install fd */
 static const __u32 KSU_INSTALL_MAGIC1 = 0xDEADBEEF;
