@@ -68,10 +68,7 @@ On-demand diagnostics powered by streaming reasoning:
 
 ## Screens
 
-<div align="center">
-  <video src="https://github.com/MineACEx/XenonSU/raw/main/docs/media/XenonSU_Promo_1080p30.mp4" controls width="100%"></video>
-  <p><sub><a href="docs/media/XenonSU_Promo_1080p30.mp4">Watch / Download 1080p Promo Video</a></sub></p>
-</div>
+https://github.com/user-attachments/assets/b7bf7d3e-877c-4264-a2b8-1b550a7b4143
 
 <p align="center">
   <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Home" />
