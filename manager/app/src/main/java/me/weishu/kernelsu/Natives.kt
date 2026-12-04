@@ -122,6 +122,26 @@ object Natives {
     external fun isSelinuxHideEnabled(): Boolean
     external fun setSelinuxHideEnabled(enabled: Boolean): Int
 
+    // Xenon Stealth (KSU_FEATURE_STEALTH + KSU_IOCTL_STEALTH_CTL)
+    external fun isStealthSupported(): Boolean
+    external fun isStealthEnabled(): Boolean
+    external fun setStealthEnabled(enabled: Boolean): Boolean
+    external fun stealthGetFlags(): Int
+    external fun stealthSetFlags(flags: Int): Boolean
+    external fun stealthGetTotalBlocked(): Int
+    external fun stealthGetUname(): String
+    external fun stealthSetUname(release: String): Boolean
+    external fun stealthAddUid(uid: Int): Boolean
+    external fun stealthDelUid(uid: Int): Boolean
+    external fun stealthClearUids(): Boolean
+    external fun stealthListUids(): IntArray
+    external fun stealthAddPath(path: String): Boolean
+    external fun stealthDelPath(path: String): Boolean
+    external fun stealthClearPaths(): Boolean
+    external fun stealthListPaths(): Array<String>
+    external fun stealthReadRadar(): Array<String>
+    external fun stealthClearRadar(): Boolean
+
     /**
      * Get the user name for the uid.
      */

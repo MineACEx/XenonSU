@@ -134,6 +134,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -193,6 +194,8 @@ import me.weishu.kernelsu.ui.theme.accentColor
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.BlurredBar
 import me.weishu.kernelsu.ui.util.LocalCustomBgActive
+import me.weishu.kernelsu.ui.util.LocalCustomBgLivePreview
+import me.weishu.kernelsu.ui.util.LocalHeroBgState
 import me.weishu.kernelsu.ui.util.glassCardColors
 import me.weishu.kernelsu.ui.util.glassCardModifier
 import me.weishu.kernelsu.ui.util.glassHeroCardColor
@@ -264,6 +267,7 @@ fun HomePagerCoui(
     val dragSettleAnim = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val cardBounds = remember { mutableStateMapOf<HomeCardType, Rect>() }
     val pendingFromOrigins = remember { mutableMapOf<HomeCardType, Offset>() }
+    val pendingSyncDeltas = remember { mutableStateMapOf<HomeCardType, Offset>() }
     val placementOffsets = remember { mutableMapOf<HomeCardType, Animatable<Offset, AnimationVector2D>>() }
     var containerRootOrigin by remember { mutableStateOf(Offset.Zero) }
     var resizeDrag by remember { mutableStateOf<ResizeDragState?>(null) }
@@ -290,6 +294,8 @@ fun HomePagerCoui(
     }
 
     val availableToAdd = remember(state.cards) { HomeCardLayout.availableToAdd(state.cards) }
+    val nextFreeCustomSlot = remember(state.cards) { HomeCardLayout.nextFreeCustomSlot(state.cards) }
+    val canAddAny = availableToAdd.isNotEmpty() || nextFreeCustomSlot != null
     val latestCards by rememberUpdatedState(state.cards)
 
     // Filter unreadable counter cards out of view mode (keep them visible in edit mode so user can move/delete).
@@ -496,7 +502,7 @@ fun HomePagerCoui(
         val combinedOffset = when {
             isDragging -> currentDraggedVisualOffset(entry.type)
             isSettling -> dragSettleAnim.value
-            else -> placementAnim.value
+            else -> pendingSyncDeltas[entry.type] ?: placementAnim.value
         }
         EditableHomeCardWrapper(
             entry = entry,
@@ -515,8 +521,11 @@ fun HomePagerCoui(
                     if (prevOrigin != null) {
                         val delta = prevOrigin - rect.topLeft
                         if (delta.getDistance() > 2f) {
+                            // Publish synchronously so Frame 0 draws at the old origin with zero 1-frame flash.
+                            pendingSyncDeltas[entry.type] = delta
                             scope.launch {
                                 placementAnim.snapTo(delta)
+                                pendingSyncDeltas.remove(entry.type)
                                 placementAnim.animateTo(
                                     targetValue = Offset.Zero,
                                     animationSpec = spring(
@@ -662,6 +671,27 @@ fun HomePagerCoui(
                     details = state.bootDetails,
                     modifier = contentMod,
                 )
+                HomeCardType.CUSTOM_1,
+                HomeCardType.CUSTOM_2,
+                HomeCardType.CUSTOM_3,
+                HomeCardType.CUSTOM_4 -> {
+                    val spec = state.customCards[entry.type.id] ?: me.weishu.kernelsu.data.home.CustomHomeCardSpec(
+                        slotId = entry.type.id,
+                        title = stringResource(R.string.home_card_custom),
+                    )
+                    CustomHomeCardRenderer(
+                        spec = spec,
+                        size = entry.size,
+                        shellOutput = state.customShellOutputs[entry.type.id],
+                        actions = actions,
+                        modifier = contentMod,
+                        onOverrideClick = if (editing) {
+                            { actions.onOpenCustomCardEditor(entry.type.id) }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
         }
     }
@@ -674,7 +704,7 @@ fun HomePagerCoui(
                 backdrop = backdrop,
                 barColor = barColor,
                 editing = editing,
-                canAdd = availableToAdd.isNotEmpty(),
+                canAdd = canAddAny,
                 onStartEdit = {
                     editing = true
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -708,10 +738,15 @@ fun HomePagerCoui(
             AddCardDialog(
                 show = showAddDialog,
                 available = availableToAdd,
+                canCreateCustom = nextFreeCustomSlot != null,
+                onCreateCustom = {
+                    showAddDialog = false
+                    nextFreeCustomSlot?.let { actions.onOpenCustomCardEditor(it.id) }
+                },
                 onAdd = { card ->
                     actions.onAddCard(card)
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    if (availableToAdd.size <= 1) showAddDialog = false
+                    if (availableToAdd.size <= 1 && nextFreeCustomSlot == null) showAddDialog = false
                 },
                 onDismiss = { showAddDialog = false },
             )
@@ -965,7 +1000,7 @@ fun HomePagerCoui(
                     }
                 }
 
-                if (editing && availableToAdd.isNotEmpty() && state.cards.isNotEmpty()) {
+                if (editing && canAddAny && state.cards.isNotEmpty()) {
                     item(key = "home_edit_add_footer") {
                         Box(
                             modifier = Modifier
@@ -1015,13 +1050,10 @@ fun HomePagerCoui(
                 }
             }
 
-            // Live 2D rubber-band Bento resize preview overlay (never clipped by column bounds).
+            // Live 2D rubber-band Bento resize preview overlay with true G2 Squircle corners.
             val activeResize = resizeDrag
             if (activeResize != null) {
-                val squircleEnabled = LocalSquircleEnabled.current
-                val previewShape = remember(squircleEnabled) {
-                    if (squircleEnabled) SquircleShape(CardDefaults.CornerRadius) else RoundedCornerShape(CardDefaults.CornerRadius)
-                }
+                val previewShape = remember { SquircleShape(CardDefaults.CornerRadius) }
                 val relX = (activeResize.originRect.left - containerRootOrigin.x).roundToInt()
                 val relY = (activeResize.originRect.top - containerRootOrigin.y).roundToInt()
                 val previewW = with(density) { activeResize.liveWidthPx.toDp() }
@@ -1030,9 +1062,9 @@ fun HomePagerCoui(
                     modifier = Modifier
                         .offset { IntOffset(relX, relY) }
                         .size(width = previewW, height = previewH)
-                        .clip(previewShape)
                         .background(colorScheme.primary.copy(alpha = 0.14f), previewShape)
                         .border(2.dp, colorScheme.primary, previewShape)
+                        .clip(previewShape)
                         .zIndex(30f),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -1352,6 +1384,8 @@ private fun EditableHomeCardWrapper(
 private fun AddCardDialog(
     show: Boolean,
     available: List<HomeCardType>,
+    canCreateCustom: Boolean,
+    onCreateCustom: () -> Unit,
     onAdd: (HomeCardType) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -1359,13 +1393,29 @@ private fun AddCardDialog(
         show = show,
         title = stringResource(R.string.home_edit_add_card),
         onDismissRequest = onDismiss,
+        insideMargin = DpSize(24.dp, 24.dp),
         content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 24.dp),
             ) {
-                if (available.isEmpty()) {
+                if (canCreateCustom) {
+                    Button(
+                        onClick = onCreateCustom,
+                        colors = ButtonDefaults.buttonColorsPrimary(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_custom_create_cta),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+                if (available.isEmpty() && !canCreateCustom) {
                     Text(
                         text = stringResource(R.string.home_edit_all_added),
                         fontSize = 14.sp,
@@ -1428,7 +1478,7 @@ private fun AddCardDialog(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 24.dp),
                 )
             }
         },
@@ -1712,13 +1762,24 @@ private fun StatusCard(
                 }
                 val workingText = "${stringResource(id = R.string.home_working)}$workingState"
                 val heroTint = glassHeroCardColor(accent)
+                val heroBg = LocalHeroBgState.current
+                val livePreview = LocalCustomBgLivePreview.current
+                val hasHeroImg = heroBg.active && heroBg.bitmap != null
+                val heroDim = (livePreview?.heroBgDimOverride ?: heroBg.dimAlpha).coerceIn(0f, 0.75f)
+                val heroTitleColor = if (hasHeroImg) Color.White else Color.Unspecified
+                val heroSubColor = if (hasHeroImg) Color.White.copy(alpha = 0.86f) else colorScheme.labelSecondary
+                val heroModeColor = if (hasHeroImg) {
+                    Color.White.copy(alpha = 0.92f)
+                } else if (isCompact) {
+                    colorScheme.labelSecondary
+                } else {
+                    colorScheme.labelPrimary
+                }
 
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(heightMod),
-                    // Keep the Working Status hero card untouched in its original accent-tinted
-                    // appearance even when custom background and card blur are enabled.
                     colors = CardDefaults.defaultColors(color = heroTint),
                     onClick = {
                         if (!state.isLateLoadMode) {
@@ -1729,6 +1790,26 @@ private fun StatusCard(
                     pressFeedbackType = PressFeedbackType.Tilt
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
+                        if (hasHeroImg && heroBg.bitmap != null) {
+                            androidx.compose.foundation.Image(
+                                bitmap = heroBg.bitmap,
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Black.copy(alpha = heroDim * 0.85f),
+                                                Color.Black.copy(alpha = (heroDim * 1.15f).coerceAtMost(0.85f)),
+                                            ),
+                                        ),
+                                    ),
+                            )
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -1758,7 +1839,11 @@ private fun StatusCard(
                                     }
                                 ),
                                 imageVector = Icons.Rounded.CheckCircleOutline,
-                                tint = accent.copy(alpha = if (isCompact) 0.72f else if (isTall) 0.85f else 1f),
+                                tint = if (hasHeroImg) {
+                                    Color.White.copy(alpha = 0.34f)
+                                } else {
+                                    accent.copy(alpha = if (isCompact) 0.72f else if (isTall) 0.85f else 1f)
+                                },
                                 contentDescription = null
                             )
                         }
@@ -1780,13 +1865,13 @@ private fun StatusCard(
                                         text = workingMode,
                                         fontSize = if (isCompact) 12.sp else 15.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = if (isCompact) colorScheme.labelSecondary else colorScheme.labelPrimary,
+                                        color = heroModeColor,
                                     )
                                     if (isLarge && state.systemInfo.selinuxStatus.isNotBlank()) {
                                         Text(
                                             text = "·  SELinux ${state.systemInfo.selinuxStatus}",
                                             fontSize = 13.sp,
-                                            color = colorScheme.labelSecondary,
+                                            color = heroSubColor,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -1813,6 +1898,7 @@ private fun StatusCard(
                                         HomeCardSize.LARGE -> 26.sp
                                     },
                                     fontWeight = FontWeight.SemiBold,
+                                    color = heroTitleColor,
                                     maxLines = if (isTall || isLarge) 2 else 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1832,7 +1918,7 @@ private fun StatusCard(
                                         HomeCardSize.WIDE -> 15.sp
                                         HomeCardSize.LARGE -> 15.sp
                                     },
-                                    color = colorScheme.labelSecondary,
+                                    color = heroSubColor,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1841,7 +1927,7 @@ private fun StatusCard(
                                     Text(
                                         text = state.systemInfo.kernelVersion,
                                         fontSize = 12.sp,
-                                        color = colorScheme.labelSecondary,
+                                        color = heroSubColor,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )

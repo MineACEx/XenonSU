@@ -39,7 +39,7 @@ class HomeCardLayoutTest {
     @Test
     fun removeAddMoveResizeAndToggleWorkSafely() {
         var cards = HomeCardLayout.DEFAULT_CARDS
-        assertEquals(17, HomeCardType.entries.size)
+        assertEquals(21, HomeCardType.entries.size)
         assertEquals(listOf(HomeCardSize.WIDE), HomeCardType.SECURITY_INFO.supportedSizes)
 
         cards = HomeCardLayout.remove(cards, HomeCardType.STATUS)
@@ -126,5 +126,26 @@ class HomeCardLayoutTest {
             HomeGridBlock.HalfRow(HomeCardEntry(HomeCardType.SUPERUSER_COUNT, HomeCardSize.COMPACT), null),
             largeBlocks[1],
         )
+    }
+
+    @Test
+    fun customCardsCodecRoundTripsAndAllocatesFreeSlots() {
+        val spec = CustomHomeCardSpec(
+            slotId = HomeCardType.CUSTOM_1.id,
+            title = "Kernel Release",
+            subtitle = "Tap to check",
+            style = CustomCardStyle.ACCENT_HERO,
+            iconId = "shield",
+            action = CustomCardAction.RUN_SHELL,
+            shellCommand = "uname -r",
+        )
+        val encoded = CustomHomeCardsCodec.encode(mapOf(spec.slotId to spec))
+        val decoded = CustomHomeCardsCodec.decode(encoded)
+        assertEquals(spec, decoded[spec.slotId])
+
+        assertEquals(HomeCardType.CUSTOM_1, HomeCardLayout.nextFreeCustomSlot(HomeCardLayout.DEFAULT_CARDS))
+        val withFirst = HomeCardLayout.addWithSize(HomeCardLayout.DEFAULT_CARDS, HomeCardType.CUSTOM_1, HomeCardSize.LARGE)
+        assertEquals(HomeCardType.CUSTOM_2, HomeCardLayout.nextFreeCustomSlot(withFirst))
+        assertTrue(HomeCardLayout.availableToAdd(HomeCardLayout.DEFAULT_CARDS).none { it.isCustom })
     }
 }

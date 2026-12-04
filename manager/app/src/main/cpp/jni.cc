@@ -421,3 +421,227 @@ Java_me_weishu_kernelsu_magica_AppZygotePreload_forkDontCareAndExecKsud(JNIEnv *
     env->ReleaseStringUTFChars(ksud_path, path);
     env->ReleaseStringUTFChars(pkg_name, pkg);
 }
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_isStealthSupported(JNIEnv *env, jobject thiz) {
+    return is_stealth_supported();
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_isStealthEnabled(JNIEnv *env, jobject thiz) {
+    return is_stealth_enabled();
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_setStealthEnabled(JNIEnv *env, jobject thiz, jboolean enabled) {
+    return set_stealth_enabled(enabled);
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_me_weishu_kernelsu_Natives_stealthGetFlags(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_GET_STATUS;
+    if (stealth_ctl(&cmd) != 0) {
+        return 0;
+    }
+    return static_cast<jint>(cmd.flags);
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthSetFlags(JNIEnv *env, jobject thiz, jint flags) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_SET_FLAGS;
+    cmd.flags = static_cast<uint32_t>(flags);
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_me_weishu_kernelsu_Natives_stealthGetTotalBlocked(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_GET_STATUS;
+    if (stealth_ctl(&cmd) != 0) {
+        return 0;
+    }
+    return static_cast<jint>(cmd.total);
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_me_weishu_kernelsu_Natives_stealthGetUname(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_GET_STATUS;
+    if (stealth_ctl(&cmd) != 0) {
+        return env->NewStringUTF("");
+    }
+    cmd.text[sizeof(cmd.text) - 1] = '\0';
+    return env->NewStringUTF(cmd.text);
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthSetUname(JNIEnv *env, jobject thiz, jstring release) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_SET_UNAME;
+    if (release != nullptr) {
+        const char *str = env->GetStringUTFChars(release, nullptr);
+        if (str) {
+            snprintf(cmd.text, sizeof(cmd.text), "%s", str);
+            env->ReleaseStringUTFChars(release, str);
+        }
+    }
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthAddUid(JNIEnv *env, jobject thiz, jint uid) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_ADD_UID;
+    cmd.uid = static_cast<uint32_t>(uid);
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthDelUid(JNIEnv *env, jobject thiz, jint uid) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_DEL_UID;
+    cmd.uid = static_cast<uint32_t>(uid);
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthClearUids(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_CLEAR_UIDS;
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jintArray JNICALL
+Java_me_weishu_kernelsu_Natives_stealthListUids(JNIEnv *env, jobject thiz) {
+    uint32_t buf[KSU_STEALTH_MAX_UIDS] = {};
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_LIST_UIDS;
+    cmd.count = KSU_STEALTH_MAX_UIDS;
+    cmd.data = reinterpret_cast<uint64_t>(buf);
+    if (stealth_ctl(&cmd) != 0) {
+        return env->NewIntArray(0);
+    }
+    jsize n = static_cast<jsize>(cmd.count <= KSU_STEALTH_MAX_UIDS ? cmd.count : KSU_STEALTH_MAX_UIDS);
+    jintArray out = env->NewIntArray(n);
+    if (out && n > 0) {
+        env->SetIntArrayRegion(out, 0, n, reinterpret_cast<const jint *>(buf));
+    }
+    return out;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthAddPath(JNIEnv *env, jobject thiz, jstring path) {
+    if (!path) return JNI_FALSE;
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_ADD_PATH;
+    const char *str = env->GetStringUTFChars(path, nullptr);
+    if (!str) return JNI_FALSE;
+    snprintf(cmd.text, sizeof(cmd.text), "%s", str);
+    env->ReleaseStringUTFChars(path, str);
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthDelPath(JNIEnv *env, jobject thiz, jstring path) {
+    if (!path) return JNI_FALSE;
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_DEL_PATH;
+    const char *str = env->GetStringUTFChars(path, nullptr);
+    if (!str) return JNI_FALSE;
+    snprintf(cmd.text, sizeof(cmd.text), "%s", str);
+    env->ReleaseStringUTFChars(path, str);
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthClearPaths(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_CLEAR_PATHS;
+    return stealth_ctl(&cmd) == 0;
+}
+
+extern "C"
+JNIEXPORT jobjectArray JNICALL
+Java_me_weishu_kernelsu_Natives_stealthListPaths(JNIEnv *env, jobject thiz) {
+    jclass strClass = env->FindClass("java/lang/String");
+    char buf[KSU_STEALTH_MAX_PATHS][KSU_STEALTH_PATH_MAX] = {};
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_LIST_PATHS;
+    cmd.count = KSU_STEALTH_MAX_PATHS;
+    cmd.data = reinterpret_cast<uint64_t>(buf);
+    if (stealth_ctl(&cmd) != 0) {
+        return env->NewObjectArray(0, strClass, nullptr);
+    }
+    jsize n = static_cast<jsize>(cmd.count <= KSU_STEALTH_MAX_PATHS ? cmd.count : KSU_STEALTH_MAX_PATHS);
+    jobjectArray out = env->NewObjectArray(n, strClass, nullptr);
+    for (jsize i = 0; i < n; ++i) {
+        buf[i][KSU_STEALTH_PATH_MAX - 1] = '\0';
+        jstring s = env->NewStringUTF(buf[i]);
+        env->SetObjectArrayElement(out, i, s);
+        env->DeleteLocalRef(s);
+    }
+    return out;
+}
+
+extern "C"
+JNIEXPORT jobjectArray JNICALL
+Java_me_weishu_kernelsu_Natives_stealthReadRadar(JNIEnv *env, jobject thiz) {
+    jclass strClass = env->FindClass("java/lang/String");
+    struct ksu_stealth_radar_event events[KSU_STEALTH_RADAR_CAP] = {};
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_READ_RADAR;
+    cmd.count = KSU_STEALTH_RADAR_CAP;
+    cmd.data = reinterpret_cast<uint64_t>(events);
+    if (stealth_ctl(&cmd) != 0) {
+        return env->NewObjectArray(0, strClass, nullptr);
+    }
+    jsize n = static_cast<jsize>(cmd.count <= KSU_STEALTH_RADAR_CAP ? cmd.count : KSU_STEALTH_RADAR_CAP);
+    jobjectArray out = env->NewObjectArray(n, strClass, nullptr);
+    char line[320];
+    for (jsize i = 0; i < n; ++i) {
+        events[i].comm[sizeof(events[i].comm) - 1] = '\0';
+        events[i].path[sizeof(events[i].path) - 1] = '\0';
+        snprintf(
+            line,
+            sizeof(line),
+            "%llu\t%llu\t%u\t%u\t%u\t%u\t%s\t%s",
+            static_cast<unsigned long long>(events[i].seq),
+            static_cast<unsigned long long>(events[i].ts_ns),
+            events[i].uid,
+            events[i].pid,
+            events[i].syscall_nr,
+            events[i].action,
+            events[i].comm,
+            events[i].path
+        );
+        jstring s = env->NewStringUTF(line);
+        env->SetObjectArrayElement(out, i, s);
+        env->DeleteLocalRef(s);
+    }
+    return out;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_stealthClearRadar(JNIEnv *env, jobject thiz) {
+    struct ksu_stealth_ctl_cmd cmd = {};
+    cmd.op = KSU_STEALTH_OP_CLEAR_RADAR;
+    return stealth_ctl(&cmd) == 0;
+}

@@ -85,6 +85,8 @@ import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoScreen
 import me.weishu.kernelsu.ui.screen.scriptrun.ScriptRunScreen
 import me.weishu.kernelsu.ui.screen.settings.SettingPager
 import me.weishu.kernelsu.ui.screen.hiddenapps.HiddenAppsScreen
+import me.weishu.kernelsu.ui.screen.stealth.StealthScreen
+import me.weishu.kernelsu.ui.screen.home.CustomCardEditorScreen
 import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
@@ -321,6 +323,10 @@ class MainActivity : ComponentActivity() {
                             entry<Route.About>(swipeDismiss = swipeDismiss) { PopupBlurEntry { AboutScreen() } }
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { PopupBlurEntry { SulogScreen() } }
                             entry<Route.HiddenApps>(swipeDismiss = swipeDismiss) { PopupBlurEntry { HiddenAppsScreen(navigator) } }
+                            entry<Route.Stealth>(swipeDismiss = swipeDismiss) { PopupBlurEntry { StealthScreen() } }
+                            entry<Route.CustomCardEditor>(swipeDismiss = swipeDismiss) { key ->
+                                PopupBlurEntry { CustomCardEditorScreen(key.slotId) }
+                            }
                             // ColorPalette has multiple full-width horizontal sliders; keeping
                             // NavDisplay's full-screen swipeDismiss off avoids stealing slider
                             // drags or tearing down pointer streams mid-drag (system edge-back
@@ -398,6 +404,9 @@ class MainActivity : ComponentActivity() {
                         tabBarOpacity = uiState.tabBarOpacity,
                         tabBarBlurRadius = uiState.tabBarBlurRadius,
                         cardBlurEnabled = uiState.customBackgroundCardBlur,
+                        heroBgEnabled = uiState.heroBgEnabled,
+                        heroBgDim = uiState.heroBgDim,
+                        heroBgVersion = uiState.heroBgVersion,
                     ) {
                         when (uiMode) {
                             UiMode.Material -> androidx.compose.material3.Scaffold(

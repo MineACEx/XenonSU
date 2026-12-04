@@ -67,6 +67,7 @@ class HomeViewModel(
                     deviceMetrics = metrics,
                     bootDetails = boot,
                     moduleSummary = modules,
+                    customShellOutputs = it.customShellOutputs,
                 )
             }
             if (baseState.checkUpdateEnabled) {
@@ -99,6 +100,31 @@ class HomeViewModel(
     fun resetCards() {
         settingsRepo.homeCardsLayout = null
         _uiState.update { it.copy(cards = HomeCardLayout.DEFAULT_CARDS) }
+    }
+
+    fun saveCustomCard(spec: me.weishu.kernelsu.data.home.CustomHomeCardSpec, size: HomeCardSize) {
+        val cardType = HomeCardType.fromId(spec.slotId) ?: return
+        val nextSpecs = _uiState.value.customCards.toMutableMap().apply {
+            put(spec.slotId, spec)
+        }
+        settingsRepo.homeCustomCardsJson = me.weishu.kernelsu.data.home.CustomHomeCardsCodec.encode(nextSpecs)
+        val nextCards = HomeCardLayout.addWithSize(_uiState.value.cards, cardType, size)
+        settingsRepo.homeCardsLayout = HomeCardLayout.encode(nextCards)
+        _uiState.update { it.copy(cards = nextCards, customCards = nextSpecs) }
+    }
+
+    fun runCustomCardShell(slotId: String, command: String) {
+        if (command.isBlank()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val out = runCatching {
+                val res = me.weishu.kernelsu.ui.util.getRootShell().newJob().add(command).to(ArrayList(), ArrayList()).exec()
+                val text = res.out.joinToString("\n").trim().ifEmpty { res.err.joinToString("\n").trim() }
+                text.ifEmpty { if (res.isSuccess) "OK" else "Exit ${res.code}" }
+            }.getOrElse { it.message ?: "Error" }
+            _uiState.update {
+                it.copy(customShellOutputs = it.customShellOutputs + (slotId to out.take(160)))
+            }
+        }
     }
 
     private fun updateCards(transform: (List<HomeCardEntry>) -> List<HomeCardEntry>) {
@@ -313,6 +339,7 @@ class HomeViewModel(
             superuserCount = runCatching { getSuperuserCount() }.getOrNull(),
             moduleCount = runCatching { getModuleCount() }.getOrNull(),
             cards = HomeCardLayout.decode(settingsRepo.homeCardsLayout),
+            customCards = me.weishu.kernelsu.data.home.CustomHomeCardsCodec.decode(settingsRepo.homeCustomCardsJson),
             systemInfo = SystemInfo(
                 kernelVersion = Os.uname().release,
                 managerVersion = "${managerVersion.versionName} (${managerVersion.versionCode}-${managerUAPIVersion})",

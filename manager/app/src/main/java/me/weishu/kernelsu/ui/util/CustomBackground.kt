@@ -67,6 +67,7 @@ class CustomBgLivePreview {
     var cardBlurRadiusOverride by mutableStateOf<Float?>(null)
     var tabBarOpacityOverride by mutableStateOf<Float?>(null)
     var tabBarBlurRadiusOverride by mutableStateOf<Float?>(null)
+    var heroBgDimOverride by mutableStateOf<Float?>(null)
 }
 
 val LocalCustomBgLivePreview = staticCompositionLocalOf<CustomBgLivePreview?> { null }
@@ -88,6 +89,16 @@ data class CustomBackgroundState(
 
 /** Shared wallpaper snapshot so every opaque route & backdrop draws pixel-aligned wallpaper. */
 val LocalCustomBgState = staticCompositionLocalOf { CustomBackgroundState() }
+
+/** Snapshot of the optional custom background image for the Home Hero (Working) card. */
+@Immutable
+data class HeroBackgroundState(
+    val active: Boolean = false,
+    val bitmap: ImageBitmap? = null,
+    val dimAlpha: Float = 0.32f,
+)
+
+val LocalHeroBgState = staticCompositionLocalOf { HeroBackgroundState() }
 
 /** True when the user enabled custom background AND a valid image is loaded. */
 val LocalCustomBgActive = staticCompositionLocalOf { false }
@@ -189,20 +200,53 @@ fun CustomBackgroundLayer(
 /** Persistence helper for the user's custom wallpaper image in app-private storage. */
 object CustomBackgroundStore {
     private const val FILE_NAME = "custom_background.jpg"
+    private const val HERO_FILE_NAME = "hero_card_background.jpg"
     private const val MAX_EDGE_PX = 1600
+    private const val HERO_MAX_EDGE_PX = 1200
 
     fun file(context: Context): File = File(context.filesDir, FILE_NAME)
+
+    fun heroFile(context: Context): File = File(context.filesDir, HERO_FILE_NAME)
 
     fun exists(context: Context): Boolean {
         val f = file(context)
         return f.isFile && f.length() > 0L
     }
 
-    suspend fun saveFromUri(context: Context, uri: Uri): Result<Long> = withContext(Dispatchers.IO) {
+    fun heroExists(context: Context): Boolean {
+        val f = heroFile(context)
+        return f.isFile && f.length() > 0L
+    }
+
+    suspend fun saveFromUri(context: Context, uri: Uri): Result<Long> =
+        saveFileFromUri(context, uri, FILE_NAME, MAX_EDGE_PX)
+
+    suspend fun saveHeroFromUri(context: Context, uri: Uri): Result<Long> =
+        saveFileFromUri(context, uri, HERO_FILE_NAME, HERO_MAX_EDGE_PX)
+
+    fun deleteHero(context: Context) {
+        val f = heroFile(context)
+        if (f.exists()) f.delete()
+    }
+
+    suspend fun loadHeroBitmap(context: Context): ImageBitmap? = withContext(Dispatchers.IO) {
+        val f = heroFile(context)
+        if (!f.isFile || f.length() == 0L) return@withContext null
         runCatching {
-            val rawTmp = File(context.filesDir, "$FILE_NAME.raw")
-            val outTmp = File(context.filesDir, "$FILE_NAME.tmp")
-            val dest = file(context)
+            BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap()
+        }.getOrNull()
+    }
+
+    private suspend fun saveFileFromUri(
+        context: Context,
+        uri: Uri,
+        fileName: String,
+        maxEdgePx: Int,
+    ): Result<Long> = withContext(Dispatchers.IO) {
+        runCatching {
+            val rawTmp = File(context.filesDir, "$fileName.raw")
+            val outTmp = File(context.filesDir, "$fileName.tmp")
+            val dest = File(context.filesDir, fileName)
             try {
                 val inputStream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
                     ?: runCatching {
@@ -241,7 +285,7 @@ object CustomBackgroundStore {
                 }
 
                 var sample = 1
-                while (bounds.outWidth / sample > MAX_EDGE_PX * 2 || bounds.outHeight / sample > MAX_EDGE_PX * 2) {
+                while (bounds.outWidth / sample > maxEdgePx * 2 || bounds.outHeight / sample > maxEdgePx * 2) {
                     sample *= 2
                 }
 
@@ -251,7 +295,7 @@ object CustomBackgroundStore {
                 ) ?: error("failed to decode image")
 
                 val oriented = applyExifOrientation(decoded, rawTmp.absolutePath)
-                val scaled = scaleDownIfNeeded(oriented, MAX_EDGE_PX)
+                val scaled = scaleDownIfNeeded(oriented, maxEdgePx)
                 try {
                     FileOutputStream(outTmp).use { out ->
                         if (!scaled.compress(Bitmap.CompressFormat.JPEG, 90, out)) {
@@ -335,19 +379,33 @@ fun CustomBackgroundHost(
     tabBarOpacity: Float = 0.72f,
     tabBarBlurRadius: Float = 36f,
     cardBlurEnabled: Boolean,
+    heroBgEnabled: Boolean = false,
+    heroBgDim: Float = 0.32f,
+    heroBgVersion: Long = 0L,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val dark = isInDarkTheme()
     val livePreview = remember { CustomBgLivePreview() }
     var bitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+    var heroBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(enabled, bitmapVersion) {
         bitmap = if (enabled) CustomBackgroundStore.loadBitmap(context) else null
     }
+    LaunchedEffect(heroBgEnabled, heroBgVersion) {
+        heroBitmap = if (heroBgEnabled) CustomBackgroundStore.loadHeroBitmap(context) else null
+    }
 
     val active = enabled && bitmap != null
     val effectiveCardBlur = active && cardBlurEnabled
+    val heroState = remember(heroBgEnabled, heroBitmap, heroBgDim) {
+        HeroBackgroundState(
+            active = heroBgEnabled && heroBitmap != null,
+            bitmap = heroBitmap,
+            dimAlpha = heroBgDim.coerceIn(0f, 0.75f),
+        )
+    }
 
     val bgState = remember(
         active,
@@ -396,6 +454,7 @@ fun CustomBackgroundHost(
         CompositionLocalProvider(
             LocalCustomBgLivePreview provides livePreview,
             LocalCustomBgState provides bgState,
+            LocalHeroBgState provides heroState,
             LocalCustomBgActive provides active,
             LocalCustomBgCardBlur provides effectiveCardBlur,
             LocalCustomBgBackdrop provides bgBackdrop,

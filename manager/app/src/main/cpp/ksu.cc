@@ -240,3 +240,26 @@ bool is_selinux_hide_enabled() {
     }
     return value != 0;
 }
+
+bool is_stealth_supported() {
+    uint64_t value = 0;
+    bool supported = false;
+    return get_feature(KSU_FEATURE_STEALTH, &value, &supported) && supported;
+}
+
+bool is_stealth_enabled() {
+    uint64_t value = 0;
+    bool supported = false;
+    if (!get_feature(KSU_FEATURE_STEALTH, &value, &supported)) {
+        return false;
+    }
+    return supported && value != 0;
+}
+
+bool set_stealth_enabled(bool enabled) {
+    return set_feature(KSU_FEATURE_STEALTH, enabled ? 1 : 0);
+}
+
+int stealth_ctl(struct ksu_stealth_ctl_cmd *cmd) {
+    return ksuctl(KSU_IOCTL_STEALTH_CTL, cmd);
+}

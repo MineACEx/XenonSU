@@ -29,4 +29,7 @@ data class MainActivityUiState(
     val tabBarOpacity: Float = 0.72f,
     val tabBarBlurRadius: Float = 36f,
     val customBackgroundVersion: Long = 0L,
+    val heroBgEnabled: Boolean = false,
+    val heroBgDim: Float = 0.32f,
+    val heroBgVersion: Long = 0L,
 )

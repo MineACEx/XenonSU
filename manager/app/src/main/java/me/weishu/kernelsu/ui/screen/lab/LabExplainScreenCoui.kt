@@ -294,15 +294,22 @@ fun LabExplainScreenCoui(state: LabExplainUiState, actions: LabExplainActions) {
                                     )
                                     if (state.running) {
                                         Spacer(Modifier.height(6.dp))
-                                        Text(
-                                            text = if (state.step.isBlank()) {
-                                                stringResource(R.string.lab_thinking_now)
-                                            } else {
-                                                stringResource(R.string.lab_step, state.step, state.toolCalls)
-                                            },
-                                            fontSize = 12.sp,
-                                            color = colorScheme.labelSecondaryVariant,
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            BrailleThinkingSpinner(
+                                                color = colorScheme.primary,
+                                                fontSize = 14.sp,
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = if (state.step.isBlank()) {
+                                                    stringResource(R.string.lab_thinking_now)
+                                                } else {
+                                                    stringResource(R.string.lab_step, state.step, state.toolCalls)
+                                                },
+                                                fontSize = 12.sp,
+                                                color = colorScheme.labelSecondaryVariant,
+                                            )
+                                        }
                                     }
 
                                 }

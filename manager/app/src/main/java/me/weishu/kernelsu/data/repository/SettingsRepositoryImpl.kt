@@ -280,6 +280,13 @@ class SettingsRepositoryImpl : SettingsRepository {
             else putString(me.weishu.kernelsu.data.home.HomeCardLayout.PREF_KEY, value)
         }
 
+    override var homeCustomCardsJson: String?
+        get() = prefs.getString(me.weishu.kernelsu.data.home.CustomHomeCardsCodec.PREF_KEY, null)
+        set(value) = prefs.edit {
+            if (value == null) remove(me.weishu.kernelsu.data.home.CustomHomeCardsCodec.PREF_KEY)
+            else putString(me.weishu.kernelsu.data.home.CustomHomeCardsCodec.PREF_KEY, value)
+        }
+
     override var customBackgroundEnabled: Boolean
         get() = prefs.getBoolean("custom_bg_enabled", false)
         set(value) = prefs.edit { putBoolean("custom_bg_enabled", value) }
@@ -315,6 +322,18 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var customBackgroundVersion: Long
         get() = prefs.getLong("custom_bg_version", 0L)
         set(value) = prefs.edit { putLong("custom_bg_version", value) }
+
+    override var heroBgEnabled: Boolean
+        get() = prefs.getBoolean("hero_bg_enabled", false)
+        set(value) = prefs.edit { putBoolean("hero_bg_enabled", value) }
+
+    override var heroBgDim: Float
+        get() = prefs.getFloat("hero_bg_dim", 0.32f).coerceIn(0f, 0.75f)
+        set(value) = prefs.edit { putFloat("hero_bg_dim", value.coerceIn(0f, 0.75f)) }
+
+    override var heroBgVersion: Long
+        get() = prefs.getLong("hero_bg_version", 0L)
+        set(value) = prefs.edit { putLong("hero_bg_version", value) }
 
     override var moduleSortEnabledFirst: Boolean
         get() = prefs.getBoolean("module_sort_enabled_first", false)

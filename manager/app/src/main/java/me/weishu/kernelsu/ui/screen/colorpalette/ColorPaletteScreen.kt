@@ -38,6 +38,18 @@ fun ColorPaletteScreen() {
             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
         )
     }
+    val pickHeroBgLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.saveHeroBgImage(context, uri)
+        }
+    }
+    val openHeroImagePicker: () -> Unit = {
+        pickHeroBgLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        )
+    }
     val currentPaletteStyle = try {
         PaletteStyle.valueOf(uiState.colorStyle)
     } catch (_: Exception) {
@@ -94,6 +106,16 @@ fun ColorPaletteScreen() {
         onSetCustomBackgroundCardBorder = viewModel::setCustomBackgroundCardBorder,
         onSetTabBarOpacity = viewModel::setTabBarOpacity,
         onSetTabBarBlurRadius = viewModel::setTabBarBlurRadius,
+        onSetHeroBgEnabled = { enabled ->
+            if (enabled && !uiState.hasHeroBg) {
+                openHeroImagePicker()
+            } else {
+                viewModel.setHeroBgEnabled(enabled)
+            }
+        },
+        onPickHeroBg = openHeroImagePicker,
+        onClearHeroBg = viewModel::clearHeroBgImage,
+        onSetHeroBgDim = viewModel::setHeroBgDim,
     )
 
     when (LocalUiMode.current) {

@@ -81,6 +81,10 @@ data class SettingsUiState(
     val tabBarOpacity: Float = 0.72f,
     val tabBarBlurRadius: Float = 36f,
     val customBackgroundVersion: Long = 0L,
+    val heroBgEnabled: Boolean = false,
+    val hasHeroBg: Boolean = false,
+    val heroBgDim: Float = 0.32f,
+    val heroBgVersion: Long = 0L,
 )
 
 @Immutable
@@ -93,6 +97,7 @@ data class SettingsScreenActions(
     val onSetSuCompatMode: (Int) -> Unit,
     val onSetKernelUmountEnabled: (Boolean) -> Unit,
     val onSetSelinuxHideEnabled: (Boolean) -> Unit,
+    val onOpenStealth: () -> Unit = {},
     val onSetSulogEnabled: (Boolean) -> Unit,
     val onSetAdbRootEnabled: (Boolean) -> Unit,
     val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit,

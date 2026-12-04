@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -398,6 +399,21 @@ fun SettingPagerCoui(
                                 enabled = uiState.selinuxHideStatus == "supported",
                                 checked = uiState.isSelinuxHideEnabled,
                                 onCheckedChange = actions.onSetSelinuxHideEnabled
+                            )
+                            CardRowDivider()
+
+                            ArrowPreference(
+                                title = stringResource(id = R.string.stealth_title),
+                                summary = stringResource(id = R.string.stealth_settings_summary),
+                                startAction = {
+                                    Icon(
+                                        Icons.Rounded.VisibilityOff,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = stringResource(id = R.string.stealth_title),
+                                        tint = colorScheme.labelPrimary
+                                    )
+                                },
+                                onClick = actions.onOpenStealth
                             )
                             CardRowDivider()
 

@@ -53,6 +53,15 @@ int set_selinux_hide_enabled(bool enabled);
 
 bool is_selinux_hide_enabled();
 
+// Xenon Stealth
+bool is_stealth_supported();
+
+bool is_stealth_enabled();
+
+bool set_stealth_enabled(bool enabled);
+
+int stealth_ctl(struct ksu_stealth_ctl_cmd *cmd);
+
 bool get_allow_list(struct ksu_new_get_allow_list_cmd *);
 
 inline std::pair<int, int> legacy_get_info() {

@@ -93,6 +93,8 @@ data class HomeUiState(
     val deviceMetrics: DeviceMetrics = DeviceMetrics(),
     val bootDetails: BootSystemDetails = BootSystemDetails(),
     val moduleSummary: ModuleQuickSummary = ModuleQuickSummary(),
+    val customCards: Map<String, me.weishu.kernelsu.data.home.CustomHomeCardSpec> = emptyMap(),
+    val customShellOutputs: Map<String, String> = emptyMap(),
 ) {
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
@@ -150,11 +152,15 @@ data class HomeActions(
     val onToggleCardSize: (HomeCardType) -> Unit = {},
     val onResetCards: () -> Unit = {},
     val onOpenLab: () -> Unit = {},
+    val onOpenStealth: () -> Unit = {},
     val onOpenZipAudit: () -> Unit = {},
     val onOpenSulog: () -> Unit = {},
     val onOpenPartitionBackup: () -> Unit = {},
     val onOpenTemplates: () -> Unit = {},
     val onOpenHiddenApps: () -> Unit = {},
     val onExecuteModuleAction: (String) -> Unit = {},
+    val onSaveCustomCard: (me.weishu.kernelsu.data.home.CustomHomeCardSpec, HomeCardSize) -> Unit = { _, _ -> },
+    val onOpenCustomCardEditor: (String) -> Unit = {},
+    val onRunCustomShell: (String, String) -> Unit = { _, _ -> },
     val onReboot: (String) -> Unit = {},
 )

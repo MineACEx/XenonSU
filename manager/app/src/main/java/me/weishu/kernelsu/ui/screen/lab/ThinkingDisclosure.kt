@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -22,9 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import me.weishu.kernelsu.R
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
@@ -32,6 +38,33 @@ import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.ExpandMore
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import me.weishu.kernelsu.ui.util.Motion
+
+private val BRAILLE_SPINNER_FRAMES = listOf("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+
+/**
+ * Braille dot-matrix thinking animation (`⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`).
+ */
+@Composable
+fun BrailleThinkingSpinner(
+    modifier: Modifier = Modifier,
+    color: Color = colorScheme.primary,
+    fontSize: TextUnit = 14.sp,
+) {
+    var frameIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(80L)
+            frameIndex = (frameIndex + 1) % BRAILLE_SPINNER_FRAMES.size
+        }
+    }
+    Text(
+        text = BRAILLE_SPINNER_FRAMES[frameIndex],
+        fontSize = fontSize,
+        fontFamily = FontFamily.Monospace,
+        color = color,
+        modifier = modifier,
+    )
+}
 
 /**
  * The model's reasoning, folded away.
@@ -79,6 +112,13 @@ fun ThinkingDisclosure(
                     .rotate(arrowRotation),
             )
             Spacer(Modifier.width(8.dp))
+            if (streaming) {
+                BrailleThinkingSpinner(
+                    color = colorScheme.primary,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.width(6.dp))
+            }
             Text(
                 text = stringResource(
                     if (streaming) R.string.lab_thinking_running else R.string.lab_thinking_done

@@ -63,10 +63,21 @@ fun rememberMaterialBackdropProvider(backdrop: Backdrop?): MaterialBackdropProvi
 @Composable
 fun rememberPopupMaterialBlurProvider(backdrop: Backdrop?): MaterialBlurProvider? {
     val active = backdrop != null && isRuntimeShaderSupported()
-    return remember(backdrop, active) {
+    val bgState = LocalCustomBgState.current
+    val livePreview = LocalCustomBgLivePreview.current
+    val tabOpacity = (livePreview?.tabBarOpacityOverride ?: bgState.tabBarOpacity).coerceIn(0.10f, 1.0f)
+    val tabBlurRadius = (livePreview?.tabBarBlurRadiusOverride ?: bgState.tabBarBlurRadius).coerceIn(0f, 80f)
+    return remember(backdrop, active, tabOpacity, tabBlurRadius) {
         if (active && backdrop != null) {
             MaterialBlurProvider { spec, shape ->
-                Modifier.couiMaterialBlur(backdrop = backdrop, style = spec.toMaterialBlurStyle(), shape = shape)
+                Modifier.couiMaterialBlur(
+                    backdrop = backdrop,
+                    style = spec.toMaterialBlurStyle(
+                        opacity = tabOpacity,
+                        blurRadiusPxOverride = tabBlurRadius,
+                    ),
+                    shape = shape,
+                )
             }
         } else {
             null
@@ -82,17 +93,25 @@ private fun MaterialBackdropSpec.toViewBlurStyle(): ViewBlurStyle = ViewBlurStyl
     mode2 = mode2,
 )
 
-private fun MaterialBlurSpec.toMaterialBlurStyle(): MaterialBlurStyle = MaterialBlurStyle(
-    // Keep COUI's own alphas. Lowering them (0.35 / 0.40) left the popup with only its highlight
-    // and text: the frosted plate stopped covering the page behind it, so the menu read as a
-    // transparent sheet.
-    blurRadiusPx = blurRadiusPx,
-    mixColor = mixColor,
-    blendColor = blendColor,
-    blendMode = when (blendMode) {
-        MaterialBlurBlendMode.Overlay -> MaterialBlendMode.Overlay
-        MaterialBlurBlendMode.ColorDodge -> MaterialBlendMode.ColorDodge
-        MaterialBlurBlendMode.GlowOverlay -> MaterialBlendMode.GlowOverlay
-        MaterialBlurBlendMode.GlowColorDodge -> MaterialBlendMode.GlowColorDodge
-    },
-)
+private fun MaterialBlurSpec.toMaterialBlurStyle(
+    opacity: Float = 0.72f,
+    blurRadiusPxOverride: Float = 36f,
+): MaterialBlurStyle {
+    val opacityScale = opacity / 0.72f
+    val resolvedBlurPx = if (blurRadiusPxOverride <= 0.5f) {
+        0f
+    } else {
+        (blurRadiusPx * (blurRadiusPxOverride / 36f)).coerceIn(1f, 180f)
+    }
+    return MaterialBlurStyle(
+        blurRadiusPx = resolvedBlurPx,
+        mixColor = mixColor.copy(alpha = (mixColor.alpha * opacityScale).coerceIn(0.05f, 1f)),
+        blendColor = blendColor.copy(alpha = (blendColor.alpha * opacityScale).coerceIn(0.02f, 1f)),
+        blendMode = when (blendMode) {
+            MaterialBlurBlendMode.Overlay -> MaterialBlendMode.Overlay
+            MaterialBlurBlendMode.ColorDodge -> MaterialBlendMode.ColorDodge
+            MaterialBlurBlendMode.GlowOverlay -> MaterialBlendMode.GlowOverlay
+            MaterialBlurBlendMode.GlowColorDodge -> MaterialBlendMode.GlowColorDodge
+        },
+    )
+}

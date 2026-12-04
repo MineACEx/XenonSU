@@ -45,4 +45,8 @@ data class ColorPaletteScreenActions(
     val onSetCustomBackgroundCardBorder: (Boolean) -> Unit,
     val onSetTabBarOpacity: (Float) -> Unit,
     val onSetTabBarBlurRadius: (Float) -> Unit,
+    val onSetHeroBgEnabled: (Boolean) -> Unit = {},
+    val onPickHeroBg: () -> Unit = {},
+    val onClearHeroBg: () -> Unit = {},
+    val onSetHeroBgDim: (Float) -> Unit = {},
 )

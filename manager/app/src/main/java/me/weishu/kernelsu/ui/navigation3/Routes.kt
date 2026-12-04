@@ -52,6 +52,16 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data object HiddenApps : Route
 
+    /** Kernel-level per-app stealth cloaking & probe radar. */
+    @Parcelize
+    @Serializable
+    data object Stealth : Route
+
+    /** Dedicated studio for creating/editing a custom Home dashboard card. */
+    @Parcelize
+    @Serializable
+    data class CustomCardEditor(val slotId: String) : Route
+
     @Parcelize
     @Serializable
     data object ColorPalette : Route

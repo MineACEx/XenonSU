@@ -279,14 +279,19 @@ fun LabConflictScreenCoui(state: LabConflictUiState, actions: LabConflictActions
                 // What the model is doing right now. Without it a run is a spinner with no
                 // subject: the tool that is being called is the only thing that tells the user
                 // the model is reading their modules rather than thinking in the abstract.
-                if (state.running && state.step.isNotBlank()) {
+                if (state.running && (state.step.isNotBlank() || state.thinking.isBlank())) {
                     item {
                         Row(
                             modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp).fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            BrailleThinkingSpinner(
+                                color = colorScheme.primary,
+                                fontSize = 14.sp,
+                            )
+                            Spacer(Modifier.width(8.dp))
                             Text(
-                                text = state.step,
+                                text = state.step.ifBlank { stringResource(R.string.lab_thinking_now) },
                                 fontSize = 13.sp,
                                 color = colorScheme.labelSecondary,
                                 modifier = Modifier.weight(1f),

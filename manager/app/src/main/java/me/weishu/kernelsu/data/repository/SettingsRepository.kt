@@ -41,6 +41,8 @@ interface SettingsRepository {
     var githubMirror: Boolean
     /** Serialized Home dashboard card order/visibility; null means default layout. */
     var homeCardsLayout: String?
+    /** Serialized JSON of user-defined custom Home cards. */
+    var homeCustomCardsJson: String?
     /** Enable user-chosen custom background image across pages. */
     var customBackgroundEnabled: Boolean
     /** Enable GPU Gaussian blur on cards over the custom background. */
@@ -59,6 +61,12 @@ interface SettingsRepository {
     var tabBarBlurRadius: Float
     /** Timestamp bumped when the stored custom background file changes or is cleared. */
     var customBackgroundVersion: Long
+    /** Enable custom background image on the Home Hero (Working) card. */
+    var heroBgEnabled: Boolean
+    /** Dim scrim alpha on the Home Hero custom background (0f..0.75f). */
+    var heroBgDim: Float
+    /** Timestamp bumped when the stored Hero card background changes or is cleared. */
+    var heroBgVersion: Long
     var moduleSortEnabledFirst: Boolean
     var moduleSortActionFirst: Boolean
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */

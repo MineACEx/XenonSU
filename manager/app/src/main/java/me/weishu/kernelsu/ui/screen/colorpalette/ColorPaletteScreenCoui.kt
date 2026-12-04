@@ -117,6 +117,7 @@ import io.github.suqi8.coui.kmp.icon.extended.Back
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
@@ -600,6 +601,77 @@ fun ColorPaletteScreenCoui(
                                         onClick = actions.onClearCustomBackground,
                                     )
                                 }
+                            }
+                        }
+                    }
+
+                    // Hero (Working) Card Custom Background
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            SwitchPreference(
+                                title = stringResource(id = R.string.settings_hero_bg),
+                                summary = stringResource(id = R.string.settings_hero_bg_summary),
+                                startAction = {
+                                    Icon(
+                                        Icons.Rounded.Image,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = stringResource(id = R.string.settings_hero_bg),
+                                        tint = colorScheme.labelPrimary,
+                                    )
+                                },
+                                checked = uiState.heroBgEnabled && uiState.hasHeroBg,
+                                onCheckedChange = actions.onSetHeroBgEnabled,
+                            )
+                            if (uiState.hasHeroBg) {
+                                CardRowDivider()
+                                var heroDimSlider by remember(uiState.heroBgDim) { mutableFloatStateOf(uiState.heroBgDim) }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = stringResource(id = R.string.settings_hero_bg_dim),
+                                            style = COUITheme.textStyles.bodyM,
+                                            color = colorScheme.labelPrimary,
+                                        )
+                                        Text(
+                                            text = "${(heroDimSlider * 100).roundToInt()}%",
+                                            style = COUITheme.textStyles.bodyS,
+                                            color = colorScheme.labelSecondary,
+                                        )
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Slider(
+                                        value = heroDimSlider,
+                                        onValueChange = { next ->
+                                            heroDimSlider = next
+                                            livePreview?.heroBgDimOverride = next
+                                        },
+                                        onValueChangeFinished = {
+                                            livePreview?.heroBgDimOverride = null
+                                            actions.onSetHeroBgDim(heroDimSlider)
+                                        },
+                                        valueRange = 0f..0.75f,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                CardRowDivider()
+                                ArrowPreference(
+                                    title = stringResource(id = R.string.settings_hero_bg_clear),
+                                    onClick = actions.onClearHeroBg,
+                                )
                             }
                         }
                     }

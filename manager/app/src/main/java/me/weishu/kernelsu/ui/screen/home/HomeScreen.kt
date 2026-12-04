@@ -88,12 +88,16 @@ fun HomePager(
         onToggleCardSize = viewModel::toggleCardSize,
         onResetCards = viewModel::resetCards,
         onOpenLab = { navigator.push(Route.Lab) },
+        onOpenStealth = { navigator.push(Route.Stealth) },
         onOpenZipAudit = { navigator.push(Route.LabZipAudit) },
         onOpenSulog = { navigator.push(Route.Sulog) },
         onOpenPartitionBackup = { navigator.push(Route.PartitionBackup) },
         onOpenTemplates = { navigator.push(Route.AppProfileTemplate) },
         onOpenHiddenApps = { navigator.push(Route.HiddenApps) },
         onExecuteModuleAction = { moduleId -> navigator.push(Route.ExecuteModuleAction(moduleId)) },
+        onSaveCustomCard = viewModel::saveCustomCard,
+        onOpenCustomCardEditor = { slotId -> navigator.push(Route.CustomCardEditor(slotId)) },
+        onRunCustomShell = viewModel::runCustomCardShell,
         onReboot = { reason ->
             scope.launch(Dispatchers.IO) { reboot(reason) }
         },

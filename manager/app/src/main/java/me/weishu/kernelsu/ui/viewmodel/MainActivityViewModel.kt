@@ -65,6 +65,9 @@ class MainActivityViewModel(
             tabBarOpacity = settingRepo.tabBarOpacity,
             tabBarBlurRadius = settingRepo.tabBarBlurRadius,
             customBackgroundVersion = settingRepo.customBackgroundVersion,
+            heroBgEnabled = settingRepo.heroBgEnabled,
+            heroBgDim = settingRepo.heroBgDim,
+            heroBgVersion = settingRepo.heroBgVersion,
         )
     }
 
@@ -97,6 +100,9 @@ class MainActivityViewModel(
             "tab_bar_opacity",
             "tab_bar_blur_radius",
             "custom_bg_version",
+            "hero_bg_enabled",
+            "hero_bg_dim",
+            "hero_bg_version",
         )
     }
 }

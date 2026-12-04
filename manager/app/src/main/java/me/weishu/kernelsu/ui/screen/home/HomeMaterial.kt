@@ -175,7 +175,11 @@ fun HomePagerMaterial(
                     HomeCardType.UPTIME_LOAD,
                     HomeCardType.NETWORK_STATUS,
                     HomeCardType.PROFILE_SHORTCUTS,
-                    HomeCardType.SYSTEM_BUILD -> Unit
+                    HomeCardType.SYSTEM_BUILD,
+                    HomeCardType.CUSTOM_1,
+                    HomeCardType.CUSTOM_2,
+                    HomeCardType.CUSTOM_3,
+                    HomeCardType.CUSTOM_4 -> Unit
                 }
             }
             Spacer(

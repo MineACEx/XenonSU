@@ -2,6 +2,9 @@ package me.weishu.kernelsu.data.home
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import me.weishu.kernelsu.R
 
 /**
@@ -162,7 +165,37 @@ enum class HomeCardType(
         summaryRes = R.string.home_card_system_build_summary,
         defaultSize = HomeCardSize.WIDE,
         supportedSizes = listOf(HomeCardSize.WIDE),
+    ),
+    CUSTOM_1(
+        id = "custom_1",
+        titleRes = R.string.home_card_custom,
+        summaryRes = R.string.home_card_custom_summary,
+        defaultSize = HomeCardSize.COMPACT,
+        supportedSizes = listOf(HomeCardSize.COMPACT, HomeCardSize.WIDE, HomeCardSize.TALL_SQUARE, HomeCardSize.LARGE),
+    ),
+    CUSTOM_2(
+        id = "custom_2",
+        titleRes = R.string.home_card_custom,
+        summaryRes = R.string.home_card_custom_summary,
+        defaultSize = HomeCardSize.COMPACT,
+        supportedSizes = listOf(HomeCardSize.COMPACT, HomeCardSize.WIDE, HomeCardSize.TALL_SQUARE, HomeCardSize.LARGE),
+    ),
+    CUSTOM_3(
+        id = "custom_3",
+        titleRes = R.string.home_card_custom,
+        summaryRes = R.string.home_card_custom_summary,
+        defaultSize = HomeCardSize.WIDE,
+        supportedSizes = listOf(HomeCardSize.COMPACT, HomeCardSize.WIDE, HomeCardSize.TALL_SQUARE, HomeCardSize.LARGE),
+    ),
+    CUSTOM_4(
+        id = "custom_4",
+        titleRes = R.string.home_card_custom,
+        summaryRes = R.string.home_card_custom_summary,
+        defaultSize = HomeCardSize.WIDE,
+        supportedSizes = listOf(HomeCardSize.COMPACT, HomeCardSize.WIDE, HomeCardSize.TALL_SQUARE, HomeCardSize.LARGE),
     );
+
+    val isCustom: Boolean get() = id.startsWith("custom_")
 
     val isResizable: Boolean get() = supportedSizes.size > 1
 
@@ -320,8 +353,26 @@ object HomeCardLayout {
 
     fun availableToAdd(current: List<HomeCardEntry>): List<HomeCardType> {
         val active = current.mapTo(HashSet()) { it.type }
-        return HomeCardType.entries.filter { it !in active }
+        return HomeCardType.entries.filter { !it.isCustom && it !in active }
     }
+
+    fun nextFreeCustomSlot(current: List<HomeCardEntry>): HomeCardType? {
+        val active = current.mapTo(HashSet()) { it.type }
+        return HomeCardType.entries.firstOrNull { it.isCustom && it !in active }
+    }
+
+    fun addWithSize(
+        cards: List<HomeCardEntry>,
+        card: HomeCardType,
+        size: HomeCardSize,
+        insertAtTop: Boolean = false,
+    ): List<HomeCardEntry> =
+        if (cards.any { it.type == card }) {
+            resize(cards, card, size)
+        } else {
+            val entry = HomeCardEntry(card, card.normalizeSize(size))
+            if (insertAtTop) listOf(entry) + cards else cards + entry
+        }
 
     fun remove(cards: List<HomeCardEntry>, card: HomeCardType): List<HomeCardEntry> =
         cards.filterNot { it.type == card }
@@ -347,4 +398,72 @@ object HomeCardLayout {
         cards.map { entry ->
             if (entry.type == card) entry.copy(size = card.nextSize(entry.size)) else entry
         }
+}
+
+@Serializable
+enum class CustomCardStyle {
+    GLASS,
+    ACCENT_HERO,
+    METRIC,
+    MINIMAL,
+}
+
+@Serializable
+enum class CustomCardLayout {
+    VERTICAL,
+    HORIZONTAL,
+    CENTERED,
+    BADGE_CORNER,
+}
+
+@Serializable
+enum class CustomCardAlign {
+    START,
+    CENTER,
+    END,
+}
+
+@Serializable
+enum class CustomCardAction {
+    NONE,
+    RUN_SHELL,
+    OPEN_STEALTH,
+    OPEN_LAB,
+    OPEN_BACKUP,
+    OPEN_SULOG,
+}
+
+@Immutable
+@Serializable
+data class CustomHomeCardSpec(
+    val slotId: String,
+    val title: String,
+    val subtitle: String = "",
+    val style: CustomCardStyle = CustomCardStyle.GLASS,
+    val layout: CustomCardLayout = CustomCardLayout.VERTICAL,
+    val align: CustomCardAlign = CustomCardAlign.START,
+    val iconId: String = "terminal",
+    val accentArgb: Long? = null,
+    val action: CustomCardAction = CustomCardAction.NONE,
+    val shellCommand: String = "",
+)
+
+object CustomHomeCardsCodec {
+    const val PREF_KEY = "home_custom_cards_v1"
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    fun encode(specs: Map<String, CustomHomeCardSpec>): String =
+        json.encodeToString(specs.values.toList())
+
+    fun decode(raw: String?): Map<String, CustomHomeCardSpec> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            json.decodeFromString<List<CustomHomeCardSpec>>(raw)
+                .associateBy { it.slotId }
+        }.getOrDefault(emptyMap())
+    }
 }

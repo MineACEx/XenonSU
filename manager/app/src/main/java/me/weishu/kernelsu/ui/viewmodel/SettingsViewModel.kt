@@ -105,6 +105,10 @@ class SettingsViewModel(
             val tabBarOpacity = repo.tabBarOpacity
             val tabBarBlurRadius = repo.tabBarBlurRadius
             val customBackgroundVersion = repo.customBackgroundVersion
+            val heroBgEnabled = repo.heroBgEnabled
+            val hasHeroBg = me.weishu.kernelsu.ui.util.CustomBackgroundStore.heroExists(ksuApp)
+            val heroBgDim = repo.heroBgDim
+            val heroBgVersion = repo.heroBgVersion
             val isLateLoadMode = Natives.isLateLoadMode
 
             _uiState.update {
@@ -158,6 +162,10 @@ class SettingsViewModel(
                     tabBarOpacity = tabBarOpacity,
                     tabBarBlurRadius = tabBarBlurRadius,
                     customBackgroundVersion = customBackgroundVersion,
+                    heroBgEnabled = heroBgEnabled,
+                    hasHeroBg = hasHeroBg,
+                    heroBgDim = heroBgDim,
+                    heroBgVersion = heroBgVersion,
                     isLateLoadMode = isLateLoadMode,
                 )
             }
@@ -489,6 +497,59 @@ class SettingsViewModel(
                     hasCustomBackground = false,
                     customBackgroundCardBlur = false,
                     customBackgroundVersion = version,
+                )
+            }
+        }
+    }
+
+    fun setHeroBgEnabled(enabled: Boolean) {
+        repo.heroBgEnabled = enabled
+        _uiState.update { it.copy(heroBgEnabled = enabled) }
+    }
+
+    fun setHeroBgDim(dim: Float) {
+        val clamped = dim.coerceIn(0f, 0.75f)
+        repo.heroBgDim = clamped
+        _uiState.update { it.copy(heroBgDim = clamped) }
+    }
+
+    fun saveHeroBgImage(context: Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            val result = me.weishu.kernelsu.ui.util.CustomBackgroundStore.saveHeroFromUri(context, uri)
+            result.fold(
+                onSuccess = { version ->
+                    repo.heroBgEnabled = true
+                    repo.heroBgVersion = version
+                    _uiState.update {
+                        it.copy(
+                            heroBgEnabled = true,
+                            hasHeroBg = true,
+                            heroBgVersion = version,
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    android.widget.Toast.makeText(
+                        context,
+                        err.message ?: "Failed to save hero background",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                },
+            )
+        }
+    }
+
+    fun clearHeroBgImage() {
+        viewModelScope.launch(Dispatchers.IO) {
+            me.weishu.kernelsu.ui.util.CustomBackgroundStore.deleteHero(ksuApp)
+            val version = System.currentTimeMillis()
+            repo.heroBgVersion = version
+            repo.heroBgEnabled = false
+            _uiState.update {
+                it.copy(
+                    heroBgEnabled = false,
+                    hasHeroBg = false,
+                    heroBgVersion = version,
                 )
             }
         }

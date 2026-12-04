@@ -316,6 +316,26 @@ fun LabZipAuditScreenCoui(state: LabZipAuditUiState, actions: LabZipAuditActions
                     }
                 }
 
+                if (state.running && state.thinking.isBlank()) {
+                    item {
+                        Row(
+                            modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp).fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            BrailleThinkingSpinner(
+                                color = colorScheme.primary,
+                                fontSize = 14.sp,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.lab_thinking_now),
+                                fontSize = 13.sp,
+                                color = colorScheme.labelSecondary,
+                            )
+                        }
+                    }
+                }
+
                 if (state.thinking.isNotBlank()) {
                     item {
                         Card(modifier = Modifier.padding(top = 12.dp).fillMaxWidth().glassCardModifier(), colors = glassCardColors()) {
