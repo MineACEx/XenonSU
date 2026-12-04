@@ -22,8 +22,8 @@ fn get_pinned_version() -> (u32, String) {
     let code = env::var("KSU_VERSION_OVERRIDE")
         .ok()
         .and_then(|v| v.trim().parse::<u32>().ok())
-        .unwrap_or(10100);
-    let name = env::var("KSU_VERSION_NAME").unwrap_or_else(|_| "v1.1.0".to_string());
+        .unwrap_or(10200);
+    let name = env::var("KSU_VERSION_NAME").unwrap_or_else(|_| "v1.2.0".to_string());
     (code, name)
 }
 

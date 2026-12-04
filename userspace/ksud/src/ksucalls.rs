@@ -436,3 +436,7 @@ pub fn set_ksu_no_new_privs() -> anyhow::Result<()> {
     }
     Ok(())
 }
+
+pub fn stealth_ctl(cmd: &mut ksu_uapi::ksu_stealth_ctl_cmd) -> Result<i32> {
+    ksuctl(ksu_uapi::KSU_IOCTL_STEALTH_CTL, std::ptr::from_mut(cmd))
+}

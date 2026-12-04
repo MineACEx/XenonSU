@@ -478,8 +478,8 @@ pub fn prune_modules() -> Result<()> {
     Ok(())
 }
 
-// Kernels before this UAPI only look for modules.rc under /metadata/watchdog and /metadata.
-const PREINIT_VOLD_UAPI_VERSION: u32 = 6;
+// XenonSU UAPI v1+ supports modules.rc under /metadata/vold/ksu as well as /metadata/watchdog and /metadata.
+const PREINIT_VOLD_UAPI_VERSION: u32 = 1;
 
 // Prefer /metadata/vold/ when the kernel reads it, else /metadata/watchdog/, else /metadata.
 pub fn preinit_ksu_dir() -> &'static str {

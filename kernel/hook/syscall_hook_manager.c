@@ -141,6 +141,30 @@ void __init ksu_syscall_hook_manager_init(void)
     ksu_register_syscall_hook(__NR_execveat, ksu_hook_execveat);
     ksu_register_syscall_hook(__NR_newfstatat, ksu_hook_newfstatat);
     ksu_register_syscall_hook(__NR_faccessat, ksu_hook_faccessat);
+#ifdef __NR_faccessat2
+    ksu_register_syscall_hook(__NR_faccessat2, ksu_hook_faccessat2);
+#endif
+#ifdef __NR_openat
+    ksu_register_syscall_hook(__NR_openat, ksu_hook_openat);
+#endif
+#ifdef __NR_statx
+    ksu_register_syscall_hook(__NR_statx, ksu_hook_statx);
+#endif
+#ifdef __NR_readlinkat
+    ksu_register_syscall_hook(__NR_readlinkat, ksu_hook_readlinkat);
+#endif
+#ifdef __NR_uname
+    ksu_register_syscall_hook(__NR_uname, ksu_hook_uname);
+#endif
+#ifdef __NR_statfs
+    ksu_register_syscall_hook(__NR_statfs, ksu_hook_statfs);
+#endif
+#ifdef __NR_fstatfs
+    ksu_register_syscall_hook(__NR_fstatfs, ksu_hook_fstatfs);
+#endif
+#ifdef __NR_connect
+    ksu_register_syscall_hook(__NR_connect, ksu_hook_connect);
+#endif
 
 #ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
     ret = register_trace_prio_sys_enter(ksu_sys_enter_handler, NULL, INT_MIN);
@@ -177,6 +201,30 @@ void __exit ksu_syscall_hook_manager_exit(void)
     ksu_unregister_syscall_hook(__NR_execveat);
     ksu_unregister_syscall_hook(__NR_newfstatat);
     ksu_unregister_syscall_hook(__NR_faccessat);
+#ifdef __NR_faccessat2
+    ksu_unregister_syscall_hook(__NR_faccessat2);
+#endif
+#ifdef __NR_openat
+    ksu_unregister_syscall_hook(__NR_openat);
+#endif
+#ifdef __NR_statx
+    ksu_unregister_syscall_hook(__NR_statx);
+#endif
+#ifdef __NR_readlinkat
+    ksu_unregister_syscall_hook(__NR_readlinkat);
+#endif
+#ifdef __NR_uname
+    ksu_unregister_syscall_hook(__NR_uname);
+#endif
+#ifdef __NR_statfs
+    ksu_unregister_syscall_hook(__NR_statfs);
+#endif
+#ifdef __NR_fstatfs
+    ksu_unregister_syscall_hook(__NR_fstatfs);
+#endif
+#ifdef __NR_connect
+    ksu_unregister_syscall_hook(__NR_connect);
+#endif
 
     ksu_syscall_hook_exit();
 

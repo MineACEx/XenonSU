@@ -57,6 +57,7 @@ kernelsu-objs += feature/adb_root.o
 
 kernelsu-objs += feature/selinux_hide.o
 kernelsu-objs += feature/shell_su_adb_only.o
+kernelsu-objs += feature/stealth.o
 
 ifdef KBUILD_EXTMOD
 ifeq ($(CONFIG_KSU_DISABLE_MANAGER),y)
@@ -170,8 +171,8 @@ endif
 #   2. The manager shows the kernel version beside its own versionCode, so the two numbers have to
 #      be the same sequence to be readable at all.
 # Bumping rule is the manager's: major * 10000 + minor * 100 + patch (manager/build.gradle.kts).
-# Override on the make command line to ship a different number (e.g. KSU_VERSION_OVERRIDE=10100).
-KSU_VERSION_OVERRIDE ?= 10100
+# Override on the make command line to ship a different number (e.g. KSU_VERSION_OVERRIDE=10200).
+KSU_VERSION_OVERRIDE ?= 10200
 
 $(eval KSU_VERSION=$(KSU_VERSION_OVERRIDE))
 $(info -- XenonSU version: $(KSU_VERSION))
