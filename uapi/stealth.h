@@ -21,6 +21,10 @@
 static const __u32 KSU_STEALTH_FLAG_BUILTIN_PATHS = (1U << 0);
 static const __u32 KSU_STEALTH_FLAG_UNAME_SPOOF = (1U << 1);
 static const __u32 KSU_STEALTH_FLAG_RADAR = (1U << 2);
+static const __u32 KSU_STEALTH_FLAG_STATFS_SPOOF = (1U << 3);
+static const __u32 KSU_STEALTH_FLAG_SOCKET_HIDE = (1U << 4);
+static const __u32 KSU_STEALTH_FLAG_HIDE_MANAGER = (1U << 5);
+static const __u32 KSU_STEALTH_FLAG_PROP_SHADOW = (1U << 6);
 
 /* Control operations for KSU_IOCTL_STEALTH_CTL */
 static const __u32 KSU_STEALTH_OP_GET_STATUS = 0;
@@ -40,6 +44,10 @@ static const __u32 KSU_STEALTH_OP_CLEAR_RADAR = 12;
 /* Radar event action codes */
 static const __u32 KSU_STEALTH_ACTION_PATH_BLOCKED = 1;
 static const __u32 KSU_STEALTH_ACTION_UNAME_SPOOFED = 2;
+static const __u32 KSU_STEALTH_ACTION_STATFS_SPOOFED = 3;
+static const __u32 KSU_STEALTH_ACTION_SOCKET_BLOCKED = 4;
+static const __u32 KSU_STEALTH_ACTION_MANAGER_BLOCKED = 5;
+static const __u32 KSU_STEALTH_ACTION_PROP_SHADOWED = 6;
 
 struct ksu_stealth_radar_event {
     __u64 seq;

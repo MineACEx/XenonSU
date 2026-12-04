@@ -1,15 +1,22 @@
 #include <linux/cred.h>
 #include <linux/errno.h>
+#include <linux/fcntl.h>
+#include <linux/fs.h>
 #include <linux/ktime.h>
+#include <linux/magic.h>
 #include <linux/mm.h>
 #include <linux/mutex.h>
+#include <linux/namei.h>
+#include <linux/path.h>
 #include <linux/printk.h>
 #include <linux/rcupdate.h>
 #include <linux/sched.h>
 #include <linux/slab.h>
+#include <linux/socket.h>
 #include <linux/spinlock.h>
 #include <linux/string.h>
 #include <linux/uaccess.h>
+#include <linux/un.h>
 #include <linux/utsname.h>
 #include <linux/version.h>
 
@@ -23,8 +30,31 @@
 #include "policy/feature.h"
 #include "runtime/ksud_boot.h"
 #include "uapi/stealth.h"
+#include "util.h"
 
 #define FIRST_APP_UID 10000U
+
+#ifndef OVERLAYFS_SUPER_MAGIC
+#define OVERLAYFS_SUPER_MAGIC 0x794c7630L
+#endif
+#ifndef TMPFS_MAGIC
+#define TMPFS_MAGIC 0x01021994L
+#endif
+#ifndef EROFS_SUPER_MAGIC_V1
+#define EROFS_SUPER_MAGIC_V1 0xE0F5E1E2L
+#endif
+
+#define PROP_DEV_PREFIX "/dev/__properties__/"
+#define PROP_SHADOW_DIR "/data/adb/ksu/stealth_props/"
+
+#define KSU_STEALTH_DEFAULT_FLAGS                                                                                      \
+    (KSU_STEALTH_FLAG_BUILTIN_PATHS | KSU_STEALTH_FLAG_RADAR | KSU_STEALTH_FLAG_STATFS_SPOOF |                         \
+     KSU_STEALTH_FLAG_SOCKET_HIDE | KSU_STEALTH_FLAG_HIDE_MANAGER)
+
+#define KSU_STEALTH_ALL_FLAGS                                                                                          \
+    (KSU_STEALTH_FLAG_BUILTIN_PATHS | KSU_STEALTH_FLAG_UNAME_SPOOF | KSU_STEALTH_FLAG_RADAR |                          \
+     KSU_STEALTH_FLAG_STATFS_SPOOF | KSU_STEALTH_FLAG_SOCKET_HIDE | KSU_STEALTH_FLAG_HIDE_MANAGER |                    \
+     KSU_STEALTH_FLAG_PROP_SHADOW)
 
 struct ksu_stealth_config {
     struct rcu_head rcu;
@@ -67,6 +97,29 @@ static const char *const builtin_hidden_paths[] = {
     "/debug_ramdisk/.magisk",
     "/sbin/.magisk",
     "/cache/magisk.log",
+};
+
+/* Read-only system partitions whose OverlayFS/TmpFS magic is spoofed to EROFS. */
+static const char *const spoofed_statfs_prefixes[] = {
+    "/system",
+    "/vendor",
+    "/product",
+    "/odm",
+    "/system_ext",
+};
+
+/* Sensitive AF_UNIX abstract/path socket keywords blocked for target apps. */
+static const char *const blocked_socket_tokens[] = {
+    "magisk",
+    "kernelsu",
+    "ksud",
+    "ksu_",
+    "zygisk",
+    "lsposed",
+    "riru",
+    "frida",
+    "adbd",
+    "su_daemon",
 };
 
 /*
@@ -149,6 +202,31 @@ static bool is_valid_custom_path(const char *path)
     return true;
 }
 
+static bool ascii_contains_icase(const char *haystack, const char *needle)
+{
+    size_t nlen = strlen(needle);
+    size_t hlen = strlen(haystack);
+    size_t i, j;
+
+    if (nlen == 0 || hlen < nlen)
+        return false;
+    for (i = 0; i + nlen <= hlen; i++) {
+        for (j = 0; j < nlen; j++) {
+            char a = haystack[i + j];
+            char b = needle[j];
+            if (a >= 'A' && a <= 'Z')
+                a = a - 'A' + 'a';
+            if (b >= 'A' && b <= 'Z')
+                b = b - 'A' + 'a';
+            if (a != b)
+                break;
+        }
+        if (j == nlen)
+            return true;
+    }
+    return false;
+}
+
 static void radar_record(u32 uid, u32 syscall_nr, u32 action, const char *path)
 {
     unsigned long flags;
@@ -175,6 +253,80 @@ static void radar_record(u32 uid, u32 syscall_nr, u32 action, const char *path)
     spin_unlock_irqrestore(&radar_lock, flags);
 }
 
+static bool is_target_app_fast(u32 *out_uid, u32 *out_flags)
+{
+    u32 uid;
+    const struct ksu_stealth_config *cfg;
+    bool hit = false;
+
+    if (likely(!stealth_runtime_safe()))
+        return false;
+
+    uid = current_uid().val;
+    if (likely(uid < FIRST_APP_UID))
+        return false;
+
+    if (unlikely(ksu_is_allow_uid_for_current(uid)))
+        return false;
+
+    rcu_read_lock();
+    cfg = rcu_dereference(g_stealth_cfg);
+    if (cfg && config_has_uid(cfg, uid)) {
+        hit = true;
+        if (out_flags)
+            *out_flags = cfg->flags;
+    }
+    rcu_read_unlock();
+
+    if (hit && out_uid)
+        *out_uid = uid;
+    return hit;
+}
+
+static bool match_hidden_path_locked_rcu(u32 uid, const char *path, u32 *out_action, bool *out_log)
+{
+    const struct ksu_stealth_config *cfg;
+    u32 i;
+    bool matched = false;
+    u32 action = KSU_STEALTH_ACTION_PATH_BLOCKED;
+    bool log_radar = false;
+
+    rcu_read_lock();
+    cfg = rcu_dereference(g_stealth_cfg);
+    if (cfg && config_has_uid(cfg, uid)) {
+        if ((cfg->flags & KSU_STEALTH_FLAG_HIDE_MANAGER) && strstr(path, KSU_PACKAGE_NAME) != NULL) {
+            matched = true;
+            action = KSU_STEALTH_ACTION_MANAGER_BLOCKED;
+        }
+        if (!matched && (cfg->flags & KSU_STEALTH_FLAG_BUILTIN_PATHS)) {
+            for (i = 0; i < ARRAY_SIZE(builtin_hidden_paths); i++) {
+                if (path_matches_prefix(path, builtin_hidden_paths[i])) {
+                    matched = true;
+                    break;
+                }
+            }
+        }
+        if (!matched) {
+            for (i = 0; i < cfg->path_count; i++) {
+                if (path_matches_prefix(path, cfg->paths[i])) {
+                    matched = true;
+                    break;
+                }
+            }
+        }
+        log_radar = matched && ((cfg->flags & KSU_STEALTH_FLAG_RADAR) != 0);
+    }
+    rcu_read_unlock();
+
+    if (matched) {
+        if (out_action)
+            *out_action = action;
+        if (out_log)
+            *out_log = log_radar;
+    }
+    return matched;
+}
+
 bool ksu_stealth_should_mark_uid(uid_t uid)
 {
     const struct ksu_stealth_config *cfg;
@@ -194,32 +346,15 @@ bool ksu_stealth_should_mark_uid(uid_t uid)
 
 bool ksu_stealth_should_hide_path_at(int orig_nr, const struct pt_regs *regs)
 {
-    u32 uid;
+    u32 uid = 0;
     const char __user *fn;
     char path[KSU_STEALTH_PATH_MAX];
-    const struct ksu_stealth_config *cfg;
-    bool matched = false;
+    u32 action = KSU_STEALTH_ACTION_PATH_BLOCKED;
     bool log_radar = false;
     long n;
-    u32 i;
 
-    if (likely(!stealth_runtime_safe()))
+    if (!is_target_app_fast(&uid, NULL))
         return false;
-
-    uid = current_uid().val;
-    if (likely(uid < FIRST_APP_UID))
-        return false;
-
-    if (unlikely(ksu_is_allow_uid_for_current(uid)))
-        return false;
-
-    rcu_read_lock();
-    cfg = rcu_dereference(g_stealth_cfg);
-    if (!cfg || !config_has_uid(cfg, uid)) {
-        rcu_read_unlock();
-        return false;
-    }
-    rcu_read_unlock();
 
     fn = (const char __user *)untagged_addr((unsigned long)PT_REGS_PARM2(regs));
     if (unlikely(!fn))
@@ -234,42 +369,90 @@ bool ksu_stealth_should_hide_path_at(int orig_nr, const struct pt_regs *regs)
     if (path[0] != '/')
         return false;
 
-    rcu_read_lock();
-    cfg = rcu_dereference(g_stealth_cfg);
-    if (cfg && config_has_uid(cfg, uid)) {
-        if (cfg->flags & KSU_STEALTH_FLAG_BUILTIN_PATHS) {
-            for (i = 0; i < ARRAY_SIZE(builtin_hidden_paths); i++) {
-                if (path_matches_prefix(path, builtin_hidden_paths[i])) {
-                    matched = true;
-                    break;
-                }
-            }
-        }
-        if (!matched) {
-            for (i = 0; i < cfg->path_count; i++) {
-                if (path_matches_prefix(path, cfg->paths[i])) {
-                    matched = true;
-                    break;
-                }
-            }
-        }
-        log_radar = matched && (cfg->flags & KSU_STEALTH_FLAG_RADAR);
-    }
-    rcu_read_unlock();
-
-    if (unlikely(matched)) {
+    if (unlikely(match_hidden_path_locked_rcu(uid, path, &action, &log_radar))) {
         if (log_radar)
-            radar_record(uid, (u32)orig_nr, KSU_STEALTH_ACTION_PATH_BLOCKED, path);
+            radar_record(uid, (u32)orig_nr, action, path);
         return true;
     }
 
     return false;
 }
 
+long ksu_stealth_handle_openat(int orig_nr, const struct pt_regs *regs)
+{
+    u32 uid = 0;
+    u32 flags = 0;
+    const char __user **filename_user;
+    const char __user *fn;
+    char path[KSU_STEALTH_PATH_MAX];
+    u32 action = KSU_STEALTH_ACTION_PATH_BLOCKED;
+    bool log_radar = false;
+    long n;
+
+    if (!is_target_app_fast(&uid, &flags))
+        return ksu_syscall_table[orig_nr](regs);
+
+    filename_user = (const char __user **)&PT_REGS_PARM2((struct pt_regs *)regs);
+    fn = (const char __user *)untagged_addr((unsigned long)*filename_user);
+    if (unlikely(!fn))
+        return ksu_syscall_table[orig_nr](regs);
+
+    n = strncpy_from_user_nofault(path, fn, sizeof(path));
+    if (n <= 0)
+        return ksu_syscall_table[orig_nr](regs);
+    path[sizeof(path) - 1] = '\0';
+
+    if (path[0] != '/')
+        return ksu_syscall_table[orig_nr](regs);
+
+    /* 1. Path & Manager Package Cloaking */
+    if (unlikely(match_hidden_path_locked_rcu(uid, path, &action, &log_radar))) {
+        if (log_radar)
+            radar_record(uid, (u32)orig_nr, action, path);
+        return -ENOENT;
+    }
+
+    /* 2. Per-App /dev/__properties__ Read-Only Shadow Redirection */
+    if ((flags & KSU_STEALTH_FLAG_PROP_SHADOW) && strncmp(path, PROP_DEV_PREFIX, sizeof(PROP_DEV_PREFIX) - 1) == 0) {
+        int open_flags = (int)PT_REGS_PARM3(regs);
+        const char *leaf = path + (sizeof(PROP_DEV_PREFIX) - 1);
+
+        if ((open_flags & O_ACCMODE) == O_RDONLY && leaf[0] != '\0' && strchr(leaf, '/') == NULL &&
+            strstr(leaf, "..") == NULL) {
+            char shadow_path[KSU_STEALTH_PATH_MAX + 32];
+            struct path check_p;
+            const struct cred *old_cred;
+            int plen = scnprintf(shadow_path, sizeof(shadow_path), "%s%s", PROP_SHADOW_DIR, leaf);
+
+            if (plen > 0 && plen < (int)sizeof(shadow_path) - 1) {
+                old_cred = override_creds(ksu_cred);
+                if (kern_path(shadow_path, 0, &check_p) == 0) {
+                    path_put(&check_p);
+                    char __user *user_shadow = userspace_stack_buffer(shadow_path, plen + 1);
+                    if (user_shadow) {
+                        const char __user *orig_fn = *filename_user;
+                        long ret;
+                        *filename_user = user_shadow;
+                        ret = ksu_syscall_table[orig_nr](regs);
+                        *filename_user = orig_fn;
+                        revert_creds(old_cred);
+                        if (ret >= 0 && (flags & KSU_STEALTH_FLAG_RADAR))
+                            radar_record(uid, (u32)orig_nr, KSU_STEALTH_ACTION_PROP_SHADOWED, path);
+                        return ret;
+                    }
+                }
+                revert_creds(old_cred);
+            }
+        }
+    }
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
 long ksu_stealth_handle_uname(int orig_nr, const struct pt_regs *regs)
 {
     long ret;
-    u32 uid;
+    u32 uid = 0;
     const struct ksu_stealth_config *cfg;
     char spoof[KSU_STEALTH_UNAME_MAX];
     bool do_spoof = false;
@@ -279,14 +462,7 @@ long ksu_stealth_handle_uname(int orig_nr, const struct pt_regs *regs)
     if (ret != 0)
         return ret;
 
-    if (likely(!stealth_runtime_safe()))
-        return ret;
-
-    uid = current_uid().val;
-    if (likely(uid < FIRST_APP_UID))
-        return ret;
-
-    if (unlikely(ksu_is_allow_uid_for_current(uid)))
+    if (!is_target_app_fast(&uid, NULL))
         return ret;
 
     rcu_read_lock();
@@ -316,6 +492,120 @@ long ksu_stealth_handle_uname(int orig_nr, const struct pt_regs *regs)
     return ret;
 }
 
+long ksu_stealth_handle_statfs(int orig_nr, const struct pt_regs *regs, bool by_path)
+{
+    long ret;
+    u32 uid = 0;
+    u32 flags = 0;
+    char path[KSU_STEALTH_PATH_MAX];
+    bool should_spoof_path = !by_path;
+    u32 i;
+
+    ret = ksu_syscall_table[orig_nr](regs);
+    if (ret != 0)
+        return ret;
+
+    if (!is_target_app_fast(&uid, &flags))
+        return ret;
+
+    if (!(flags & KSU_STEALTH_FLAG_STATFS_SPOOF))
+        return ret;
+
+    path[0] = '\0';
+    if (by_path) {
+        const char __user *fn = (const char __user *)untagged_addr((unsigned long)PT_REGS_SYSCALL_PARM1(regs));
+        long n;
+        if (!fn)
+            return ret;
+        n = strncpy_from_user_nofault(path, fn, sizeof(path));
+        if (n <= 0)
+            return ret;
+        path[sizeof(path) - 1] = '\0';
+        for (i = 0; i < ARRAY_SIZE(spoofed_statfs_prefixes); i++) {
+            if (path_matches_prefix(path, spoofed_statfs_prefixes[i])) {
+                should_spoof_path = true;
+                break;
+            }
+        }
+    }
+
+    if (should_spoof_path) {
+        long __user *f_type_user = (long __user *)untagged_addr((unsigned long)PT_REGS_PARM2(regs));
+        long f_type = 0;
+        if (f_type_user && copy_from_user(&f_type, f_type_user, sizeof(f_type)) == 0) {
+            if (f_type == OVERLAYFS_SUPER_MAGIC || (by_path && f_type == TMPFS_MAGIC)) {
+                long fake_type = EROFS_SUPER_MAGIC_V1;
+                if (copy_to_user(f_type_user, &fake_type, sizeof(fake_type)) == 0 &&
+                    (flags & KSU_STEALTH_FLAG_RADAR)) {
+                    radar_record(uid, (u32)orig_nr, KSU_STEALTH_ACTION_STATFS_SPOOFED,
+                                 path[0] ? path : "(fstatfs:overlay)");
+                }
+            }
+        }
+    }
+
+    return ret;
+}
+
+long ksu_stealth_handle_connect(int orig_nr, const struct pt_regs *regs)
+{
+    u32 uid = 0;
+    u32 flags = 0;
+    int addrlen;
+    const void __user *uaddr;
+    struct sockaddr_un sun;
+    char name[112];
+    int copy_len;
+    bool abstract_ns;
+    u32 i;
+
+    if (!is_target_app_fast(&uid, &flags))
+        return ksu_syscall_table[orig_nr](regs);
+
+    if (!(flags & KSU_STEALTH_FLAG_SOCKET_HIDE))
+        return ksu_syscall_table[orig_nr](regs);
+
+    addrlen = (int)PT_REGS_PARM3(regs);
+    if (addrlen < 3 || addrlen > (int)sizeof(sun))
+        return ksu_syscall_table[orig_nr](regs);
+
+    uaddr = (const void __user *)untagged_addr((unsigned long)PT_REGS_PARM2(regs));
+    if (unlikely(!uaddr))
+        return ksu_syscall_table[orig_nr](regs);
+
+    memset(&sun, 0, sizeof(sun));
+    if (copy_from_user(&sun, uaddr, addrlen) != 0)
+        return ksu_syscall_table[orig_nr](regs);
+
+    if (sun.sun_family != AF_UNIX)
+        return ksu_syscall_table[orig_nr](regs);
+
+    abstract_ns = (sun.sun_path[0] == '\0');
+    copy_len = addrlen - (int)offsetof(struct sockaddr_un, sun_path);
+    if (abstract_ns) {
+        if (copy_len <= 1)
+            return ksu_syscall_table[orig_nr](regs);
+        name[0] = '@';
+        copy_len = min(copy_len - 1, (int)sizeof(name) - 2);
+        memcpy(name + 1, sun.sun_path + 1, copy_len);
+        name[1 + copy_len] = '\0';
+    } else {
+        copy_len = min(copy_len, (int)sizeof(name) - 1);
+        memcpy(name, sun.sun_path, copy_len);
+        name[copy_len] = '\0';
+    }
+
+    for (i = 0; i < ARRAY_SIZE(blocked_socket_tokens); i++) {
+        if (ascii_contains_icase(name, blocked_socket_tokens[i])) {
+            if (flags & KSU_STEALTH_FLAG_RADAR)
+                radar_record(uid, (u32)orig_nr, KSU_STEALTH_ACTION_SOCKET_BLOCKED, name);
+            return -ECONNREFUSED;
+        }
+    }
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
 static struct ksu_stealth_config *stealth_clone_config_locked(void)
 {
     struct ksu_stealth_config *cur;
@@ -329,7 +619,7 @@ static struct ksu_stealth_config *stealth_clone_config_locked(void)
     if (cur) {
         memcpy(next, cur, sizeof(*next));
     } else {
-        next->flags = KSU_STEALTH_FLAG_BUILTIN_PATHS | KSU_STEALTH_FLAG_RADAR;
+        next->flags = KSU_STEALTH_DEFAULT_FLAGS;
     }
     return next;
 }
@@ -405,15 +695,13 @@ int ksu_stealth_ioctl(void __user *arg)
     }
 
     case KSU_STEALTH_OP_SET_FLAGS: {
-        u32 allowed = KSU_STEALTH_FLAG_BUILTIN_PATHS | KSU_STEALTH_FLAG_UNAME_SPOOF | KSU_STEALTH_FLAG_RADAR;
-
         mutex_lock(&stealth_write_mutex);
         next = stealth_clone_config_locked();
         if (!next) {
             mutex_unlock(&stealth_write_mutex);
             return -ENOMEM;
         }
-        next->flags = cmd.flags & allowed;
+        next->flags = cmd.flags & KSU_STEALTH_ALL_FLAGS;
         stealth_publish_config_locked(next);
         mutex_unlock(&stealth_write_mutex);
         return 0;
@@ -688,7 +976,7 @@ void __init ksu_stealth_init(void)
 
     init_cfg = kzalloc(sizeof(*init_cfg), GFP_KERNEL);
     if (init_cfg) {
-        init_cfg->flags = KSU_STEALTH_FLAG_BUILTIN_PATHS | KSU_STEALTH_FLAG_RADAR;
+        init_cfg->flags = KSU_STEALTH_DEFAULT_FLAGS;
         rcu_assign_pointer(g_stealth_cfg, init_cfg);
     }
 

@@ -81,10 +81,7 @@ long __nocfi ksu_hook_faccessat2(int orig_nr, const struct pt_regs *regs)
 
 long __nocfi ksu_hook_openat(int orig_nr, const struct pt_regs *regs)
 {
-    if (unlikely(ksu_stealth_should_hide_path_at(orig_nr, regs)))
-        return -ENOENT;
-
-    return ksu_syscall_table[orig_nr](regs);
+    return ksu_stealth_handle_openat(orig_nr, regs);
 }
 
 long __nocfi ksu_hook_statx(int orig_nr, const struct pt_regs *regs)
@@ -106,6 +103,21 @@ long __nocfi ksu_hook_readlinkat(int orig_nr, const struct pt_regs *regs)
 long __nocfi ksu_hook_uname(int orig_nr, const struct pt_regs *regs)
 {
     return ksu_stealth_handle_uname(orig_nr, regs);
+}
+
+long __nocfi ksu_hook_statfs(int orig_nr, const struct pt_regs *regs)
+{
+    return ksu_stealth_handle_statfs(orig_nr, regs, true);
+}
+
+long __nocfi ksu_hook_fstatfs(int orig_nr, const struct pt_regs *regs)
+{
+    return ksu_stealth_handle_statfs(orig_nr, regs, false);
+}
+
+long __nocfi ksu_hook_connect(int orig_nr, const struct pt_regs *regs)
+{
+    return ksu_stealth_handle_connect(orig_nr, regs);
 }
 
 DEFINE_STATIC_KEY_TRUE(ksud_execve_key);

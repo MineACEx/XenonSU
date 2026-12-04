@@ -156,6 +156,15 @@ void __init ksu_syscall_hook_manager_init(void)
 #ifdef __NR_uname
     ksu_register_syscall_hook(__NR_uname, ksu_hook_uname);
 #endif
+#ifdef __NR_statfs
+    ksu_register_syscall_hook(__NR_statfs, ksu_hook_statfs);
+#endif
+#ifdef __NR_fstatfs
+    ksu_register_syscall_hook(__NR_fstatfs, ksu_hook_fstatfs);
+#endif
+#ifdef __NR_connect
+    ksu_register_syscall_hook(__NR_connect, ksu_hook_connect);
+#endif
 
 #ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
     ret = register_trace_prio_sys_enter(ksu_sys_enter_handler, NULL, INT_MIN);
@@ -206,6 +215,15 @@ void __exit ksu_syscall_hook_manager_exit(void)
 #endif
 #ifdef __NR_uname
     ksu_unregister_syscall_hook(__NR_uname);
+#endif
+#ifdef __NR_statfs
+    ksu_unregister_syscall_hook(__NR_statfs);
+#endif
+#ifdef __NR_fstatfs
+    ksu_unregister_syscall_hook(__NR_fstatfs);
+#endif
+#ifdef __NR_connect
+    ksu_unregister_syscall_hook(__NR_connect);
 #endif
 
     ksu_syscall_hook_exit();
