@@ -92,10 +92,15 @@ jobs:
       - name: Display structure of downloaded files
         run: ls -R
 
-      # The body used to be left empty. The tag carries the text, but
-      # softprops/action-gh-release does not read the tag message - it creates a
-      # release with no description at all, which is what v1.1.0 published with.
-      # The notes now live in the repository so they can be edited after the fact.
+      # body_path is resolved against the working directory, and this job never
+      # checked the repository out - so every release up to v1.2.0 published with an
+      # empty description no matter what the file contained. Checkout first.
+      - name: Checkout notes
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: docs/releases
+          sparse-checkout-cone-mode: false
+
       - name: release
         uses: softprops/action-gh-release@v3
         with:
