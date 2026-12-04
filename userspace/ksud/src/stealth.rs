@@ -31,7 +31,7 @@ const SHADOW_OVERRIDES: &[(&str, &str)] = &[
     ("service.adb.root", "0"),
 ];
 
-fn make_cmd(op: u32) -> ksu_uapi::ksu_stealth_ctl_cmd {
+const fn make_cmd(op: u32) -> ksu_uapi::ksu_stealth_ctl_cmd {
     ksu_uapi::ksu_stealth_ctl_cmd {
         op,
         flags: 0,
@@ -123,30 +123,31 @@ fn sanitize_prop_area_bytes(buf: &mut [u8]) -> usize {
             stack.push((left as usize, prefix.clone()));
         }
         if right != 0 {
-            stack.push((right as usize, prefix.clone()));
+            stack.push((right as usize, prefix));
         }
         if children != 0 {
             stack.push((children as usize, full_name.clone()));
         }
 
-        if prop_off != 0 && !full_name.is_empty() {
-            if let Some(&(_, replacement)) =
+        // One combined condition: the property has a shadow override, its value slot fits,
+        // and the serial is readable. Nesting these made clippy ask for a collapsible if.
+        if prop_off != 0
+            && !full_name.is_empty()
+            && let Some(&(_, replacement)) =
                 SHADOW_OVERRIDES.iter().find(|&&(key, _)| key == full_name)
+        {
+            let info_off = PROP_AREA_HEADER_SIZE + (prop_off as usize);
+            if info_off + 4 + PROP_VALUE_MAX <= buf.len()
+                && let Some(old_serial) = read_u32_le(buf, info_off)
             {
-                let info_off = PROP_AREA_HEADER_SIZE + (prop_off as usize);
-                if info_off + 4 + PROP_VALUE_MAX <= buf.len()
-                    && let Some(old_serial) = read_u32_le(buf, info_off)
-                {
-                    let val_bytes = replacement.as_bytes();
-                    if val_bytes.len() < PROP_VALUE_MAX {
-                        let new_serial =
-                            ((val_bytes.len() as u32) << 24) | (old_serial & 0x00ff_ffff);
-                        buf[info_off..info_off + 4].copy_from_slice(&new_serial.to_le_bytes());
-                        let dst = &mut buf[info_off + 4..info_off + 4 + PROP_VALUE_MAX];
-                        dst.fill(0);
-                        dst[..val_bytes.len()].copy_from_slice(val_bytes);
-                        modified += 1;
-                    }
+                let val_bytes = replacement.as_bytes();
+                if val_bytes.len() < PROP_VALUE_MAX {
+                    let new_serial = ((val_bytes.len() as u32) << 24) | (old_serial & 0x00ff_ffff);
+                    buf[info_off..info_off + 4].copy_from_slice(&new_serial.to_le_bytes());
+                    let dst = &mut buf[info_off + 4..info_off + 4 + PROP_VALUE_MAX];
+                    dst.fill(0);
+                    dst[..val_bytes.len()].copy_from_slice(val_bytes);
+                    modified += 1;
                 }
             }
         }
