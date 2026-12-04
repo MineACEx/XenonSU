@@ -71,16 +71,16 @@ On-demand diagnostics powered by streaming reasoning:
 https://github.com/user-attachments/assets/b7bf7d3e-877c-4264-a2b8-1b550a7b4143
 
 <p align="center">
-  <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Home" />
+  <img src="docs/screenshots/01-home-clean.jpg" width="30%" alt="Home" />
   &nbsp;
-  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="Home Edit Mode" />
+  <img src="docs/screenshots/02-home-edit-clean.jpg" width="30%" alt="Home Edit Mode" />
   &nbsp;
-  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="Custom Card Studio" />
+  <img src="docs/screenshots/03-custom-card-clean.jpg" width="30%" alt="Custom Card Studio" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="Xenon Stealth" />
+  <img src="docs/screenshots/04-stealth-clean.jpg" width="30%" alt="Xenon Stealth" />
   &nbsp;
-  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI Lab" />
+  <img src="docs/screenshots/05-ai-lab-clean.jpg" width="30%" alt="AI Lab" />
 </p>
 
 ## Requirements

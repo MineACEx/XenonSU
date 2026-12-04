@@ -71,16 +71,16 @@
 https://github.com/user-attachments/assets/b7bf7d3e-877c-4264-a2b8-1b550a7b4143
 
 <p align="center">
-  <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="主页" />
+  <img src="docs/screenshots/01-home-clean.jpg" width="30%" alt="主页" />
   &nbsp;
-  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="主页编辑模式" />
+  <img src="docs/screenshots/02-home-edit-clean.jpg" width="30%" alt="主页编辑模式" />
   &nbsp;
-  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="自定义卡片工坊" />
+  <img src="docs/screenshots/03-custom-card-clean.jpg" width="30%" alt="自定义卡片工坊" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="内核隐身" />
+  <img src="docs/screenshots/04-stealth-clean.jpg" width="30%" alt="内核隐身" />
   &nbsp;
-  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI 实验室" />
+  <img src="docs/screenshots/05-ai-lab-clean.jpg" width="30%" alt="AI 实验室" />
 </p>
 
 ## 环境要求

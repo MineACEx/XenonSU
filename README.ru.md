@@ -71,16 +71,16 @@
 https://github.com/user-attachments/assets/b7bf7d3e-877c-4264-a2b8-1b550a7b4143
 
 <p align="center">
-  <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Главная" />
+  <img src="docs/screenshots/01-home-clean.jpg" width="30%" alt="Главная" />
   &nbsp;
-  <img src="docs/screenshots/02-home-edit.jpg" width="30%" alt="Режим редактирования" />
+  <img src="docs/screenshots/02-home-edit-clean.jpg" width="30%" alt="Режим редактирования" />
   &nbsp;
-  <img src="docs/screenshots/03-custom-card.jpg" width="30%" alt="Студия карточек" />
+  <img src="docs/screenshots/03-custom-card-clean.jpg" width="30%" alt="Студия карточек" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-stealth.jpg" width="30%" alt="Xenon Stealth" />
+  <img src="docs/screenshots/04-stealth-clean.jpg" width="30%" alt="Xenon Stealth" />
   &nbsp;
-  <img src="docs/screenshots/05-ai-lab.jpg" width="30%" alt="AI-лаборатория" />
+  <img src="docs/screenshots/05-ai-lab-clean.jpg" width="30%" alt="AI-лаборатория" />
 </p>
 
 ## Требования
