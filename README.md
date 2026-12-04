@@ -68,6 +68,11 @@ On-demand diagnostics powered by streaming reasoning:
 
 ## Screens
 
+<div align="center">
+  <video src="https://github.com/MineACEx/XenonSU/raw/main/docs/media/XenonSU_Promo_1080p30.mp4" controls width="100%"></video>
+  <p><sub><a href="docs/media/XenonSU_Promo_1080p30.mp4">Watch / Download 1080p Promo Video</a></sub></p>
+</div>
+
 <p align="center">
   <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Home" />
   &nbsp;
@@ -154,3 +159,4 @@ Licensed under **GPL-3.0**, consistent with [KernelSU](https://github.com/tiann/
 - **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — Upstream fork and ecosystem reference for GKI compatibility and feature evolution.
 - **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — Community fork (formerly SukiSU-Ultra) providing valuable manager layout, interaction, and feature design references.
 - **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform component library powering XenonSU's native visual system, G2 corners, blur shaders, and spring animations.
+- **[COUI-Kit](https://github.com/ItosEO/COUI-Kit)** — Floating-surface glass material, refraction, edge spotlight, and interactive touch motion powering the floating bottom navigation bar.

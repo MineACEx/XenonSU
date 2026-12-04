@@ -68,6 +68,11 @@
 
 ## Скриншоты
 
+<div align="center">
+  <video src="https://github.com/MineACEx/XenonSU/raw/main/docs/media/XenonSU_Promo_1080p30.mp4" controls width="100%"></video>
+  <p><sub><a href="docs/media/XenonSU_Promo_1080p30.mp4">Смотреть / скачать промо-видео 1080p</a></sub></p>
+</div>
+
 <p align="center">
   <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="Главная" />
   &nbsp;
@@ -152,3 +157,4 @@ site/        Сайт документации (VitePress, 5 языков)
 - **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — апстрим-форк и ориентир по совместимости GKI и развитию экосистемы.
 - **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — форк сообщества (преемник SukiSU-Ultra), послуживший ориентиром для компоновки менеджера, взаимодействий и дизайна функций.
 - **[COUI](https://github.com/suqi8/coui)** — библиотека компонентов ColorOS 17 для Compose Multiplatform, на которой построены нативный UI XenonSU, скругления G2, шейдеры размытия и пружинная анимация.
+- **[COUI-Kit](https://github.com/ItosEO/COUI-Kit)** — библиотека «жидкого стекла», преломления, контурной подсветки и тактильных анимаций для плавающей нижней панели навигации.

@@ -68,6 +68,11 @@
 
 ## スクリーンショット
 
+<div align="center">
+  <video src="https://github.com/MineACEx/XenonSU/raw/main/docs/media/XenonSU_Promo_1080p30.mp4" controls width="100%"></video>
+  <p><sub><a href="docs/media/XenonSU_Promo_1080p30.mp4">1080p プロモーション動画を視聴 / ダウンロード</a></sub></p>
+</div>
+
 <p align="center">
   <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="ホーム" />
   &nbsp;
@@ -152,3 +157,4 @@ site/        ドキュメントサイト（VitePress、5 言語対応）
 - **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — GKI 互換性とエコシステム機能発展の参考となるアップストリームフォーク。
 - **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — コミュニティフォーク（旧 SukiSU-Ultra の後継プロジェクト）。マネージャーのレイアウト・操作性・機能設計の参考にしています。
 - **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform コンポーネントライブラリ。XenonSU のネイティブ UI、G2 角丸、ブラーシェーダー、スプリングアニメーションを支えています。
+- **[COUI-Kit](https://github.com/ItosEO/COUI-Kit)** — フローティング下部ナビゲーションバーを支える液状ガラスマテリアル、屈折、エッジスポットライト、タッチモーションライブラリ。

@@ -68,6 +68,11 @@
 
 ## 界面预览
 
+<div align="center">
+  <video src="https://github.com/MineACEx/XenonSU/raw/main/docs/media/XenonSU_Promo_1080p30.mp4" controls width="100%"></video>
+  <p><sub><a href="docs/media/XenonSU_Promo_1080p30.mp4">观看 / 下载 1080p 宣传视频</a></sub></p>
+</div>
+
 <p align="center">
   <img src="docs/screenshots/01-home-v120.jpg" width="30%" alt="主页" />
   &nbsp;
@@ -154,3 +159,4 @@ site/        官方文档站点（VitePress，五语支持）
 - **[KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)** — 上游衍生分支，提供 GKI 兼容性与生态特性演进参考。
 - **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** — 社区分支（原 SukiSU-Ultra 继任项目），提供管理器界面布局、交互细节与功能设计参考。
 - **[COUI](https://github.com/suqi8/coui)** — ColorOS 17 Compose Multiplatform 组件库，为 XenonSU 提供原生视觉体系、G2 连续曲率圆角、实时模糊着色器与弹簧动效。
+- **[COUI-Kit](https://github.com/ItosEO/COUI-Kit)** — 提供悬浮液态玻璃材质、折射、边缘高光与物理触控动效，驱动底部悬浮导航栏。
