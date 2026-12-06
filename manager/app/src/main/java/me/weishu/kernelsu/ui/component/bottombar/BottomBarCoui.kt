@@ -143,7 +143,7 @@ enum class BottomBarDestination(
 ) {
     Home(R.string.home, Icons.Rounded.Cottage, Icons.Outlined.Cottage),
     SuperUser(R.string.superuser, Icons.Rounded.Shield, Icons.Outlined.Shield),
-    Module(R.string.module, Icons.Rounded.Extension, Icons.Outlined.Extension),
+    Module(R.string.nav_extensions, Icons.Rounded.Extension, Icons.Outlined.Extension),
     Setting(R.string.settings, Icons.Rounded.Settings, Icons.Outlined.Settings)
 }
 

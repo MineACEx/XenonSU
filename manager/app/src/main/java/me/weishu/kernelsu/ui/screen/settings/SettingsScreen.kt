@@ -68,6 +68,7 @@ fun SettingPager(
         onOpenBackup = { navigator.push(Route.Backup) },
         onOpenPartitionBackup = { navigator.push(Route.PartitionBackup) },
         onOpenAbout = { navigator.push(Route.About) },
+        onOpenPlugins = { navigator.push(Route.Plugins) },
     )
 
     when (LocalUiMode.current) {

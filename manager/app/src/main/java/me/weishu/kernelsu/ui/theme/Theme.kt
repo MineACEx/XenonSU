@@ -138,15 +138,30 @@ fun KernelSUTheme(
     content: @Composable () -> Unit
 ) {
 
+    val pluginFont = me.weishu.kernelsu.ui.screen.plugin.LocalPluginRuntime.current.fontFamily
+    val themedContent: @Composable () -> Unit = {
+        if (pluginFont != null) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(
+                    fontFamily = pluginFont,
+                ),
+            ) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
+
     when (uiMode) {
         UiMode.Coui -> CouiKernelSUTheme(
             appSettings = appSettings,
-            content = content
+            content = themedContent
         )
 
         UiMode.Material -> MaterialKernelSUTheme(
             appSettings = appSettings,
-            content = content
+            content = themedContent
         )
     }
 }

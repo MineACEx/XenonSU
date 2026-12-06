@@ -131,12 +131,19 @@ data class ModuleRepoDetailUiState(
     val installedVersionCode: Int?,
     /** Last local run, for scripts. */
     val lastRun: ScriptRunRecord? = null,
+    val translatedReadmeHtml: String? = null,
+    val translatedChangelogs: Map<String, String> = emptyMap(),
+    val showTranslated: Boolean = false,
+    val translating: Boolean = false,
 ) {
     val webUrl: String get() = detail?.webUrl.orEmpty()
 
     /** One-shot script: releases are run, not installed. */
     val isScript: Boolean get() = detail?.module?.isScript ?: module.script
     val canInstall: Boolean get() = detail != null && !notInIndex
+    val hasTranslatableContent: Boolean
+        get() = !detail?.readmeHtml.isNullOrBlank() ||
+            detail?.releases?.any { !it.changelogHtml.isNullOrBlank() } == true
 }
 
 @Immutable
@@ -147,4 +154,5 @@ data class ModuleRepoDetailActions(
     /** Installs a downloaded module ZIP, or opens the run page for a script. */
     val onInstallModule: (android.net.Uri) -> Unit,
     val onRetry: () -> Unit,
+    val onToggleTranslate: () -> Unit = {},
 )

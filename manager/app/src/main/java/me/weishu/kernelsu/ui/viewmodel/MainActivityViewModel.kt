@@ -42,6 +42,10 @@ class MainActivityViewModel(
         mainPageState.updateSelectedPage(page)
     }
 
+    fun refresh() {
+        _uiState.value = readUiState()
+    }
+
     private fun readUiState(): MainActivityUiState {
         return MainActivityUiState(
             appSettings = ThemeController.getAppSettings(),

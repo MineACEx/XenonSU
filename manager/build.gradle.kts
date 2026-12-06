@@ -22,6 +22,6 @@ extra["managerVersionName"] = getVersionName()
 //
 // Bumping rule: versionCode = major * 10000 + minor * 100 + patch. The first stable release is
 // 1.0.0, i.e. 10000; a beta would sit below it (beta 100, alpha 10).
-fun getVersionCode(): Int = 10200
+fun getVersionCode(): Int = 10201
 
-fun getVersionName(): String = "v1.2.0"
+fun getVersionName(): String = "v1.2.1"

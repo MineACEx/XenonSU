@@ -15,7 +15,7 @@ data class SettingsUiState(
     val keyColor: Int = 0,
     val colorStyle: String = PaletteStyle.TonalSpot.name,
     val colorSpec: String = ColorSpec.SpecVersion.SPEC_2025.name,
-    val enablePredictiveBack: Boolean = false,
+    val enablePredictiveBack: Boolean = true,
     val enableSwipeDismiss: Boolean = true,
     val pagerInterceptionMode: Int = 1,
     val enableBlur: Boolean = true,
@@ -112,4 +112,5 @@ data class SettingsScreenActions(
     val onOpenBackup: () -> Unit,
     val onOpenPartitionBackup: () -> Unit,
     val onOpenAbout: () -> Unit,
+    val onOpenPlugins: () -> Unit = {},
 )

@@ -56,7 +56,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import io.github.suqi8.coui.kmp.basic.TabRow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import me.weishu.kernelsu.data.plugin.PluginZipInspection
+import me.weishu.kernelsu.data.plugin.XenonPluginStore
+import me.weishu.kernelsu.ui.navigation3.LocalNavigator
+import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.screen.plugin.InstalledPluginsListContent
+import me.weishu.kernelsu.ui.screen.plugin.PluginInstallConfirmDialog
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -180,6 +202,16 @@ fun ModulePagerCoui(
     bottomInnerPadding: Dp,
 ) {
     val modules = uiState.moduleList
+    val navigator = LocalNavigator.current
+    var activeExtTab by rememberSaveable { mutableIntStateOf(0) } // 0 = System Modules, 1 = Manager Plugins
+    var pluginSortActionFirst by rememberSaveable { mutableStateOf(false) }
+    var pluginSortEnabledFirst by rememberSaveable { mutableStateOf(true) }
+    val showPluginSortPopup = remember { mutableStateOf(false) }
+    val extTabs = listOf(
+        stringResource(R.string.ext_tab_modules),
+        stringResource(R.string.ext_tab_plugins),
+    )
+    var pendingPluginInspection by remember { mutableStateOf<PluginZipInspection?>(null) }
     // Inline filtering: the field narrows this list rather than opening the full-screen search.
     // The query lives here because the field sits above the list it acts on.
     var query by remember { mutableStateOf("") }
@@ -228,6 +260,28 @@ fun ModulePagerCoui(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         shortcutState.updateIconUri(uri?.toString())
+    }
+
+    val pluginScope = rememberCoroutineScope()
+    val pluginZipPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            pluginScope.launch(Dispatchers.IO) {
+                val staged = XenonPluginStore.copyUriToCache(context, uri)
+                val inspected = staged.mapCatching { XenonPluginStore.inspectZipFile(it).getOrThrow() }
+                withContext(Dispatchers.Main) {
+                    inspected.onSuccess { pendingPluginInspection = it }
+                        .onFailure { err ->
+                            android.widget.Toast.makeText(
+                                context,
+                                err.message ?: "Invalid plugin ZIP",
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                }
+            }
+        }
     }
 
     LaunchedEffect(confirmDialogState) {
@@ -293,64 +347,117 @@ fun ModulePagerCoui(
                 searchStatus.TopAppBarAnim(backgroundColor = barColor) {
                     TopAppBar(
                         color = barColor,
-                        title = stringResource(R.string.module),
+                        title = stringResource(R.string.nav_extensions),
                         actions = {
-                            // A sibling of the popup Box, not a child of it: IconButton does not
-                            // take part in layout as a Row item inside a Box, so nesting it there
-                            // stacked both icons on the same anchor.
-                            IconButton(
-                                onClick = actions.onOpenRepo,
-                            ) {
-                                Icon(
-                                    imageVector = COUIIcons.Download,
-                                    tint = colorScheme.labelPrimary,
-                                    contentDescription = null
-                                )
-                            }
-                            Box {
-                                val showTopPopup = remember { mutableStateOf(false) }
+                            if (activeExtTab == 0) {
                                 IconButton(
-                                    onClick = { showTopPopup.value = true },
-                                    holdDownState = showTopPopup.value
+                                    onClick = actions.onOpenRepo,
                                 ) {
                                     Icon(
-                                        imageVector = COUIIcons.Sort,
+                                        imageVector = COUIIcons.Download,
                                         tint = colorScheme.labelPrimary,
                                         contentDescription = null
                                     )
                                 }
-                                OverlayListPopup(
-                                    show = showTopPopup.value,
-                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                    alignment = PopupPositionProvider.Align.TopEnd,
-                                    onDismissRequest = {
-                                        showTopPopup.value = false
-                                    },
-                                    content = {
-                                        ListPopupColumn {
-                                            DropdownImpl(
-                                                text = stringResource(R.string.module_sort_action_first),
-                                                optionSize = 2,
-                                                isSelected = uiState.sortActionFirst,
-                                                onSelectedIndexChange = {
-                                                    actions.onToggleSortActionFirst()
-                                                    showTopPopup.value = false
-                                                },
-                                                index = 0
-                                            )
-                                            DropdownImpl(
-                                                text = stringResource(R.string.module_sort_enabled_first),
-                                                optionSize = 2,
-                                                isSelected = uiState.sortEnabledFirst,
-                                                onSelectedIndexChange = {
-                                                    actions.onToggleSortEnabledFirst()
-                                                    showTopPopup.value = false
-                                                },
-                                                index = 1
-                                            )
-                                        }
+                                Box {
+                                    val showTopPopup = remember { mutableStateOf(false) }
+                                    IconButton(
+                                        onClick = { showTopPopup.value = true },
+                                        holdDownState = showTopPopup.value
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.Sort,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = null
+                                        )
                                     }
-                                )
+                                    OverlayListPopup(
+                                        show = showTopPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = {
+                                            showTopPopup.value = false
+                                        },
+                                        content = {
+                                            ListPopupColumn {
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_action_first),
+                                                    optionSize = 2,
+                                                    isSelected = uiState.sortActionFirst,
+                                                    onSelectedIndexChange = {
+                                                        actions.onToggleSortActionFirst()
+                                                        showTopPopup.value = false
+                                                    },
+                                                    index = 0
+                                                )
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_enabled_first),
+                                                    optionSize = 2,
+                                                    isSelected = uiState.sortEnabledFirst,
+                                                    onSelectedIndexChange = {
+                                                        actions.onToggleSortEnabledFirst()
+                                                        showTopPopup.value = false
+                                                    },
+                                                    index = 1
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                            } else {
+                                IconButton(
+                                    onClick = { navigator.push(Route.PluginStore) },
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.Download,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = stringResource(R.string.plugin_tab_store),
+                                    )
+                                }
+                                Box {
+                                    IconButton(
+                                        onClick = { showPluginSortPopup.value = true },
+                                        holdDownState = showPluginSortPopup.value,
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.Sort,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = stringResource(R.string.module_sort_action_first),
+                                        )
+                                    }
+                                    OverlayListPopup(
+                                        show = showPluginSortPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = {
+                                            showPluginSortPopup.value = false
+                                        },
+                                        content = {
+                                            ListPopupColumn {
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_action_first),
+                                                    optionSize = 2,
+                                                    isSelected = pluginSortActionFirst,
+                                                    onSelectedIndexChange = {
+                                                        pluginSortActionFirst = !pluginSortActionFirst
+                                                        showPluginSortPopup.value = false
+                                                    },
+                                                    index = 0
+                                                )
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_enabled_first),
+                                                    optionSize = 2,
+                                                    isSelected = pluginSortEnabledFirst,
+                                                    onSelectedIndexChange = {
+                                                        pluginSortEnabledFirst = !pluginSortEnabledFirst
+                                                        showPluginSortPopup.value = false
+                                                    },
+                                                    index = 1
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         },
                         scrollBehavior = scrollBehavior,
@@ -385,7 +492,17 @@ fun ModulePagerCoui(
             }
         },
         floatingActionButton = {
-            if (uiState.installButtonVisible) {
+            if (activeExtTab == 1) {
+                FloatingActionButton(
+                    modifier = Modifier.padding(bottom = bottomInnerPadding + 4.dp, end = 20.dp),
+                    onClick = { pluginZipPicker.launch(arrayOf("application/zip", "*/*")) },
+                ) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        stringResource(R.string.plugin_import_zip),
+                    )
+                }
+            } else if (uiState.installButtonVisible) {
                 val moduleInstall = stringResource(id = R.string.module_install)
                 val confirmTitle = stringResource(R.string.module)
                 var zipUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
@@ -502,53 +619,118 @@ fun ModulePagerCoui(
             return@Scaffold
         }
         val layoutDirection = LocalLayoutDirection.current
-        searchStatus.SearchBox {
-            val pullToRefreshState = rememberPullToRefreshState()
-            val refreshTexts = listOf(
-                stringResource(R.string.refresh_pulling),
-                stringResource(R.string.refresh_release),
-                stringResource(R.string.refresh_refresh),
-                stringResource(R.string.refresh_complete),
-            )
-            val contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 6.dp,
-                start = innerPadding.calculateStartPadding(layoutDirection),
-                end = innerPadding.calculateEndPadding(layoutDirection),
-                bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
-            )
-            PullToRefresh(
-                isRefreshing = uiState.isRefreshing,
-                pullToRefreshState = pullToRefreshState,
-                onRefresh = {
-                    actions.onRefresh()
-                    refreshTick.intValue++
-                },
-                refreshTexts = refreshTexts,
-                contentPadding = contentPadding,
-            ) {
-                if (modules.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                top = innerPadding.calculateTopPadding(),
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                end = innerPadding.calculateEndPadding(layoutDirection),
-                                bottom = bottomInnerPadding
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // The refresh indicator doubles as the first-load hint;
-                        // only announce emptiness once loading has finished.
-                        if (uiState.hasLoaded) {
-                            Text(
-                                stringResource(R.string.module_empty),
-                                textAlign = TextAlign.Center,
-                                color = Color.Gray,
-                            )
-                        }
-                    }
+        val pluginListState = rememberLazyListState()
+        val tabSlotHeight = 52.dp
+        val topPadding = innerPadding.calculateTopPadding()
+        val topPaddingPx = with(density) { topPadding.toPx() }
+        val tabSlotHeightPx = with(density) { tabSlotHeight.toPx() }
+        val offScreenOffsetPx = topPaddingPx + tabSlotHeightPx + with(density) { 64.dp.toPx() }
+        val item0HeightsPx = remember { FloatArray(2) }
+        // Track the active list's continuous scroll offset so the TabRow genuinely scrolls
+        // smoothly all the way off the top of the screen with the page (never stuck inside
+        // TopAppBar), while staying outside AnimatedContent so it never slides sideways.
+        val activeScrollOffsetPx by remember(activeExtTab, listState, pluginListState, offScreenOffsetPx) {
+            derivedStateOf {
+                val st = if (activeExtTab == 1) pluginListState else listState
+                val idx = st.firstVisibleItemIndex
+                if (idx == 0) {
+                    val h = st.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.toFloat() ?: 0f
+                    if (h > 0f) item0HeightsPx[activeExtTab] = h
+                    st.firstVisibleItemScrollOffset.toFloat()
+                } else if (idx == 1) {
+                    val item0H = item0HeightsPx[activeExtTab]
+                    if (item0H > 0f) (item0H + st.firstVisibleItemScrollOffset.toFloat()).coerceAtMost(offScreenOffsetPx)
+                    else offScreenOffsetPx
                 } else {
+                    offScreenOffsetPx
+                }
+            }
+        }
+        val listTopPadding = topPadding + tabSlotHeight + 18.dp
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+        ) {
+            AnimatedContent(
+                targetState = activeExtTab,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val forward = targetState > initialState
+                    val slideSpec = spring<androidx.compose.ui.unit.IntOffset>(
+                        dampingRatio = 0.88f,
+                        stiffness = 380f,
+                    )
+                    (slideInHorizontally(slideSpec) { w -> if (forward) w / 4 else -w / 4 } +
+                        fadeIn(tween(180))) togetherWith
+                        (slideOutHorizontally(slideSpec) { w -> if (forward) -w / 4 else w / 4 } +
+                            fadeOut(tween(140)))
+                },
+                label = "extensionsPageSwitch",
+            ) { tab ->
+                if (tab == 1) {
+                    InstalledPluginsListContent(
+                        query = query,
+                        contentPadding = PaddingValues(
+                            top = listTopPadding,
+                            start = 12.dp + innerPadding.calculateStartPadding(layoutDirection),
+                            end = 12.dp + innerPadding.calculateEndPadding(layoutDirection),
+                            bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
+                        ),
+                        scrollBehavior = scrollBehavior,
+                        onRequestImportZip = { pluginZipPicker.launch(arrayOf("application/zip", "*/*")) },
+                        listState = pluginListState,
+                        sortActionFirst = pluginSortActionFirst,
+                        sortEnabledFirst = pluginSortEnabledFirst,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    searchStatus.SearchBox {
+                        val pullToRefreshState = rememberPullToRefreshState()
+                        val refreshTexts = listOf(
+                            stringResource(R.string.refresh_pulling),
+                            stringResource(R.string.refresh_release),
+                            stringResource(R.string.refresh_refresh),
+                            stringResource(R.string.refresh_complete),
+                        )
+                        val contentPadding = PaddingValues(
+                            top = listTopPadding,
+                            start = innerPadding.calculateStartPadding(layoutDirection),
+                            end = innerPadding.calculateEndPadding(layoutDirection),
+                            bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
+                        )
+                        PullToRefresh(
+                            isRefreshing = uiState.isRefreshing,
+                            pullToRefreshState = pullToRefreshState,
+                            onRefresh = {
+                                actions.onRefresh()
+                                refreshTick.intValue++
+                            },
+                            refreshTexts = refreshTexts,
+                            contentPadding = contentPadding,
+                        ) {
+                            if (modules.isEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(
+                                            top = listTopPadding,
+                                            start = innerPadding.calculateStartPadding(layoutDirection),
+                                            end = innerPadding.calculateEndPadding(layoutDirection),
+                                            bottom = bottomInnerPadding,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (uiState.hasLoaded) {
+                                        Text(
+                                            stringResource(R.string.module_empty),
+                                            textAlign = TextAlign.Center,
+                                            color = Color.Gray,
+                                        )
+                                    }
+                                }
+                            } else {
                     val latestModules = rememberUpdatedState(modules)
                     val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
                     ScrollToTopOnChange(
@@ -558,7 +740,7 @@ fun ModulePagerCoui(
                         refreshTick.intValue,
                         isBusy = { latestRefreshing.value },
                     ) { latestModules.value }
-                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                    Box {
                         ModuleList(
                             modifier = Modifier
                                 .fillMaxHeight()
@@ -578,6 +760,30 @@ fun ModulePagerCoui(
                     }
                 }
             }
+            }
+            }
+            }
+            // TabRow sits in the scrolling page coordinate space (translates up behind BlurredBar
+            // as the list scrolls) while staying outside AnimatedContent so it never slides sideways.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = topPadding + 6.dp,
+                        start = 12.dp,
+                        end = 12.dp,
+                    )
+                    .graphicsLayer {
+                        translationY = -activeScrollOffsetPx
+                        alpha = if (activeScrollOffsetPx >= offScreenOffsetPx - 1f) 0f else 1f
+                    },
+            ) {
+                TabRow(
+                    tabs = extTabs,
+                    selectedTabIndex = activeExtTab,
+                    onTabSelected = { activeExtTab = it },
+                )
+            }
         }
     }
     ModuleShortcutDialog(
@@ -593,6 +799,15 @@ fun ModulePagerCoui(
             shortcutState.createShortcut(context)
             showShortcutDialog.value = false
         },
+    )
+    PluginInstallConfirmDialog(
+        inspection = pendingPluginInspection,
+        onDismiss = { pendingPluginInspection = null },
+        onOpenAiAudit = {
+            pendingPluginInspection = null
+            navigator.push(Route.LabZipAudit)
+        },
+        onInstalled = { pendingPluginInspection = null },
     )
 }
 
@@ -728,6 +943,7 @@ private fun ModuleList(
     onModuleAddShortcut: (Module, ShortcutType) -> Unit,
     contentPadding: PaddingValues,
     listState: LazyListState = rememberLazyListState(),
+    headerItem: (@Composable () -> Unit)? = null,
 ) {
     val loadingDialog = rememberLoadingDialog()
     val scope = rememberCoroutineScope()
@@ -737,6 +953,11 @@ private fun ModuleList(
         contentPadding = contentPadding,
         overscrollEffect = null,
     ) {
+        if (headerItem != null) {
+            item(key = "ext_tab_header", contentType = "header") {
+                headerItem()
+            }
+        }
         items(
             items = modules,
             key = { it.id },

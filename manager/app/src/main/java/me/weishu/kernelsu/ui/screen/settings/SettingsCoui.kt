@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material.icons.rounded.DisplaySettings
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LayersClear
@@ -130,6 +131,35 @@ fun SettingPagerCoui(
                 overscrollEffect = null,
             ) {
                 item {
+                    me.weishu.kernelsu.ui.screen.plugin.PluginSlotHost(
+                        slotId = "settings.top",
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+
+                    // Prominent Plugin Center entry at the top of Settings.
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth()
+                            .glassCardModifier(),
+                        colors = glassCardColors(),
+                    ) {
+                        val pluginTitle = stringResource(id = R.string.plugin_center_title)
+                        ArrowPreference(
+                            title = pluginTitle,
+                            summary = stringResource(id = R.string.plugin_center_summary),
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Extension,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = pluginTitle,
+                                    tint = colorScheme.primary,
+                                )
+                            },
+                            onClick = actions.onOpenPlugins,
+                        )
+                    }
+
                     Card(
                         modifier = Modifier
                             .padding(top = 12.dp)

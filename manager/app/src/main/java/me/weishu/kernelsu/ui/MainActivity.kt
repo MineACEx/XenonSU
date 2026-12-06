@@ -203,6 +203,29 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel = viewModel<MainActivityViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val pluginThemeVersion by me.weishu.kernelsu.data.plugin.XenonPluginStore.themeVersionFlow.collectAsStateWithLifecycle()
+            val installedPlugins by me.weishu.kernelsu.data.plugin.XenonPluginStore.pluginsFlow.collectAsStateWithLifecycle()
+            val dexRuntimeVersion by me.weishu.kernelsu.data.plugin.XenonDexRuntime.runtimeVersion.collectAsStateWithLifecycle()
+            LaunchedEffect(pluginThemeVersion) {
+                if (pluginThemeVersion > 0L) {
+                    viewModel.refresh()
+                }
+            }
+            val appCtx = LocalContext.current
+            LaunchedEffect(Unit) {
+                me.weishu.kernelsu.data.plugin.XenonPluginStore.ensureInitialized(appCtx)
+                me.weishu.kernelsu.data.plugin.XenonDexRuntime.initializeAndSync(
+                    appCtx,
+                    me.weishu.kernelsu.data.plugin.XenonPluginStore.pluginsFlow.value,
+                )
+                me.weishu.kernelsu.ui.screen.plugin.XenonPluginHooks.dispatch("on_app_start")
+            }
+            LaunchedEffect(installedPlugins) {
+                me.weishu.kernelsu.data.plugin.XenonDexRuntime.syncPlugins(appCtx, installedPlugins)
+            }
+            val pluginRuntime = remember(installedPlugins, dexRuntimeVersion) {
+                me.weishu.kernelsu.ui.screen.plugin.buildPluginRuntimeSnapshot(installedPlugins)
+            }
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
             val appSettings = uiState.appSettings
             val uiMode = uiState.uiMode
@@ -265,6 +288,7 @@ class MainActivity : ComponentActivity() {
                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
                 LocalUiMode provides uiMode,
+                me.weishu.kernelsu.ui.screen.plugin.LocalPluginRuntime provides pluginRuntime,
                 // The launcher-icon accent, or null when "follow the icon" is off. Components that
                 // are supposed to change colour read this; everything else keeps the theme.
                 LocalIconAccent provides (
@@ -324,6 +348,21 @@ class MainActivity : ComponentActivity() {
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { PopupBlurEntry { SulogScreen() } }
                             entry<Route.HiddenApps>(swipeDismiss = swipeDismiss) { PopupBlurEntry { HiddenAppsScreen(navigator) } }
                             entry<Route.Stealth>(swipeDismiss = swipeDismiss) { PopupBlurEntry { StealthScreen() } }
+                            entry<Route.Plugins>(swipeDismiss = swipeDismiss) {
+                                PopupBlurEntry { me.weishu.kernelsu.ui.screen.plugin.PluginCenterScreen() }
+                            }
+                            entry<Route.PluginStore>(swipeDismiss = swipeDismiss) {
+                                PopupBlurEntry { me.weishu.kernelsu.ui.screen.plugin.PluginStoreScreen() }
+                            }
+                            entry<Route.PluginCouiPage>(swipeDismiss = swipeDismiss) { key ->
+                                PopupBlurEntry { me.weishu.kernelsu.ui.screen.plugin.PluginCouiPageScreen(key.pluginId) }
+                            }
+                            entry<Route.PluginWebUi>(swipeDismiss = NavSwipeDirection.None) { key ->
+                                PopupBlurEntry { me.weishu.kernelsu.ui.screen.plugin.PluginWebUiScreen(key.pluginId) }
+                            }
+                            entry<Route.PluginDexView>(swipeDismiss = swipeDismiss) { key ->
+                                PopupBlurEntry { me.weishu.kernelsu.ui.screen.plugin.PluginDexViewScreen(key.pluginId, key.routeKey) }
+                            }
                             entry<Route.CustomCardEditor>(swipeDismiss = swipeDismiss) { key ->
                                 PopupBlurEntry { CustomCardEditorScreen(key.slotId) }
                             }
@@ -675,14 +714,16 @@ fun MainScreen(
                     // the bar cannot sample its own layer.
                     LocalCouiKitBackdrop provides couiKitBackdrop,
                 ) {
-                    // COUI-Kit first: it brings the floating-surface material (refraction, edge
-                    // lighting, press spotlight). It returns false when the platform or the
-                    // renderer cannot support it, in which case the COUI capsule below draws
-                    // instead - a bar that silently disappeared would be worse than a plain one.
-                    val handled = BottomBarCouiKit(
-                        navigationBadge = navigationBadge,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    // COUI-Kit first (only in Coui UI mode): it brings the floating-surface material.
+                    // In Material mode, always fall through to BottomBarMaterial.
+                    val handled = if (uiMode == UiMode.Coui) {
+                        BottomBarCouiKit(
+                            navigationBadge = navigationBadge,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        false
+                    }
                     if (!handled) {
                         // No extra wrapping Box: the bar already sizes itself and the Scaffold
                         // places the bottomBar slot at the screen edge. The old fillMaxWidth box

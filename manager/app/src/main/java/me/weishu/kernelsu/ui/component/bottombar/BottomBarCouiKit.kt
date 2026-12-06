@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -246,14 +247,21 @@ private fun CouiNavigationCapsule(
                             androidx.compose.material3.LocalContentColor provides color,
                         ) {
                             val icon = if (selected) destination.icon else destination.iconUnselected
+                            val slotId = bottomNavSlotId(index)
                             if (Build.VERSION.SDK_INT >= 34) {
-                                CouiNavIcon(icon, navigationBadgeCountFor(index, badges))
+                                CouiNavIcon(slotId, icon, color, navigationBadgeCountFor(index, badges))
                             } else {
-                                androidx.compose.material3.Icon(icon, contentDescription = null)
+                                me.weishu.kernelsu.ui.screen.plugin.PluginSlotIcon(
+                                    slotId = slotId,
+                                    fallbackVector = icon,
+                                    contentDescription = null,
+                                    tint = color,
+                                    modifier = Modifier.size(24.dp),
+                                )
                             }
                         }
                         androidx.compose.material3.Text(
-                            text = stringResource(destination.label),
+                            text = me.weishu.kernelsu.ui.screen.plugin.pluginString(bottomNavSlotId(index), destination.label),
                             color = color,
                             fontSize = 10.sp,
                             lineHeight = 12.sp,
@@ -269,14 +277,30 @@ private fun CouiNavigationCapsule(
     }
 }
 
+private fun bottomNavSlotId(index: Int): String = when (index) {
+    0 -> "nav_home"
+    1 -> "nav_superuser"
+    2 -> "nav_extensions"
+    3 -> "nav_settings"
+    else -> "nav_tab_$index"
+}
+
 /** The tab icon with COUI's own badge, when there is a count to show. */
 @Composable
 private fun CouiNavIcon(
+    slotId: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
     badge: Int?,
 ) {
     if (badge == null) {
-        androidx.compose.material3.Icon(icon, contentDescription = null)
+        me.weishu.kernelsu.ui.screen.plugin.PluginSlotIcon(
+            slotId = slotId,
+            fallbackVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
         return
     }
     androidx.compose.material3.BadgedBox(
@@ -286,6 +310,12 @@ private fun CouiNavIcon(
             }
         },
     ) {
-        androidx.compose.material3.Icon(icon, contentDescription = null)
+        me.weishu.kernelsu.ui.screen.plugin.PluginSlotIcon(
+            slotId = slotId,
+            fallbackVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }

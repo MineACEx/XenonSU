@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- Subtle flat diagonal tint on the right half -->
+    <linearGradient id="bgRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF6FF" />
+      <stop offset="100%" stop-color="#F3EEFF" />
+    </linearGradient>
+
+    <!-- Exact XenonSU Spectrum gradient from ic_mark_xenon.xml (#4FC3F7 -> #7C4DFF) -->
+    <linearGradient id="xenonSpectrum" gradientUnits="userSpaceOnUse" x1="259" y1="259" x2="541" y2="541">
+      <stop offset="0%" stop-color="#4FC3F7" />
+      <stop offset="100%" stop-color="#7C4DFF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Flat crisp background -->
+  <rect width="1600" height="900" fill="#FAFBFE" />
+
+  <!-- Subtle diagonal geometric plane (matching reference composition) -->
+  <polygon points="880,0 1600,0 1600,900 660,900" fill="url(#bgRibbon)" opacity="0.72" />
+
+  <!-- Exact XenonSU Spectrum mark (scaled cleanly to 282x282 at x=140, y=309) -->
+  <g transform="translate(140, 309) scale(1.0) translate(-259, -259)">
+    <path d="M 259 259 H 541 V 541 H 259 Z"
+          fill="none"
+          stroke="url(#xenonSpectrum)"
+          stroke-width="18"
+          stroke-linejoin="miter" />
+    <path d="M 257 257 H 407 V 407 H 257 Z"
+          fill="url(#xenonSpectrum)" />
+    <path d="M 393 393 H 543 V 543 H 393 Z"
+          fill="url(#xenonSpectrum)" />
+  </g>
+
+  <!-- Flat editorial typography -->
+  <g font-family="'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', 'Noto Sans SC', system-ui, -apple-system, sans-serif">
+    <text x="504" y="388"
+          font-size="114"
+          font-weight="700"
+          letter-spacing="-2.5"
+          fill="#18191D">XenonSU</text>
+
+    <text x="506" y="468"
+          font-size="40"
+          font-weight="700"
+          letter-spacing="0.5"
+          fill="#1F2229">彩色，也是 root</text>
+
+    <text x="506" y="544"
+          font-size="27"
+          font-weight="400"
+          fill="#68707D">基于 KernelSU，用 ColorOS 17 设计语言与插件生态重绘</text>
+
+    <text x="506" y="592"
+          font-size="27"
+          font-weight="500"
+          fill="#5B6370">xenonsu.cn</text>
+  </g>
+</svg>

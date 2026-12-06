@@ -86,6 +86,141 @@ class ModuleTranslator {
         }
 
     /**
+     * Translates an HTML fragment (e.g. repository README or release changelog) using the exact
+     * same two-channel pipeline (built-in free model first, MyMemory fallback second) and disk
+     * cache, while preserving HTML tags, attributes, links, code blocks, and technical names.
+     */
+    suspend fun translateHtml(cacheKey: String, html: String): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                if (html.isBlank()) throw IllegalStateException("nothing to translate")
+                cached(cacheKey, html)?.let { return@runCatching it }
+                val language = targetLanguage()
+                val chunks = splitHtmlChunks(html, HTML_CHUNK_MAX_CHARS)
+                val out = StringBuilder(html.length)
+                var anyTranslated = false
+                for (chunk in chunks) {
+                    val translated = viaModelHtml(chunk, language.languageName)
+                        ?: viaMachineTranslationHtml(chunk, language)
+                    if (translated != null) {
+                        out.append(translated)
+                        anyTranslated = true
+                    } else {
+                        out.append(chunk)
+                    }
+                }
+                if (!anyTranslated) throw IllegalStateException("no translation channel available")
+                val result = out.toString()
+                prefs().edit {
+                    putString(key(cacheKey), stamp(html) + "|" + result)
+                }
+                result
+            }
+        }
+
+    private suspend fun viaModelHtml(htmlChunk: String, languageName: String): String? {
+        val system = """
+            You translate GitHub-rendered HTML fragments for Android KernelSU modules (READMEs and release changelogs) into $languageName.
+
+            Rules:
+            - Translate ONLY the human-readable prose into $languageName.
+            - Preserve ALL HTML tags, structure, attributes, href/src URLs, and entities intact.
+            - NEVER translate content inside <code>, <pre>, <kbd>, <var>, or URLs, commit hashes, file paths, shell commands, property keys, or version numbers.
+            - Keep product, brand, and project names as written (KernelSU, Zygisk, Magisk, LSPosed, Xposed, Android, ColorOS, HyperOS, MIUI, LineageOS, overlayfs, SELinux, busybox, etc.).
+            - Reply with the translated HTML fragment only: no markdown code fences, no commentary.
+        """.trimIndent()
+        return withTimeoutOrNull(HTML_TRANSLATE_TIMEOUT_MS) {
+            val client = LabClient(LabSettingsRepository())
+            client.complete(
+                system = system,
+                user = htmlChunk,
+                provider = LabProvider.Free,
+                model = FREE_MODEL_FLASH,
+                maxTokens = 4096,
+            ).getOrNull()
+                ?.trim()
+                ?.removePrefix("```html")
+                ?.removePrefix("```")
+                ?.removeSuffix("```")
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+        }
+    }
+
+    private fun viaMachineTranslationHtml(html: String, language: LabLanguage): String? {
+        val tokenRegex = Regex("<[^>]+>|[^<]+")
+        val sb = StringBuilder(html.length)
+        var skipDepth = 0
+        var translatedAny = false
+        for (match in tokenRegex.findAll(html)) {
+            val token = match.value
+            if (token.startsWith("<")) {
+                val lower = token.lowercase()
+                if (lower.startsWith("<code") || lower.startsWith("<pre") ||
+                    lower.startsWith("<script") || lower.startsWith("<style")
+                ) {
+                    if (!lower.endsWith("/>")) skipDepth++
+                } else if (lower.startsWith("</code") || lower.startsWith("</pre") ||
+                    lower.startsWith("</script") || lower.startsWith("</style")
+                ) {
+                    if (skipDepth > 0) skipDepth--
+                }
+                sb.append(token)
+            } else {
+                val trimmed = token.trim()
+                if (skipDepth > 0 || trimmed.isEmpty() || trimmed.length <= 1 ||
+                    !trimmed.any { it.isLetter() }
+                ) {
+                    sb.append(token)
+                } else {
+                    val leading = token.takeWhile { it.isWhitespace() }
+                    val trailing = token.takeLastWhile { it.isWhitespace() }
+                    val translated = if (trimmed.length <= 450) {
+                        viaMachineTranslation(trimmed, language)
+                    } else {
+                        trimmed.chunked(420).mapNotNull { part ->
+                            viaMachineTranslation(part, language) ?: part
+                        }.joinToString("")
+                    }
+                    if (translated != null && translated != trimmed) {
+                        sb.append(leading).append(translated).append(trailing)
+                        translatedAny = true
+                    } else {
+                        sb.append(token)
+                    }
+                }
+            }
+        }
+        return if (translatedAny) sb.toString() else null
+    }
+
+    private fun splitHtmlChunks(html: String, maxChars: Int): List<String> {
+        if (html.length <= maxChars) return listOf(html)
+        val result = mutableListOf<String>()
+        val blockEnd = Regex("</(?:p|div|ul|ol|li|h[1-6]|table|pre|blockquote|section|article|tr)>", RegexOption.IGNORE_CASE)
+        var start = 0
+        while (start < html.length) {
+            if (html.length - start <= maxChars) {
+                result.add(html.substring(start))
+                break
+            }
+            val limit = start + maxChars
+            val candidate = blockEnd.findAll(html, start)
+                .takeWhile { it.range.last + 1 <= limit }
+                .lastOrNull()
+            val cut = if (candidate != null && candidate.range.last + 1 > start + maxChars / 3) {
+                candidate.range.last + 1
+            } else {
+                val tagBoundary = html.lastIndexOf('>', limit)
+                if (tagBoundary > start + maxChars / 3) tagBoundary + 1 else limit
+            }
+            result.add(html.substring(start, cut))
+            start = cut
+        }
+        return result
+    }
+
+    /**
      * The model channel: the built-in free provider, no key required.
      *
      * The prompt is deliberately literal. A module description is a short factual line that often
@@ -184,5 +319,7 @@ class ModuleTranslator {
         private const val PREFS = "module_translation"
         private const val ML_ENDPOINT = "https://api.mymemory.translated.net/get"
         private const val TRANSLATE_TIMEOUT_MS = 20_000L
+        private const val HTML_TRANSLATE_TIMEOUT_MS = 35_000L
+        private const val HTML_CHUNK_MAX_CHARS = 4500
     }
 }

@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import me.weishu.kernelsu.data.plugin.XenonPluginStore
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
@@ -492,17 +494,34 @@ fun Modifier.glassCardModifier(
     tintOverride: Color? = null,
 ): Modifier {
     val active = LocalCustomBgActive.current
-    if (!active) return this
+    val pluginOverride by XenonPluginStore.activeUiOverrideFlow.collectAsStateWithLifecycle()
+    val effectiveCorner = pluginOverride.cardCornerRadiusDp?.dp ?: cornerRadius
+    val squircleEnabled = LocalSquircleEnabled.current
+    val shape = remember(effectiveCorner, squircleEnabled) {
+        if (squircleEnabled) SquircleShape(effectiveCorner) else RoundedCornerShape(effectiveCorner)
+    }
+
+    val pluginBorderColor = remember(pluginOverride.cardBorderColorHex) {
+        pluginOverride.cardBorderColorHex?.let { hex ->
+            runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
+        }
+    }
+    val pluginBorderWidth = (pluginOverride.cardBorderWidthDp ?: 0.75f).dp
+
+    if (!active) {
+        return if (pluginBorderColor != null) {
+            this.border(width = pluginBorderWidth, color = pluginBorderColor, shape = shape)
+        } else {
+            this
+        }
+    }
 
     val dark = isInDarkTheme()
     val bgState = LocalCustomBgState.current
-    val squircleEnabled = LocalSquircleEnabled.current
-    val shape = remember(cornerRadius, squircleEnabled) {
-        if (squircleEnabled) SquircleShape(cornerRadius) else RoundedCornerShape(cornerRadius)
-    }
-    val borderColor = if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.34f)
-    val borderMod = if (bgState.cardBorderEnabled) {
-        Modifier.border(width = 0.75.dp, color = borderColor, shape = shape)
+    val borderColor = pluginBorderColor
+        ?: if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.34f)
+    val borderMod = if (bgState.cardBorderEnabled || pluginBorderColor != null) {
+        Modifier.border(width = pluginBorderWidth, color = borderColor, shape = shape)
     } else {
         Modifier
     }
@@ -541,11 +560,18 @@ fun glassCardColors(
     val backdrop = LocalCustomBgBackdrop.current
     val bgState = LocalCustomBgState.current
     val livePreview = LocalCustomBgLivePreview.current
+    val pluginOverride by XenonPluginStore.activeUiOverrideFlow.collectAsStateWithLifecycle()
+    val pluginTint = remember(pluginOverride.cardSurfaceTintHex) {
+        pluginOverride.cardSurfaceTintHex?.let { hex ->
+            runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
+        }
+    }
+    val baseColor = if (pluginTint != null) pluginTint.compositeOver(defaultColor) else defaultColor
     val opacity = (livePreview?.cardOpacityOverride ?: bgState.cardOpacity).coerceIn(0.10f, 0.95f)
     val resolved = when {
         cardBlur && backdrop != null && isRuntimeShaderSupported() -> Color.Transparent
-        active -> resolvedOpaqueCardSurface(defaultColor).copy(alpha = opacity)
-        else -> defaultColor
+        active -> resolvedOpaqueCardSurface(baseColor).copy(alpha = opacity)
+        else -> baseColor
     }
     return CardDefaults.defaultColors(color = resolved)
 }

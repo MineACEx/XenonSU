@@ -887,7 +887,11 @@ private fun ReadmePage(
             }
             item {
                 if (!detailStatusCoui(state, onRetry) || detail == null) return@item
-                val readmeHtml = detail.readmeHtml
+                val readmeHtml = if (state.showTranslated) {
+                    state.translatedReadmeHtml ?: detail.readmeHtml
+                } else {
+                    detail.readmeHtml
+                }
                 if (readmeHtml != null) {
                     var loaded by remember(readmeHtml) { mutableStateOf(false) }
                     val alpha by animateFloatAsState(
@@ -1039,7 +1043,11 @@ fun ReleasesPage(
                                     .align(Alignment.Top)
                             )
                         }
-                        val changelog = rel.changelogHtml
+                        val changelog = if (state.showTranslated) {
+                            state.translatedChangelogs[rel.tag] ?: rel.changelogHtml
+                        } else {
+                            rel.changelogHtml
+                        }
                         if (changelog != null) {
                             Column {
                                 HorizontalDivider(
@@ -1179,7 +1187,7 @@ private fun ReleaseZipRowCoui(
         val downloadedUri = handle.downloadedUri
         IconButton(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            backgroundColor = secondaryContainer,
+            backgroundColor = colorScheme.primary,
             minHeight = 35.dp,
             minWidth = 35.dp,
             enabled = downloadedUri != null || !handle.isDownloading,
@@ -1216,13 +1224,13 @@ private fun ReleaseZipRowCoui(
                     Icon(
                         modifier = Modifier.size(20.dp),
                         imageVector = if (downloadedUri != null && isScript) COUIIcons.Play else COUIIcons.FileDownloads,
-                        tint = actionIconTint,
+                        tint = colorScheme.labelOnColor,
                         contentDescription = label
                     )
                     Text(
                         modifier = Modifier.padding(start = 4.dp, end = 2.dp),
                         text = label,
-                        color = actionIconTint,
+                        color = colorScheme.labelOnColor,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp
                     )
@@ -1260,15 +1268,12 @@ private fun InfoRowCoui(
         }
         if (!url.isNullOrEmpty()) {
             IconButton(
-                backgroundColor = secondaryContainer,
-                minHeight = 35.dp,
-                minWidth = 35.dp,
                 onClick = { uriHandler.openUri(url) },
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
                     imageVector = COUIIcons.Link,
-                    tint = actionIconTint,
+                    tint = colorScheme.labelPrimary,
                     contentDescription = null
                 )
             }
@@ -1501,6 +1506,7 @@ fun ModuleRepoDetailScreenCoui(
                     color = detailBarColor,
                     title = state.detail?.module?.moduleName ?: module.moduleName,
                     scrollBehavior = scrollBehavior,
+                    showDivider = false,
                     navigationIcon = {
                         IconButton(
                             onClick = actions.onBack
@@ -1513,6 +1519,21 @@ fun ModuleRepoDetailScreenCoui(
                             )
                         }
                     }, actions = {
+                        if (state.hasTranslatableContent) {
+                            IconButton(
+                                onClick = actions.onToggleTranslate,
+                            ) {
+                                if (state.translating) {
+                                    CircularProgressIndicator(size = 18.dp, strokeWidth = 2.dp)
+                                } else {
+                                    Icon(
+                                        imageVector = COUIIcons.Translate,
+                                        contentDescription = stringResource(R.string.module_translate),
+                                        tint = if (state.showTranslated) colorScheme.primary else colorScheme.labelPrimary,
+                                    )
+                                }
+                            }
+                        }
                         if (state.webUrl.isNotEmpty()) {
                             IconButton(
                                 onClick = actions.onOpenWebUrl
@@ -1554,7 +1575,12 @@ fun ModuleRepoDetailScreenCoui(
         val layoutDirection = LocalLayoutDirection.current
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize(),
+            // Record the pager ONCE here rather than per-page: attaching the same LayerBackdrop to
+            // multiple composed sibling pages inside HorizontalPager made them overwrite each other
+            // and broke TopAppBar blur on Releases/Info.
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
             overscrollEffect = null,
         ) { page ->
             val innerPadding = PaddingValues(
@@ -1570,7 +1596,7 @@ fun ModuleRepoDetailScreenCoui(
                     onRetry = actions.onRetry,
                     innerPadding = innerPadding,
                     scrollBehavior = scrollBehavior,
-                    backdrop = backdrop,
+                    backdrop = null,
                 )
 
                 1 -> ReleasesPage(
@@ -1578,7 +1604,7 @@ fun ModuleRepoDetailScreenCoui(
                     onRetry = actions.onRetry,
                     innerPadding = innerPadding,
                     scrollBehavior = scrollBehavior,
-                    backdrop = backdrop,
+                    backdrop = null,
                     actionIconTint = actionIconTint,
                     secondaryContainer = secondaryContainer,
                     confirmTitle = confirmTitle,
@@ -1604,7 +1630,7 @@ fun ModuleRepoDetailScreenCoui(
                         state = state,
                         innerPadding = innerPadding,
                         scrollBehavior = scrollBehavior,
-                        backdrop = backdrop,
+                        backdrop = null,
                         actionIconTint = actionIconTint,
                         secondaryContainer = secondaryContainer,
                         uriHandler = uriHandler,

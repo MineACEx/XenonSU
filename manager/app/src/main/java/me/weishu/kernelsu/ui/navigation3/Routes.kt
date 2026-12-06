@@ -57,6 +57,31 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data object Stealth : Route
 
+    /** XenonSU Plugin Center (installed plugins + local .zip import). */
+    @Parcelize
+    @Serializable
+    data object Plugins : Route
+
+    /** Dedicated online Plugin Store page (mirrors ModuleRepo). */
+    @Parcelize
+    @Serializable
+    data object PluginStore : Route
+
+    /** Native COUI declarative page rendered from a plugin's manifest. */
+    @Parcelize
+    @Serializable
+    data class PluginCouiPage(val pluginId: String) : Route
+
+    /** Isolated Monet-themed WebUI host for a XenonSU plugin. */
+    @Parcelize
+    @Serializable
+    data class PluginWebUi(val pluginId: String) : Route
+
+    /** Dynamic DEX View / ComposeView host for a compiled XenonCodePlugin route. */
+    @Parcelize
+    @Serializable
+    data class PluginDexView(val pluginId: String, val routeKey: String = "main") : Route
+
     /** Dedicated studio for creating/editing a custom Home dashboard card. */
     @Parcelize
     @Serializable

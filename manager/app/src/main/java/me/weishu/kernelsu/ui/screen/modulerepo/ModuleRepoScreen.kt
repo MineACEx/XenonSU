@@ -139,6 +139,10 @@ fun ModuleRepoDetailScreen(module: RepoModuleArg) {
         notInIndex = detailState.notInIndex,
         loadFailed = detailState.loadFailed,
         installedVersionCode = installedVersionCode,
+        translatedReadmeHtml = detailState.translatedReadmeHtml,
+        translatedChangelogs = detailState.translatedChangelogs,
+        showTranslated = detailState.showTranslated,
+        translating = detailState.translating,
     )
     // Only web links leave the app; registry documents are validated, this is defence in depth.
     val openUrl: (String) -> Unit = { url -> if (RegistryUrls.isWebUrl(url)) uriHandler.openUri(url) }
@@ -155,6 +159,7 @@ fun ModuleRepoDetailScreen(module: RepoModuleArg) {
             }
         },
         onRetry = { detailVm.load(module.moduleId, force = true) },
+        onToggleTranslate = detailVm::toggleTranslate,
     )
 
     when (LocalUiMode.current) {

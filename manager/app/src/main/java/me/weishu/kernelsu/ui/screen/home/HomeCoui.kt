@@ -943,6 +943,10 @@ fun HomePagerCoui(
                     }
                 }
 
+                item(key = "plugin_widgets") {
+                    me.weishu.kernelsu.ui.screen.plugin.HomePluginWidgetsSection()
+                }
+
                 if (state.cards.isEmpty()) {
                     item(key = "home_empty_cards") {
                         Card(
@@ -3126,7 +3130,7 @@ private fun SupportLinks(
         ArrowPreference(
             title = stringResource(R.string.home_support_title),
             summary = stringResource(R.string.home_support_content),
-            onClick = { onOpenUrl("https://github.com/MineACEx/XenonSU") },
+            onClick = { onOpenUrl("https://ifdian.net/a/XenonSU") },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),

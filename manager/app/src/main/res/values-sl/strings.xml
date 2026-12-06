@@ -24,9 +24,9 @@
     <string name="module_uninstall_success">%s je odmeščen</string>
     <string name="module_author">Avtor</string>
     <string name="send_log">Prijavite dnevnik</string>
-    <string name="home_learn_kernelsu">Naučite se KernelSU</string>
-    <string name="home_learn_kernelsu_url">https://kernelsu.org/guide/what-is-kernelsu.html</string>
-    <string name="home_click_to_learn_kernelsu">Naučite se, kako namestiti KernelSU in uporabiti module</string>
+    <string name="home_learn_kernelsu">Naučite se XenonSU</string>
+    <string name="home_learn_kernelsu_url">https://xenonsu.cn/guide/</string>
+    <string name="home_click_to_learn_kernelsu">Naučite se, kako namestiti XenonSU in uporabiti module</string>
     <string name="about_source_code">Glej odprto kodo na %1$s<br/>Pridružite se našem %2$s kanalu</string>
     <string name="profile_default">Privzeto</string>
     <string name="profile_template">Predloga</string>
@@ -63,7 +63,7 @@
     <string name="profile_name">Ime profila</string>
     <string name="profile_groups">Skupine</string>
     <string name="profile_selinux_context">SELinux kontekst</string>
-    <string name="home_support_content">KernelSU je, in bo vedno brezplačen in odprtokoden. Kljub temu, nam lahko z donacijo pokažete, da vam je mar.</string>
+    <string name="home_support_content">XenonSU je, in bo vedno brezplačen in odprtokoden. Kljub temu, nam lahko z donacijo pokažete, da vam je mar.</string>
     <string name="failed_to_update_app_profile">Napaka pri posodobitvi aplikacijskega profila za %s</string>
     <string name="home_lkm_update_available">Na voljo je novejša različica vgrajenega LKM. Tapnite za posodobitev.</string>
     <string name="home_lkm_custom">Po meri</string>
