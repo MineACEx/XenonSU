@@ -93,7 +93,7 @@
     <string name="reboot_to_apply">重启生效</string>
     <string name="module_magisk_conflict">因与 Magisk 有冲突，所有模块不可用！</string>
     <string name="home_learn_kernelsu">了解 XenonSU</string>
-    <string name="home_learn_kernelsu_url">https://xenonsu.cn/zh/guide/</string>
+    <string name="home_learn_kernelsu_url">https://xenonsu.cn/zh/docs/</string>
     <string name="home_click_to_learn_kernelsu">了解如何安装 XenonSU 以及如何开发模块</string>
     <string name="home_support_title">支持开发</string>
     <string name="home_support_content">XenonSU 保持免费开源，你的支持是持续维护的动力</string>

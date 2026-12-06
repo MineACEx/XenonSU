@@ -42,7 +42,7 @@
     <string name="reboot_to_apply">Değişikliklerin uygulanması için cihazı yeniden başlat</string>
     <string name="module_magisk_conflict">Magisk ile çakışma nedeniyle modüller kullanılamıyor!</string>
     <string name="home_learn_kernelsu">XenonSU\'yu öğrenin</string>
-    <string name="home_learn_kernelsu_url">https://xenonsu.cn/guide/</string>
+    <string name="home_learn_kernelsu_url">https://xenonsu.cn/en/docs/</string>
     <string name="home_click_to_learn_kernelsu">XenonSU\'nun nasıl kurulacağını ve modüllerin nasıl kullanılacağını öğrenin.</string>
     <string name="home_support_title">Bizi Destekleyin</string>
     <string name="home_support_content">XenonSU ücretsiz ve açık kaynaklı bir yazılımdır ve her zaman öyle kalacaktır. Ancak bağış yaparak bize destek olduğunuzu gösterebilirsiniz.</string>
